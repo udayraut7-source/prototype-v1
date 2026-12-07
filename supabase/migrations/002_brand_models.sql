@@ -1,7 +1,8 @@
--- Brand model builder: fictional models a brand designs once and reuses in every photoshoot.
+-- Brand model and set builder: fictional models and product sets a brand designs once and reuses.
 create table if not exists public.brand_models (
   id uuid primary key,
   user_id uuid not null references public.profiles(id) on delete cascade,
+  kind text not null default 'model' check (kind in ('model','set')),
   name text not null,
   status text not null default 'creating' check (status in ('creating','ready','failed')),
   spec jsonb not null default '{}'::jsonb,

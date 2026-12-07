@@ -4,7 +4,7 @@ import crypto from "crypto";
 import { requireUser } from "@/lib/auth";
 import { store } from "@/lib/store";
 import { MODEL_BUILD_COST } from "@/lib/pricing";
-import { parseSpec, runModelBuild, modelView } from "@/lib/modelBuilder";
+import { parseAnySpec, runModelBuild, modelView } from "@/lib/modelBuilder";
 import { ok, fail, unauthorized } from "@/lib/http";
 
 export const maxDuration = 300;
@@ -20,19 +20,20 @@ export async function GET() {
 export async function POST(req: NextRequest) {
   const me = await requireUser();
   if (!me) return unauthorized();
-  const spec = parseSpec(await req.json().catch(() => null));
-  if (typeof spec === "string") return fail(spec);
+  const parsed = parseAnySpec(await req.json().catch(() => null));
+  if (typeof parsed === "string") return fail(parsed);
+  const { kind, spec } = parsed;
   if ((await store.listModels(me.user.id)).length >= MAX_MODELS) return fail("too_many_models");
 
   const id = crypto.randomUUID();
   try {
-    await store.spendCredits(me.user.id, MODEL_BUILD_COST, "model_build", id);
+    await store.spendCredits(me.user.id, MODEL_BUILD_COST, kind === "set" ? "set_build" : "model_build", id);
   } catch (e) {
     if (e instanceof Error && e.message === "insufficient_credits") return fail("insufficient_credits", 402);
     throw e;
   }
   try {
-    const m = await store.createModel({ id, user_id: me.user.id, name: spec.name, spec });
+    const m = await store.createModel({ id, user_id: me.user.id, kind, name: spec.name, spec });
     after(() => runModelBuild(id, MODEL_BUILD_COST).catch(async (e) => {
       console.error("model build crashed", id, e);
       await store.updateModel(id, { status: "failed", error: "crashed" });

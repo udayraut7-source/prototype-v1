@@ -7,7 +7,9 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "compare": "tsx --env-file-if-exists=.env.local scripts/compare-models.ts"
+    "compare": "tsx --env-file-if-exists=.env.local scripts/compare-models.ts",
+    "test:options": "tsx scripts/test-options.ts",
+    "test:live": "tsx --env-file-if-exists=.env.local scripts/test-options-live.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

@@ -1,6 +1,7 @@
 // The generation pipeline: load inputs, call the image model, save the result, refund on failure.
 import { store, Job } from "./store";
 import { produce } from "./pipeline";
+import { singular } from "./prompt";
 import type { InImage } from "./providers/types";
 
 const TIMEOUT_MS = 4.5 * 60 * 1000; // up to 3 attempts plus checks
@@ -20,7 +21,7 @@ export async function runJob(id: string) {
     const run = produce({
       prompt: job.prompt || "", images, ratio: o.ratio || "3:4", res: o.res || "2K",
       kind: onModel ? "model" : "product",
-      piece: (o.category || "jewellery piece").toLowerCase().replace(/s$/, ""),
+      piece: singular(o.category || "jewellery piece"),
       provider: job.provider || undefined,
       // A CAD drawing is not a photo, so its pixels must never be pasted in.
       realPixels: job.mode === "cad" ? false : undefined,

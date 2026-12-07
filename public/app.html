@@ -583,10 +583,11 @@ V.studio=()=>{
   <div><p class="label">Step 2</p><h2>${isM?'Who wears it?':'Choose a set'}</h2><p class="mut sm" style="margin-top:4px">${isM?'Pick a model from our library, or bring your own model photo.':'Pick a real studio set, or upload your own inspiration.'}</p></div>
   <div class="stage" style="aspect-ratio:${S.ratio.replace(':','/')}">${preview()}</div>
   <div class="seg">${[['library',isM?'Model library':'Our sets'],['mine',isM?'Your own model':'My inspiration']].map(([k,t])=>`<button class="${S.lib===k?'on':''}" data-lib="${k}">${t}</button>`).join('')}</div>
-  ${S.lib==='mine'?`${own||(!isM&&S.pick&&S.pick.bg==='custom')?`<div class="card row" style="padding:12px"><img src="${S.own||''}" alt="" style="width:56px;height:56px;border-radius:12px;object-fit:cover"><div style="flex:1"><b>${isM?(S.pick&&S.pick.bm?esc(S.pick.name)+' is selected':'Your model is ready'):'Your inspiration is ready'}</b><p class="sm mut">${S.pick&&S.pick.bm?'Your brand model, placed in the scene you choose next.':'Tap below to change it.'}</p></div></div>`:''}
+  ${S.lib==='mine'?`${own||(!isM&&S.pick&&S.pick.bg==='custom')?`<div class="card row" style="padding:12px"><img src="${S.own||''}" alt="" style="width:56px;height:56px;border-radius:12px;object-fit:cover"><div style="flex:1"><b>${S.pick&&(S.pick.bm||S.pick.bs)?esc(S.pick.name)+' is selected':isM?'Your model is ready':'Your inspiration is ready'}</b><p class="sm mut">${S.pick&&S.pick.bm?'Your brand model, placed in the scene you choose next.':S.pick&&S.pick.bs?'Your brand set. Your piece goes on its display spot.':'Tap below to change it.'}</p></div></div>`:''}
   <label class="drop"><div class="ic" style="color:var(--gold)">${icon.up}</div><b>${isM?'Upload a photo of your model':'Upload your inspiration'}</b><p class="mut sm">${isM?'A clear, well lit photo. Face and neck or hands visible. Use a photo you have rights to.':'Any set or mood photo you like. Use a photo you have rights to.'}</p><input type="file" accept="image/*" id="own" class="hide"></label>
   ${isM?`<div class="row" style="margin-top:6px"><div style="flex:1"><h3>Your brand models</h3><p class="sm mut">Models you created in your brand style.</p></div><button class="link sm" data-go="models">Manage</button></div>
-  <div class="grid3">${readyModels().map(m=>`<button class="pick ${S.pick&&S.pick.bm===m.id?'on':''}" data-bm="${m.id}"><img src="${m.portrait}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"><small>${esc(m.name)}</small></button>`).join('')}<button class="pick" id="mbcreate" style="background:var(--soft);display:grid;place-items:center;border:2px dashed var(--line)"><span style="text-align:center;padding:8px"><b style="font-size:26px;color:var(--gold);display:block">+</b><b class="sm">Create a model</b><span class="sm mut" style="display:block">${MB} credits</span></span></button></div>`:''}
+  <div class="grid3">${readyModels().map(m=>`<button class="pick ${S.pick&&S.pick.bm===m.id?'on':''}" data-bm="${m.id}"><img src="${m.portrait}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"><small>${esc(m.name)}</small></button>`).join('')}<button class="pick" id="mbcreate" style="background:var(--soft);display:grid;place-items:center;border:2px dashed var(--line)"><span style="text-align:center;padding:8px"><b style="font-size:26px;color:var(--gold);display:block">+</b><b class="sm">Create a model</b><span class="sm mut" style="display:block">${MB} credits</span></span></button></div>`:`<div class="row" style="margin-top:6px"><div style="flex:1"><h3>Your brand sets</h3><p class="sm mut">Product sets you created in your brand style.</p></div><button class="link sm" data-go="models" data-mtabgo="set">Manage</button></div>
+  <div class="grid3">${readySets().map(m=>`<button class="pick ${S.pick&&S.pick.bs===m.id?'on':''}" data-bs="${m.id}"><img src="${m.portrait}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"><small>${esc(m.name)}</small></button>`).join('')}<button class="pick" id="sbcreate" style="background:var(--soft);display:grid;place-items:center;border:2px dashed var(--line)"><span style="text-align:center;padding:8px"><b style="font-size:26px;color:var(--gold);display:block">+</b><b class="sm">Create a set</b><span class="sm mut" style="display:block">${MB} credits</span></span></button></div>`}
   ${isM&&own&&!S.pick.bm?`<p class="label">Where should we shoot?</p><div class="effrow">${[['keep','Keep their setting','Use the background in your photo'],['place','Place in a new scene','Pick a scene and lighting next']].map(([k,a,b])=>`<button class="opt ${S.ownMode===k?'on':''}" data-own="${k}" style="margin:0"><span><b style="display:block">${a}</b><span class="mut sm">${b}</span></span></button>`).join('')}</div>`:''}`
   :`<div class="chips">${tags.map(t=>`<button class="${S.filter===t?'on':''}" data-f="${t}">${t}</button>`).join('')}</div>
   <div class="grid3">${shown.map(x=>`<button class="pick ${S.pick&&S.pick.id===x.id?'on':''}" data-pick="${x.id}" style="background:${BG[x.bg]}">${isM?ph(MPH[+x.id.slice(1)],'center 30%'):ph(x.ph)}<small>${x.name}</small></button>`).join('')}</div>`}
@@ -774,7 +775,7 @@ V.pricing=()=>`<section class="pad stack">
 V.profile=()=>`<section class="pad stack">
  <div class="row"><span class="av" style="width:60px;height:60px;font-size:22px">${esc(S.user.name[0])}</span><div><h2>${esc(S.user.name)}</h2><p class="mut sm">${esc(S.user.email)} · ${esc(S.role||'Member')}</p></div></div>
  <div class="card row" style="padding:14px"><span class="coin" style="width:30px;height:30px"></span><b style="flex:1">${S.credits} credits</b><button class="btn gld" style="min-height:40px" data-go="pricing">Top up</button></div>
- <div class="card">${[['models','Brand models',(readyModels().length?readyModels().length+' saved · ':'')+'Create models in your brand style'],['brandset','Brand details','Name, logo, watermark'],['effortset','Default effort',S.effort],['shopset','Shopify',S.shopify?'Connected':'Not connected'],['txset','Purchase history',S.tx.length+' payments'],['themeset','Appearance',S.theme||'System'],['helpset','Help & support','Chat, WhatsApp, email']].map(([k,a,b],i)=>`<button class="opt" style="border:0;border-radius:0;margin:0;${i?'border-top:1px solid var(--line)':''}" data-set="${k}"><b>${a}</b><span class="mut sm">${esc(b)}</span><span class="mut">›</span></button>`).join('')}</div>
+ <div class="card">${[['models','Brand models and sets',((readyModels().length+readySets().length)?(readyModels().length+readySets().length)+' saved · ':'')+'Models and product sets in your brand style'],['brandset','Brand details','Name, logo, watermark'],['effortset','Default effort',S.effort],['shopset','Shopify',S.shopify?'Connected':'Not connected'],['txset','Purchase history',S.tx.length+' payments'],['themeset','Appearance',S.theme||'System'],['helpset','Help & support','Chat, WhatsApp, email']].map(([k,a,b],i)=>`<button class="opt" style="border:0;border-radius:0;margin:0;${i?'border-top:1px solid var(--line)':''}" data-set="${k}"><b>${a}</b><span class="mut sm">${esc(b)}</span><span class="mut">›</span></button>`).join('')}</div>
  <button class="btn ghost full" id="out" style="color:var(--rose)">Sign out</button>
  <p class="note">Prototype v1</p>
 </section>`;
@@ -789,7 +790,7 @@ const MBSTYLE={
  everyday:['Everyday fine','Natural, relatable, daily-wear pieces',[5,4,2,8]],
  editorial:['Editorial','Bold, sculptural, magazine attitude',[1,7,2,5]]};
 const MBOPT={
- gender:['Woman','Man'],age:['18–24','25–34','35–44','45+'],
+ gender:['Woman','Man'],ethnicity:['North Indian','South Indian','East Indian','Northeast Indian','West Indian','Middle Eastern','East Asian','Southeast Asian','African','European','Latin American','Mixed heritage'],age:['18–24','25–34','35–44','45+'],
  skin:['Fair','Light wheatish','Wheatish','Medium brown','Dusky','Deep brown'],
  face:['Oval','Round','Heart','Angular'],
  hair:['Sleek low bun','Braided bun with flowers','Soft waves tucked behind ears','Sleek high ponytail','Long side braid','Short textured crop','Slicked back','Neat side part'],
@@ -815,8 +816,8 @@ const MBPRE={
  editorial:{gender:'Woman',age:'18–24',skin:'Dusky',face:'Angular',hair:'Slicked back',hairColour:'Natural black',makeup:'Bold editorial',expression:'Confident',outfit:'Evening gown',outfitColour:'Black',neckline:'Off-shoulder',nails:'Nude',madeFor:'All jewellery'}};
 const MANPRE={hair:'Neat side part',makeup:'Clean groomed',outfit:'Bandhgala',neckline:'High neck',nails:'Natural short'};
 const mbOpts=k=>{const g=S.mb&&S.mb.gender==='Man';if(g&&MBMAN[k])return MBMAN[k];return MBOPT[k].filter(v=>!(MBWOMANX[k]||[]).includes(v))};
-function mbNew(style){const s=style||'minimal';S.mb={style:s,...MBPRE[s],brandColour:S.brand||null,notes:'',name:'',phase:'edit',options:[],chosen:null,id:null}}
-function mbApply(style){const keep={notes:S.mb.notes,name:S.mb.name,brandColour:S.mb.brandColour};const man=S.mb.gender==='Man';S.mb={...S.mb,style,...MBPRE[style],...keep};if(man)Object.assign(S.mb,{gender:'Man',...MANPRE})}
+function mbNew(style){const s=style||'minimal';S.mb={kind:'model',style:s,ethnicity:'North Indian',...MBPRE[s],brandColour:S.brand||null,notes:'',name:'',phase:'edit',options:[],chosen:null,id:null}}
+function mbApply(style){const keep={notes:S.mb.notes,name:S.mb.name,brandColour:S.mb.brandColour,ethnicity:S.mb.ethnicity};const man=S.mb.gender==='Man';S.mb={...S.mb,style,...MBPRE[style],...keep};if(man)Object.assign(S.mb,{gender:'Man',...MANPRE})}
 function mbGender(g){S.mb.gender=g;if(g==='Man')Object.assign(S.mb,MANPRE);else Object.assign(S.mb,{...MBPRE[S.mb.style],gender:'Woman'})}
 // Art director notes: what helps jewellery read well on this model.
 function mbTips(m){const t=[];const neck=m.madeFor!=='Hands and wrists',hands=m.madeFor!=='Neck and ears';
@@ -834,33 +835,31 @@ function mbTips(m){const t=[];const neck=m.madeFor!=='Hands and wrists',hands=m.
  t.push('Once saved, the same face is used in every photoshoot, so your catalogue stays consistent.');
  return t}
 const mbChips=(k,label)=>`<p class="label" style="margin-top:12px">${label}</p><div class="chips wrap">${mbOpts(k).map(v=>`<button class="${S.mb[k]===v?'on':''}" data-mbf="${k}|${esc(v)}">${k==='skin'?`<i class="sw" style="background:${SKINC[v]}"></i>`:k==='outfitColour'?`<i class="sw" style="background:${v==='Brand colour'?(S.mb.brandColour||'conic-gradient(#E2B85C,#7A1F2B,#0F3D35,#E2B85C)'):OCOL[v]}"></i>`:''}${esc(v)}</button>`).join('')}</div>`;
-const readyModels=()=>(S.models||[]).filter(m=>m.status==='ready'&&m.portrait);
+const readyModels=()=>(S.models||[]).filter(m=>(m.kind||'model')==='model'&&m.status==='ready'&&m.portrait);
 function bmPick(m){S.own=m.portrait;BG.custom=`url(${m.portrait}) center/cover`;S.pick={id:'own',bg:'custom',name:m.name,tag:(MBSTYLE[m.spec&&m.spec.style]||['Brand'])[0],bm:m.id};S.ownMode='place'}
 
-V.models=()=>`<section class="pad stack">
- <div><p class="label">Your brand</p><h1>Brand models</h1><p class="mut" style="margin-top:6px">Design models that match your brand style, theme and colours. Use them in every model photoshoot for a consistent catalogue.</p></div>
- <button class="tile" id="mbnew"><div class="body row" style="gap:14px"><span style="width:56px;height:56px;border-radius:16px;background:var(--soft);display:grid;place-items:center;color:var(--gold);flex:none;font-size:28px">+</span><div style="flex:1"><h3>Create a brand model</h3><p class="mut sm">Pick your brand style, then shape the look. 4 options for ${MB} credits.</p><span class="go">Start →</span></div></div></button>
- ${(S.models||[]).length?`<div class="grid3">${S.models.map(m=>`<div class="card" style="padding:0;overflow:hidden"><div style="aspect-ratio:3/4;position:relative;background:var(--soft)">${m.portrait?`<img src="${m.portrait}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`:`<div style="position:absolute;inset:0;display:grid;place-items:center" class="mut sm">${m.status==='failed'?'Failed, refunded':m.status==='creating'?'Creating…':'Pick a look'}</div>`}</div><div style="padding:10px"><b>${esc(m.name)}</b><p class="sm mut">${esc((MBSTYLE[m.spec&&m.spec.style]||['Brand'])[0])}</p><div class="row" style="margin-top:8px;gap:6px">${m.portrait?`<button class="btn pri" style="min-height:34px;font-size:13px;flex:1" data-mbuse="${m.id}">Use</button>`:m.status==='ready'?`<button class="btn pri" style="min-height:34px;font-size:13px;flex:1" data-mbopen="${m.id}">Pick</button>`:''}<button class="btn ghost" style="min-height:34px;font-size:13px" data-mbdel="${m.id}" aria-label="Delete">✕</button></div></div></div>`).join('')}</div>`:`<div class="card empty"><p class="mut">Your brand models will appear here.</p></div>`}
-</section>`;
+V.models=()=>{const tab=S.mtab||'model',set=tab==='set',list=(S.models||[]).filter(m=>(m.kind||'model')===tab);return `<section class="pad stack">
+ <div><p class="label">Your brand</p><h1>Brand models and sets</h1><p class="mut" style="margin-top:6px">Design models and product sets that match your brand style, theme and colours. Reuse them in every photoshoot for a consistent catalogue.</p></div>
+ <div class="seg">${[['model','Models'],['set','Sets']].map(([k,t])=>`<button class="${tab===k?'on':''}" data-mtab="${k}">${t}</button>`).join('')}</div>
+ <button class="tile" id="${set?'sbnew':'mbnew'}"><div class="body row" style="gap:14px"><span style="width:56px;height:56px;border-radius:16px;background:var(--soft);display:grid;place-items:center;color:var(--gold);flex:none;font-size:28px">+</span><div style="flex:1"><h3>${set?'Create a brand set':'Create a brand model'}</h3><p class="mut sm">${set?'Pick your brand style, then the surface, display, props and light.':'Pick your brand style, then shape the look.'} 4 options for ${MB} credits.</p><span class="go">Start →</span></div></div></button>
+ ${list.length?`<div class="grid3">${list.map(m=>`<div class="card" style="padding:0;overflow:hidden"><div style="aspect-ratio:3/4;position:relative;background:var(--soft)">${m.portrait?`<img src="${m.portrait}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`:`<div style="position:absolute;inset:0;display:grid;place-items:center" class="mut sm">${m.status==='failed'?'Failed, refunded':m.status==='creating'?'Creating…':'Pick one'}</div>`}</div><div style="padding:10px"><b>${esc(m.name)}</b><p class="sm mut">${esc((MBSTYLE[m.spec&&m.spec.style]||['Brand'])[0])}</p><div class="row" style="margin-top:8px;gap:6px">${m.portrait?`<button class="btn pri" style="min-height:34px;font-size:13px;flex:1" data-mbuse="${m.id}">Use</button>`:m.status==='ready'?`<button class="btn pri" style="min-height:34px;font-size:13px;flex:1" data-mbopen="${m.id}">Pick</button>`:''}<button class="btn ghost" style="min-height:34px;font-size:13px" data-mbdel="${m.id}" aria-label="Delete">✕</button></div></div></div>`).join('')}</div>`:`<div class="card empty"><p class="mut">Your brand ${set?'sets':'models'} will appear here.</p></div>`}
+</section>`};
 
-V.modelbuilder=()=>{if(!S.mb)mbNew();const m=S.mb;
- if(m.phase==='gen')return `<section class="gen"><div class="orb"><div>${icon.gem}</div></div><h2 style="margin-top:18px">Casting ${esc(m.name)}…</h2><p class="mut">Creating 4 options in your ${MBSTYLE[m.style][0].toLowerCase()} style. This takes about a minute.</p></section>`;
+
+V.modelbuilder=()=>{if(!S.mb)mbNew();const m=S.mb;if(m.kind==='set'&&m.phase==='edit')return V.setbuilder();
+ if(m.phase==='gen')return `<section class="gen"><div class="orb"><div>${icon.gem}</div></div><h2 style="margin-top:18px">${m.kind==='set'?'Building':'Casting'} ${esc(m.name)}…</h2><p class="mut">Creating 4 options in your ${MBSTYLE[m.style][0].toLowerCase()} style. This takes about a minute.</p></section>`;
  if(m.phase==='pick')return `<section class="pad stack">
-  <div><p class="label">Step 2 of 2</p><h2>Pick ${esc(m.name)}'s face</h2><p class="mut sm" style="margin-top:4px">Choose the option that fits your brand best. This face is used in every photoshoot.</p></div>
+  <div><p class="label">Step 2 of 2</p><h2>${m.kind==='set'?'Pick your set':`Pick ${esc(m.name)}'s face`}</h2><p class="mut sm" style="margin-top:4px">Choose the option that fits your brand best. ${m.kind==='set'?'This set is used in your product shots.':'This face is used in every photoshoot.'}</p></div>
   <div class="grid2">${m.options.map((u,i)=>`<button class="pick ${m.chosen===i?'on':''}" data-mbpick="${i}"><img src="${u}" alt="Option ${i+1}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"><small>Option ${i+1}</small></button>`).join('')}</div>
   ${window.PV1?'':'<p class="note">Prototype preview: library photos stand in for the generated options.</p>'}
  </section>
  <div class="bar row"><button class="btn ghost" id="mbredo">Start over</button><button class="btn gld full" id="mbsave" ${m.chosen==null?'disabled':''}>Save ${esc(m.name)}</button></div>`;
  return `<section class="pad stack">
  <div><p class="label">Step 1 of 2</p><h2>Create a brand model</h2><p class="mut sm" style="margin-top:4px">Start from your brand style. We fill in a look our art directors would cast, and you can change anything.</p></div>
- <div class="panel"><p class="ptl">Brand style<span>Sets the mood, styling and backdrop</span></p>
-  <div class="grid2 mbst">${Object.entries(MBSTYLE).map(([k,[n,d,ix]])=>`<button class="opt ${m.style===k?'on':''}" data-mbs="${k}" style="margin:0;align-items:center"><img src="img/${MPH[ix[0]]}.jpg" alt="" style="width:44px;height:56px;border-radius:10px;object-fit:cover;flex:none"><span><b style="display:block">${n}</b><span class="mut sm">${d}</span></span></button>`).join('')}</div>
-  <p class="label" style="margin-top:14px">Brand colour</p>
-  <div class="row" style="gap:10px"><input type="color" id="mbcol" value="${(m.brandColour||'#0F3D35').toLowerCase()}" style="width:48px;height:40px;padding:0;border:0;background:none"><input type="text" id="mbhex" value="${m.brandColour||''}" placeholder="#0F3D35" maxlength="7" style="flex:1">${m.brandColour?'<button class="link sm" id="mbcolx">Clear</button>':''}</div>
-  <p class="sm mut" style="margin-top:6px">Used for the backdrop tint and, if you choose it, the outfit.</p></div>
- <div class="panel"><p class="ptl">The model<span>Face, age, skin and hair</span></p>
+ ${mbBrandPanel(m,'Brand style','Sets the mood, styling and backdrop')}
+ <div class="panel"><p class="ptl">The model<span>Ethnicity, age, skin, face and hair</span></p>
   <div class="seg">${mbOpts('gender').map(g=>`<button class="${m.gender===g?'on':''}" data-mbg="${g}">${g}</button>`).join('')}</div>
-  ${mbChips('age','Age')}${mbChips('skin','Skin tone')}${mbChips('face','Face shape')}${mbChips('hair','Hair')}${mbChips('hairColour','Hair colour')}${mbChips('makeup',m.gender==='Man'?'Grooming':'Makeup')}${mbChips('expression','Expression')}</div>
+  ${mbChips('ethnicity','Ethnicity')}${mbChips('age','Age')}${mbChips('skin','Skin tone')}${mbChips('face','Face shape')}${mbChips('hair','Hair')}${mbChips('hairColour','Hair colour')}${mbChips('makeup',m.gender==='Man'?'Grooming':'Makeup')}${mbChips('expression','Expression')}</div>
  <div class="panel"><p class="ptl">Styling<span>Outfit, colour, neckline and nails</span></p>
   ${mbChips('outfit','Outfit')}${mbChips('outfitColour','Outfit colour')}${mbChips('neckline','Neckline')}${m.gender==='Man'?'':mbChips('nails','Nails')}</div>
  <div class="panel"><p class="ptl">Made for<span>We pose the model so these pieces show best</span></p>
@@ -871,9 +870,66 @@ V.modelbuilder=()=>{if(!S.mb)mbNew();const m=S.mb;
   <p class="sm mut" style="margin-top:6px">Every model is an invented person. We don't create lookalikes of real people.</p></div>
 </section>
 <div class="bar"><button class="btn gld full" id="mbgo">Create 4 options · <span class="coin" style="width:14px;height:14px"></span>${MB}</button></div>`};
-function mbSaved(model){S.models=[model,...(S.models||[]).filter(x=>x.id!==model.id)];const from=S.mbFrom;S.mb=null;S.mbFrom=null;toast(model.name+' saved to your brand models');
- if(from==='studio'&&S.cat){bmPick(model);S.lib='mine';return setStep(2)}return go('models')}
-function mbFake(){const m=S.mb;m.phase='gen';render();setTimeout(()=>{m.options=MBSTYLE[m.style][2].map(i=>`img/${MPH[i]}.jpg`);m.phase='pick';m.chosen=null;if(location.hash==='#modelbuilder')render()},3200)}
+/* ---------- brand set builder ---------- */
+const SBOPT={
+ surface:['Velvet','Marble','Silk','Raw stone','Polished wood','Sand','Linen','Leather','Acrylic mirror','Terrazzo'],
+ surfaceColour:['Brand colour','Ivory','Black','Deep maroon','Emerald','Royal blue','Blush','Champagne gold','Navy','Beige','Grey'],
+ display:['Flat lay','Neck bust','Earring stand','Ring holder','Stone pedestal','Jewellery box','Tray'],
+ props:['No props','Fresh flowers','Dried flowers and leaves','Fabric drape','Pearls and shells','Stones and pebbles','Gift box and ribbon','Diyas and marigold'],
+ backdrop:['Seamless','Textured plaster wall','Arch','Soft gradient','Window light with shadows'],
+ light:['Soft daylight','Studio softbox','Dramatic spotlight','Golden hour','Window shadow'],
+ angle:['Front, eye level','45 degrees from above','Top down']};
+const SBPRE={
+ heritage:{surface:'Velvet',surfaceColour:'Deep maroon',display:'Jewellery box',props:'Fabric drape',backdrop:'Arch',light:'Golden hour',angle:'45 degrees from above'},
+ bridal:{surface:'Silk',surfaceColour:'Blush',display:'Neck bust',props:'Fresh flowers',backdrop:'Soft gradient',light:'Soft daylight',angle:'Front, eye level'},
+ festive:{surface:'Velvet',surfaceColour:'Emerald',display:'Stone pedestal',props:'Diyas and marigold',backdrop:'Textured plaster wall',light:'Golden hour',angle:'45 degrees from above'},
+ minimal:{surface:'Raw stone',surfaceColour:'Beige',display:'Stone pedestal',props:'No props',backdrop:'Seamless',light:'Window shadow',angle:'Front, eye level'},
+ everyday:{surface:'Linen',surfaceColour:'Ivory',display:'Flat lay',props:'Dried flowers and leaves',backdrop:'Seamless',light:'Soft daylight',angle:'Top down'},
+ editorial:{surface:'Acrylic mirror',surfaceColour:'Black',display:'Stone pedestal',props:'No props',backdrop:'Soft gradient',light:'Dramatic spotlight',angle:'Front, eye level'}};
+const SBPH={heritage:[0,11,3,12],bridal:[9,7,8,0],festive:[11,0,5,4],minimal:[7,8,1,9],everyday:[4,10,6,9],editorial:[2,3,12,1]};
+const OCOL2={...OCOL,Beige:'#E3D3BA',Grey:'#B9B6B1'};
+function sbNew(style){const s=style||'minimal';S.mb={kind:'set',style:s,...SBPRE[s],brandColour:S.brand||null,notes:'',name:'',phase:'edit',options:[],chosen:null,id:null}}
+function sbApply(style){S.mb={...S.mb,style,...SBPRE[style]}}
+// Stylist notes: what makes a product set sell jewellery.
+function sbTips(m){const t=[],c=m.surfaceColour;
+ if(['Deep maroon','Emerald','Royal blue','Ivory','Beige'].includes(c))t.push('Yellow gold, polki and kundan glow on '+c.toLowerCase()+'.');
+ else if(['Black','Navy','Grey'].includes(c))t.push('Diamonds, white gold and silver pop on '+c.toLowerCase()+'.');
+ else if(c==='Brand colour')t.push('The surface uses your brand colour'+(m.brandColour?' '+m.brandColour:'')+', so your catalogue looks like one family.');
+ else t.push('Soft '+c.toLowerCase()+' suits rose gold, pearls and pastel stones.');
+ t.push({'Neck bust':'A neck bust is best for necklaces, chokers and long haar sets.','Earring stand':'An earring stand hangs earrings by their hook, the way a showroom does.','Ring holder':'A ring holder keeps rings upright so the top stone faces the camera.','Flat lay':'Flat lay works for every category and suits Instagram grids.','Stone pedestal':'A pedestal lifts the piece and makes it feel like a hero product.','Jewellery box':'An open box feels premium for gifting and bridal sets.','Tray':'A tray suits sets and matching pairs shot together.'}[m.display]);
+ if(['Velvet','Linen','Leather','Sand','Silk'].includes(m.surface))t.push(m.surface+' is matte, so we never add mirror reflections on it. Only soft contact shadows.');
+ else if(m.surface==='Acrylic mirror')t.push('Acrylic mirror gives a clean reflection under the piece, great for editorial shots.');
+ if(m.props!=='No props')t.push('Props stay small and to the sides so the jewellery is always the hero.');
+ if(m.light==='Dramatic spotlight')t.push('A spotlight brings out diamond sparkle. For true gemstone colour, soft daylight is safer.');
+ if(m.display==='Flat lay'&&m.angle!=='Top down')t.push('Flat lay reads best from top down.');
+ if(m.display==='Neck bust'&&m.angle==='Top down')t.push('A bust shot from the top looks odd. Front, eye level works better.');
+ t.push('The set is made empty, and your piece is placed on the display spot in every shoot.');
+ return t}
+const sbChips=(k,label)=>`<p class="label" style="margin-top:12px">${label}</p><div class="chips wrap">${SBOPT[k].map(v=>`<button class="${S.mb[k]===v?'on':''}" data-mbf="${k}|${esc(v)}">${k==='surfaceColour'?`<i class="sw" style="background:${v==='Brand colour'?(S.mb.brandColour||'conic-gradient(#E2B85C,#7A1F2B,#0F3D35,#E2B85C)'):OCOL2[v]}"></i>`:''}${esc(v)}</button>`).join('')}</div>`;
+const readySets=()=>(S.models||[]).filter(m=>m.kind==='set'&&m.status==='ready'&&m.portrait);
+function bsPick(m){S.own=m.portrait;BG.custom=`url(${m.portrait}) center/cover`;S.pick={id:'ownset',bg:'custom',name:m.name,tag:(MBSTYLE[m.spec&&m.spec.style]||['Brand'])[0],bs:m.id}}
+const mbBrandPanel=(m,title,sub)=>`<div class="panel"><p class="ptl">${title}<span>${sub}</span></p>
+  <div class="grid2 mbst">${Object.entries(MBSTYLE).map(([k,[n,d,ix]])=>`<button class="opt ${m.style===k?'on':''}" data-mbs="${k}" style="margin:0;align-items:center"><img src="img/${m.kind==='set'?INSP[SBPH[k][0]].ph:MPH[ix[0]]}.jpg" alt="" style="width:44px;height:56px;border-radius:10px;object-fit:cover;flex:none"><span><b style="display:block">${n}</b><span class="mut sm">${d}</span></span></button>`).join('')}</div>
+  <p class="label" style="margin-top:14px">Brand colour</p>
+  <div class="row" style="gap:10px"><input type="color" id="mbcol" value="${(m.brandColour||'#0F3D35').toLowerCase()}" style="width:48px;height:40px;padding:0;border:0;background:none"><input type="text" id="mbhex" value="${m.brandColour||''}" placeholder="#0F3D35" maxlength="7" style="flex:1">${m.brandColour?'<button class="link sm" id="mbcolx">Clear</button>':''}</div>
+  <p class="sm mut" style="margin-top:6px">${m.kind==='set'?'Used to tint the backdrop and, if you choose it, the surface.':'Used for the backdrop tint and, if you choose it, the outfit.'}</p></div>`;
+V.setbuilder=()=>{if(!S.mb||S.mb.kind!=='set')sbNew();const m=S.mb;
+ if(m.phase!=='edit')return V.modelbuilder();
+ return `<section class="pad stack">
+ <div><p class="label">Step 1 of 2</p><h2>Create a brand set</h2><p class="mut sm" style="margin-top:4px">A product-shot set in your brand style. We start with what a jewellery stylist would build, and you can change anything.</p></div>
+ ${mbBrandPanel(m,'Brand style','Sets the mood, props and light')}
+ <div class="panel"><p class="ptl">Surface<span>What the piece sits on</span></p>${sbChips('surface','Material')}${sbChips('surfaceColour','Colour')}</div>
+ <div class="panel"><p class="ptl">Display and props<span>How the piece is shown</span></p>${sbChips('display','Display')}${sbChips('props','Props')}</div>
+ <div class="panel"><p class="ptl">Backdrop, light and camera</p>${sbChips('backdrop','Backdrop')}${sbChips('light','Light')}${sbChips('angle','Camera angle')}</div>
+ <div class="card" style="padding:16px;background:var(--soft)"><h3>Stylist notes</h3><ul style="margin:8px 0 0 18px" class="sm">${sbTips(m).map(x=>`<li style="margin-top:6px">${esc(x)}</li>`).join('')}</ul></div>
+ <div class="panel"><label class="label" for="mbname">Set name</label><input type="text" id="mbname" maxlength="40" value="${esc(m.name)}" placeholder="e.g. Maroon bridal box">
+  <label class="label" for="mbnotes" style="margin-top:12px;display:block">Anything else? <span class="mut">(optional)</span></label><textarea id="mbnotes" maxlength="300" placeholder="e.g. a few rose petals, warm and cosy">${esc(m.notes)}</textarea></div>
+</section>
+<div class="bar"><button class="btn gld full" id="mbgo">Create 4 options · <span class="coin" style="width:14px;height:14px"></span>${MB}</button></div>`};
+
+function mbSaved(model){S.models=[model,...(S.models||[]).filter(x=>x.id!==model.id)];const from=S.mbFrom;S.mb=null;S.mbFrom=null;toast(model.name+' saved to your brand '+(model.kind==='set'?'sets':'models'));
+ if(from==='studio'&&S.cat){if(model.kind==='set')bsPick(model);else bmPick(model);S.lib='mine';return setStep(2)}S.mtab=model.kind==='set'?'set':'model';return go('models')}
+function mbFake(){const m=S.mb;m.phase='gen';render();setTimeout(()=>{m.options=m.kind==='set'?SBPH[m.style].map(i=>`img/${INSP[i].ph}.jpg`):MBSTYLE[m.style][2].map(i=>`img/${MPH[i]}.jpg`);m.phase='pick';m.chosen=null;if(['#modelbuilder','#setbuilder'].includes(location.hash))render()},3200)}
 
 /* ---------- sheets ---------- */
 const GUIDE=[
@@ -954,7 +1010,7 @@ function generate(){
 }
 
 /* ---------- render & routing ---------- */
-const NEED_AUTH=['dashboard','categories','studio','gallery','profile','onboarding','models','modelbuilder'];
+const NEED_AUTH=['dashboard','categories','studio','gallery','profile','onboarding','models','modelbuilder','setbuilder'];
 function render(){
  let r=(location.hash||'#home').slice(1);
  closeSheet();
@@ -1010,6 +1066,7 @@ document.addEventListener('click',async e=>{
  const t=e.target.closest('button,a,[data-go]');if(!t)return;const d=t.dataset;if(window.PV1&&PV1.click(t,d,e))return;
  if(d.t){e.preventDefault();return toast(d.t)}
  if(d.back!==undefined){closeSheet();return goBack()}
+ if(d.mtabgo)S.mtab=d.mtabgo;
  if(d.go){closeSheet();if(d.go==='create'&&S.user){S.mode=S.mode==='cad'?'product':S.mode}return go(d.go)}
  if(t.id==='g')return openSheet(`<h3 style="text-align:center">Choose an account</h3><p class="mut sm" style="text-align:center;margin:4px 0 10px">to continue to Prototype v1</p>${[['Uday','uday@example.com'],['Add another account','']].map(([n,m],i)=>`<button class="opt" data-acc="${n}|${m}"><span class="av" style="width:32px;height:32px">${i?'+':n[0]}</span><b>${n}</b><span class="mut sm">${m}</span></button>`).join('')}<p class="note">Sign in with your Google account.</p>`);
  if(d.acc){closeSheet();const [n,m]=d.acc.split('|');return login(m?n:'Guest Jeweller',m||'guest@example.com')}
@@ -1020,7 +1077,7 @@ document.addEventListener('click',async e=>{
  if(d.effs){S.effort=d.effs;document.querySelectorAll('[data-effs]').forEach(b=>b.classList.toggle('on',b===t));return}
  if(t.id==='effok'){closeSheet();if(location.hash==='#profile')render();return toast('Effort set to '+S.effort)}
  if(d.mode){S.mode=d.mode;S.cat=null;if(d.mode==='cad'){S.step=1;S.ref=null;S.refUse={};S.brief='';S.cadViews={};S.metal='Yellow gold';S.stone='Diamond';S.finish='High polish';S.cadOut='product';S.upload=null;S.pick=null;S.lib='library';S.filter='All';return go('studio')}return go('categories')}
- if(d.cat){S.cat=CATS[+d.cat];S.step=1;S.ref=null;S.refUse={};S.brief='';S.cadViews={};S.metal='Yellow gold';S.stone='Diamond';S.finish='High polish';S.cadOut='product';S.upload=null;S.pick=null;S.lib='library';S.filter='All';if(S.pendingBM&&S.mode==='model'){bmPick(S.pendingBM);S.lib='mine'}S.pendingBM=null;return go('studio')}
+ if(d.cat){S.cat=CATS[+d.cat];S.step=1;S.ref=null;S.refUse={};S.brief='';S.cadViews={};S.metal='Yellow gold';S.stone='Diamond';S.finish='High polish';S.cadOut='product';S.upload=null;S.pick=null;S.lib='library';S.filter='All';if(S.pendingBM){if(S.pendingBM.kind==='set'&&S.mode==='product'){bsPick(S.pendingBM);S.lib='mine'}else if(S.pendingBM.kind!=='set'&&S.mode==='model'){bmPick(S.pendingBM);S.lib='mine'}}S.pendingBM=null;return go('studio')}
  if(d.seg){const wasRes=S.step===4;S.ref=null;S.refUse={};S.brief='';S.mode=d.seg;S.pick=null;S.filter='All';if(wasRes)return setStep(1);return render()}
  if(d.eff){S.effort=d.eff;return render()}
  if(t.id==='guide')return guide(0);
@@ -1041,17 +1098,21 @@ document.addEventListener('click',async e=>{
  if(t.id==='sample'){S.upload=await sampleImg();return render()}
  if(t.id==='mbnew'){mbNew();S.mbFrom=null;return go('modelbuilder')}
  if(t.id==='mbcreate'){mbNew();S.mbFrom='studio';return go('modelbuilder')}
- if(d.mbs){mbApply(d.mbs);return render()}
+ if(t.id==='sbnew'){sbNew();S.mbFrom=null;return go('setbuilder')}
+ if(t.id==='sbcreate'){sbNew();S.mbFrom='studio';return go('setbuilder')}
+ if(d.mtab){S.mtab=d.mtab;return render()}
+ if(d.bs){bsPick(S.models.find(y=>y.id===d.bs));return render()}
+ if(d.mbs){if(S.mb.kind==='set')sbApply(d.mbs);else mbApply(d.mbs);return render()}
  if(d.mbg){mbGender(d.mbg);return render()}
  if(d.mbf){const i=d.mbf.indexOf('|');S.mb[d.mbf.slice(0,i)]=d.mbf.slice(i+1);return render()}
  if(t.id==='mbcolx'){S.mb.brandColour=null;return render()}
  if(d.mbpick!==undefined){S.mb.chosen=+d.mbpick;return render()}
  if(t.id==='mbredo'){S.mb.phase='edit';S.mb.options=[];S.mb.chosen=null;S.mb.id=null;return render()}
  if(t.id==='mbgo'){if(!S.mb.name.trim()){toast('Give your model a name');const n=$('#mbname');if(n)n.focus();return}if(S.credits<MB)return openSheet(`<h2>Not enough credits</h2><p class="mut" style="margin:6px 0 14px">Creating a brand model needs ${MB} credits. You have ${S.credits}.</p><button class="btn gld full" id="tp">Top up credits</button>`);S.credits-=MB;topbar('modelbuilder');return mbFake()}
- if(t.id==='mbsave'){const m=S.mb;return mbSaved({id:'bm'+Date.now(),name:m.name,status:'ready',spec:{...m,options:undefined},options:m.options,chosen:m.chosen,portrait:m.options[m.chosen]})}
- if(d.mbopen){const x=S.models.find(y=>y.id===d.mbopen);S.mb={...x.spec,name:x.name,phase:'pick',options:x.options,chosen:null,id:x.id};S.mbFrom=null;return go('modelbuilder')}
- if(d.mbuse){const x=S.models.find(y=>y.id===d.mbuse);S.pendingBM=x;S.mode='model';toast(x.name+' selected. Choose a category');return go('categories')}
- if(d.mbdel){S.models=S.models.filter(y=>y.id!==d.mbdel);if(S.pick&&S.pick.bm===d.mbdel)S.pick=null;toast('Model deleted');return render()}
+ if(t.id==='mbsave'){const m=S.mb;return mbSaved({id:'bm'+Date.now(),kind:m.kind||'model',name:m.name,status:'ready',spec:{...m,options:undefined},options:m.options,chosen:m.chosen,portrait:m.options[m.chosen]})}
+ if(d.mbopen){const x=S.models.find(y=>y.id===d.mbopen);S.mb={...x.spec,kind:x.kind||'model',name:x.name,phase:'pick',options:x.options,chosen:null,id:x.id};S.mbFrom=null;return go('modelbuilder')}
+ if(d.mbuse){const x=S.models.find(y=>y.id===d.mbuse);S.pendingBM=x;S.mode=x.kind==='set'?'product':'model';toast(x.name+' selected. Choose a category');return go('categories')}
+ if(d.mbdel){S.models=S.models.filter(y=>y.id!==d.mbdel);if(S.pick&&(S.pick.bm===d.mbdel||S.pick.bs===d.mbdel))S.pick=null;toast('Model deleted');return render()}
  if(d.bm){bmPick(S.models.find(y=>y.id===d.bm));return render()}
  if(t.id==='rm'){S.upload=null;return render()}
  if(t.id==='next')return setStep(2);
@@ -1104,7 +1165,7 @@ document.addEventListener('click',async e=>{
  if(t.id==='lowres'){S.res='1K';closeSheet();return render()}
  if(d.open){S.result=S.gallery.find(g=>g.id===d.open);S.mode=S.result.mode;S.pick=S.result.pick;S.upload=S.result.upload;S.res=S.result.res;S.ratio=S.result.ratio;S.cat=S.cat||CATS[0];S.cadOut=S.result.out;S.metal=S.result.metal;S.stone=S.result.stone;return setStep(4)}
  if(d.gf){S.gf=d.gf;return render()}
- if(d.set){if(d.set==='models')return go('models');return setSheet(d.set)}
+ if(d.set){if(d.set==='models'){S.mtab='model';return go('models')}return setSheet(d.set)}
  if(d.th){setTheme(d.th);closeSheet();return render()}if(t.id==='thtog'){setTheme(isDark()?'Light':'Dark');return render()}
  if(t.id==='bsave'){S.brandName=$('#bnm').value;closeSheet();return toast('Brand details saved')}
  if(t.id==='out'){S.user=null;S.role=null;S.gallery=[];S.effortAsked=false;S.guideSeen=false;toast('Signed out');STACK.length=0;return goRep('home')}

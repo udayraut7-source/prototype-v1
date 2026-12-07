@@ -42,6 +42,7 @@ export type GenOptions = {
   ownMode?: "keep" | "place";
   modelLook?: string;           // brand model from the model builder
   setName?: string;             // product set name
+  setLook?: string;             // brand set from the set builder
   scene?: { name: string; d?: string } | null;
   light?: string; grade?: string; frame?: string;
   ratio?: string; res?: string;
@@ -50,11 +51,24 @@ export type GenOptions = {
   refUse?: Record<string, number>;
   cadOut?: "product" | "model"; metal?: string; stone?: string; finish?: string;
   hasRef?: boolean; hasModelPhoto?: boolean; hasSetPhoto?: boolean;
+  enh?: boolean; eo?: Record<string, number>;   // Enhance toggle and its individual fixes
+};
+
+/** Each Enhance option in the app, as an instruction. */
+export const ENHANCE: Record<string, string> = {
+  skin: "Retouch skin gently: even tone and texture while keeping natural pores. Never retouch the jewellery.",
+  light: "Match the light on the model and jewellery to the scene's light direction, colour and softness.",
+  dof: "Use a shallow depth of field: background softly blurred, the jewellery tack sharp.",
+  sparkle: "Bring out the stones' natural sparkle and fire, without adding fake stars, flares or extra stones.",
+  shadow: "Add a soft, realistic contact shadow, and a subtle reflection only if the surface is glossy.",
+  dust: "Remove dust, lint, fingerprints and small scratches from the piece and the set.",
+  polish: "Show clean, freshly polished metal with crisp highlights, without changing the metal colour.",
 };
 
 /** How a piece is displayed in a product shot, the way a jeweller would really place it. */
 function display(piece: string): string {
   const p = piece.toLowerCase();
+  if (/watch/.test(p)) return "wrapped around a watch pillow or standing on a watch stand, dial facing the camera";
   if (/ring/.test(p) && !/earring/.test(p)) return "standing upright in a ring holder or ring slot, or resting on its band on the surface";
   if (/earring|jhumka|stud/.test(p)) return "hanging from an earring stand or display bar by its hook or post, or lying flat on the surface; never pinned to the front of a neck bust";
   if (/choker|necklace|haar/.test(p)) return "worn on a neck bust or laid in a natural curve on the surface";
@@ -66,6 +80,7 @@ function display(piece: string): string {
 /** Where a piece is worn, so the model wears it correctly. */
 function placement(piece: string): string {
   const p = piece.toLowerCase();
+  if (/watch/.test(p)) return "worn on the model's wrist, buckled to fit, with the dial facing the camera";
   if (/ring/.test(p) && !/earring/.test(p)) return "worn on the model's finger, with the hand raised gracefully near the face or chin so the ring is clearly visible";
   if (/earring|jhumka|stud/.test(p)) return "worn on the model's ear, with the hair tucked back so the earring is fully visible";
   if (/choker/.test(p)) return "worn snug around the model's neck";
@@ -74,10 +89,13 @@ function placement(piece: string): string {
   return "worn naturally where this piece is meant to be worn";
 }
 
+/** "Watches" -> "watch", "Necklaces" -> "necklace". */
+export const singular = (s: string) => s.toLowerCase().trim().replace(/(ch|sh|x)es$/, "$1").replace(/s$/, "");
+
 const clean = (s: unknown, n = 400) => String(s ?? "").replace(/[\u0000-\u001f]/g, " ").slice(0, n).trim();
 
 export function buildPrompt(o: GenOptions): string {
-  const piece = clean(o.category || "jewellery piece", 40).toLowerCase().replace(/s$/, "");
+  const piece = singular(clean(o.category || "jewellery piece", 40));
   const L: string[] = [];
   const isModel = o.mode === "model" || (o.mode === "cad" && o.cadOut === "model");
 
@@ -99,7 +117,7 @@ export function buildPrompt(o: GenOptions): string {
     L.push("Keep the piece's real proportions: do not make the band thinner, the stones smaller or the design simpler to fit the pose. It should be large and sharp enough that every stone is clearly visible.");
     if (o.frame && FRAMES[o.frame]) L.push(`Camera: ${FRAMES[o.frame]}.`);
   } else {
-    L.push(o.hasSetPhoto ? "Use the set photo as the backdrop and styling, and place the piece in it as the hero product." : `Product shot on a ${clean(o.setName || "premium studio set", 60).toLowerCase()}.`);
+    L.push(o.hasSetPhoto && o.setLook ? `The set photo is the brand's own set (${clean(o.setLook, 160)}). Keep that set exactly. Place the piece on its empty display spot if that display suits a ${piece}; otherwise rest it naturally on the set's surface. It is the hero product.` : o.hasSetPhoto ? "Use the set photo as the backdrop and styling, and place the piece in it as the hero product." : `Product shot on a ${clean(o.setName || "premium studio set", 60).toLowerCase()}.`);
     L.push(`Display: ${display(piece)}. The piece must physically rest on or hang from something real, never float in mid-air or stick flat onto a surface it could not hang from.`);
     L.push("Shadows and reflections must match the surface: a soft contact shadow where the piece touches it; a reflection ONLY on glossy surfaces such as glass, polished stone or water. Velvet, silk, suede, linen and other fabrics never show a reflection.");
     L.push("Keep the piece sharp and centred.");
@@ -118,6 +136,10 @@ export function buildPrompt(o: GenOptions): string {
   if (o.hasRef) {
     const use = Object.entries(o.refUse || {}).filter(([, v]) => v).map(([k]) => REF_USE[k]).filter(Boolean);
     L.push(`The last image is a style reference. Copy only its ${use.length ? use.join(", ") : "overall mood"}. Do not copy any jewellery or people from it.`);
+  }
+  if (o.enh && o.mode !== "cad") {
+    const on = Object.keys(ENHANCE).filter((k) => o.eo?.[k]);
+    if (on.length) L.push("Enhance: " + on.map((k) => ENHANCE[k]).join(" "));
   }
   if (o.brief) L.push(`Client brief (takes priority over the settings above, but never over keeping the jewellery unchanged): "${clean(o.brief, 500)}"`);
 

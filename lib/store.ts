@@ -19,7 +19,7 @@ export type Payment = {
   razorpay_order_id: string | null; razorpay_payment_id: string | null; status: "created" | "paid" | "failed"; created_at: string;
 };
 export type BrandModel = {
-  id: string; user_id: string; name: string; status: "creating" | "ready" | "failed";
+  id: string; user_id: string; kind: "model" | "set"; name: string; status: "creating" | "ready" | "failed";
   spec: Record<string, unknown>; options: string[]; chosen: number | null; error: string | null; created_at: string;
 };
 export type Bucket = "inputs" | "outputs";
@@ -38,7 +38,7 @@ export interface Store {
   getPaymentByOrder(orderId: string): Promise<Payment | null>;
   /** Marks paid exactly once and adds credits. Returns new balance, or null if already paid. */
   completePayment(orderId: string, paymentId: string): Promise<number | null>;
-  createModel(m: Pick<BrandModel, "id" | "user_id" | "name" | "spec">): Promise<BrandModel>;
+  createModel(m: Pick<BrandModel, "id" | "user_id" | "kind" | "name" | "spec">): Promise<BrandModel>;
   updateModel(id: string, patch: Partial<BrandModel>): Promise<void>;
   getModel(id: string): Promise<BrandModel | null>;
   listModels(userId: string): Promise<BrandModel[]>;

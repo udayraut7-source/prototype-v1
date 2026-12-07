@@ -1,0 +1,225 @@
+// Option audit: checks EVERY option a jeweller can pick in the app, end to end in code.
+// For each option it checks that the app sends it, the server accepts and prices it,
+// and the exact instruction reaches the image model's prompt. No AI calls, no cost.
+//   npm run test:options            (exit code 1 if any option fails)
+import { mkdirSync, writeFileSync, readFileSync } from "fs";
+import path from "path";
+import { loadAppOptions, inlineLists } from "./lib/app-options";
+import { buildPrompt, GenOptions, singular } from "../lib/prompt";
+import { COST, HIGH_EFFORT, MODEL_BUILD_COST, EXTRAS, FREE_CREDITS, jobCost } from "../lib/pricing";
+import { CHOICES, SET_CHOICES, OUTFIT_COLOURS, STYLES, parseAnySpec, modelPrompt, setPrompt, ModelSpec, SetSpec } from "../lib/modelBuilder";
+
+type Row = { group: string; option: string; pass: boolean; detail: string };
+const rows: Row[] = [];
+const check = (group: string, option: string, pass: boolean, detail = "") => rows.push({ group, option, pass, detail: pass ? "" : detail });
+const has = (text: string, ...parts: string[]) => parts.every((p) => text.toLowerCase().includes(p.toLowerCase()));
+const missing = (text: string, ...parts: string[]) => parts.filter((p) => !text.toLowerCase().includes(p.toLowerCase())).join(", ");
+
+const { opts: A, html, bridge } = loadAppOptions();
+const L = inlineLists(html);
+const root = path.join(__dirname, "..");
+const route = readFileSync(path.join(root, "app/api/generate/route.ts"), "utf8");
+const FREE = Number(/FREE=(\d+)/.exec(html)?.[1]);
+const base = (o: Partial<GenOptions>): GenOptions => ({ mode: "model", category: "Necklaces", ratio: "3:4", res: "2K", ...o } as GenOptions);
+
+/* 1. Prices: the app shows the same numbers the server charges. */
+for (const r of L.res) for (const e of L.effort) {
+  const app = A.COST[r] + (e === "High" ? A.HI : 0);
+  let server = NaN; try { server = jobCost(r, e); } catch { /* reported below */ }
+  check("Prices", `${r} photo, ${e} effort`, app === server, `app ${app}, server ${server}`);
+}
+for (const r of L.res) check("Prices", `${r} base cost`, A.COST[r] === COST[r as keyof typeof COST], `app ${A.COST[r]}, server ${COST[r as keyof typeof COST]}`);
+check("Prices", "High effort extra", A.HI === HIGH_EFFORT, `app ${A.HI}, server ${HIGH_EFFORT}`);
+check("Prices", "Enhance extra", A.ENH === EXTRAS.enhance, `app ${A.ENH}, server ${EXTRAS.enhance}`);
+let enhCost = NaN; try { enhCost = jobCost("2K", "Low", true); } catch { /* */ }
+check("Prices", "Enhance is charged by the server", enhCost === A.COST["2K"] + A.ENH, `server charges ${enhCost} for 2K + enhance, app shows ${A.COST["2K"] + A.ENH}`);
+check("Prices", "Brand model / set build", A.MB === MODEL_BUILD_COST, `app ${A.MB}, server ${MODEL_BUILD_COST}`);
+check("Prices", "Fix with AI", A.FIXA === EXTRAS.fixAI, `app ${A.FIXA}, server ${EXTRAS.fixAI}`);
+check("Prices", "Fix with human", A.FIXH === EXTRAS.fixHuman, `app ${A.FIXH}, server ${EXTRAS.fixHuman}`);
+check("Prices", "Free credits", FREE === FREE_CREDITS, `app ${FREE}, server ${FREE_CREDITS}`);
+
+/* 2. Size: every ratio in the picker is accepted by the server and reaches the prompt. */
+const serverRatios = (/const RATIOS = \[([^\]]*)\]/.exec(route)?.[1] || "").match(/"[^"]+"/g)?.map((x) => x.slice(1, -1)) || [];
+for (const r of L.ratios) {
+  check("Size", r + " accepted", serverRatios.includes(r), `server accepts ${serverRatios.join(", ")}`);
+  const p = buildPrompt(base({ ratio: r }));
+  check("Size", r + " in prompt", has(p, `Aspect ratio ${r}`), "aspect ratio missing");
+}
+
+/* 3. Categories: placement on a model and display in a product shot are right for each type. */
+const WEAR: [RegExp, string][] = [[/earring|jhumka/, "ear"], [/ring/, "finger"], [/choker|necklace|pendant|mangalsutra|haar/, "neck"], [/bangle|bracelet|kada/, "wrist"], [/watch/, "wrist"], [/anklet|payal/, "ankle"], [/nose/, "nose"], [/maang|tikka/, "forehead"]];
+const SHOW: [RegExp, string][] = [[/earring|jhumka/, "earring stand"], [/ring/, "ring holder"], [/choker|necklace|haar/, "neck bust"], [/pendant/, "chain"], [/bangle|bracelet|kada/, "bangle stand"], [/watch/, "watch"], [/anklet|payal/, "anklet"]];
+for (const [name] of A.CATS) {
+  const piece = singular(name);
+  const want = WEAR.find(([re]) => re.test(piece))?.[1];
+  const pm = buildPrompt(base({ category: name, mode: "model" }));
+  const placementLine = pm.split("\n").find((l) => l.startsWith("Placement:")) || "";
+  check("Category on model", name, !!want && has(placementLine, want) && !has(placementLine, "where this piece is meant to be worn"), `placement line: "${placementLine.slice(0, 110)}"`);
+  const show = SHOW.find(([re]) => re.test(piece))?.[1];
+  const pp = buildPrompt(base({ category: name, mode: "product" }));
+  const displayLine = pp.split("\n").find((l) => l.startsWith("Display:")) || "";
+  check("Category product shot", name, !!show && has(displayLine, show), `display line: "${displayLine.slice(0, 110)}"`);
+  check("Category", name + " keeps the piece unchanged", has(pm, `real ${piece}`, "unchanged"), "keep-unchanged rule missing");
+}
+
+/* 4. Scenes, light, colour grade, camera framing, brand colour use. */
+for (const sc of A.SCENES) {
+  const p = buildPrompt(base({ scene: { name: sc.name, d: sc.d }, ownMode: "place" }));
+  check("Scene", sc.name, has(p, `Scene: ${sc.name}`, sc.d), "missing: " + missing(p, sc.name, sc.d));
+}
+const lineFor = (p: string, label: string) => p.split("\n").find((l) => l.startsWith(label)) || "";
+const seen: Record<string, Set<string>> = { light: new Set(), grade: new Set(), frame: new Set() };
+for (const k of Object.keys(A.LIGHTS)) {
+  const l = lineFor(buildPrompt(base({ light: k })), "Lighting:");
+  check("Light", `${(A.LIGHTS[k] as string[])[0]} (${k})`, !!l && !seen.light.has(l), l ? "same text as another light" : "server has no text for this light");
+  seen.light.add(l);
+}
+for (const k of Object.keys(A.GRADES)) {
+  const l = lineFor(buildPrompt(base({ grade: k })), "Colour:");
+  check("Colour grade", `${(A.GRADES[k] as string[])[0]} (${k})`, !!l && !seen.grade.has(l), l ? "same text as another grade" : "server has no text for this grade");
+  seen.grade.add(l);
+}
+for (const k of Object.keys(A.FRAMES)) {
+  const l = lineFor(buildPrompt(base({ frame: k })), "Camera:");
+  check("Camera framing", `${(A.FRAMES[k] as unknown[])[0]} (${k})`, !!l && !seen.frame.has(l), l ? "same text as another frame" : "server has no text for this frame");
+  seen.frame.add(l);
+}
+for (const k of Object.keys(A.BUSE)) {
+  const p = buildPrompt(base({ brand: "#7A1F2B", brandUse: k }));
+  const l = lineFor(p, "Brand colour #7A1F2B");
+  const def = lineFor(buildPrompt(base({ brand: "#7A1F2B", brandUse: "accent" })), "Brand colour");
+  check("Brand colour use", `${(A.BUSE[k] as string[])[0]} (${k})`, !!l && (k === "accent" || l !== def) && has(l, "never recolour the jewellery"), "brand colour line missing or falls back to default");
+}
+
+/* 5. Who wears it / which set. */
+for (const m of A.MODELS) {
+  const p = buildPrompt(base({ hasModelPhoto: true, modelName: m.name, modelTag: m.tag, ownMode: "place" }));
+  check("Library model", `${m.name} (${m.tag})`, has(p, "model photo", m.tag.toLowerCase(), "face and identity"), "model photo instruction missing");
+}
+check("Library model", "app sends the model photo", /second = "img\/" \+ a\.MPH/.test(bridge), "bridge does not send library model photo");
+for (const s of A.INSP) {
+  const p = buildPrompt(base({ mode: "product", hasSetPhoto: true, setName: s.name }));
+  check("Library set", s.name, has(p, "set photo", "hero product"), "set photo instruction missing");
+}
+check("Library set", "app sends the set photo", /second = "img\/" \+ p\.ph/.test(bridge), "bridge does not send library set photo");
+for (const mode of ["keep", "place"] as const) {
+  const p = buildPrompt(base({ hasModelPhoto: true, modelName: "own", ownMode: mode, scene: { name: "Royal haveli", d: "x" } }));
+  check("Own model photo", mode === "keep" ? "Keep their setting" : "Place in a new scene", mode === "keep" ? has(p, "keeping their background") && !has(p, "Scene: Royal haveli") : has(p, "Scene: Royal haveli"), "keep/place not honoured");
+}
+{
+  const p = buildPrompt(base({ hasModelPhoto: true, modelName: "Ira", modelLook: "Bridal couture model of North Indian ethnicity", ownMode: "place" }));
+  check("Brand model in shoot", "face, hair and outfit kept", has(p, "brand's own model", "north indian", "exactly the same"), "brand model instruction missing");
+  const q = buildPrompt(base({ mode: "product", hasSetPhoto: true, setLook: "Bridal couture set: silk surface, neck bust" }));
+  check("Brand set in shoot", "set kept, piece on display spot", has(q, "brand's own set", "silk surface", "display spot", "otherwise rest it"), "brand set instruction missing");
+  check("Brand model in shoot", "app sends saved model/set id", /modelId: p\.bm \|\| p\.bs/.test(bridge) && /body\.modelId/.test(route), "modelId not wired");
+}
+
+/* 6. Reference photo: every "copy only" choice. */
+const REFUSE = (/const REFUSE=(\{[^;]*\});/.exec(html)?.[1]) || "{}";
+const refuse = new Function(`return ${REFUSE}`)() as Record<string, [string, string][]>;
+for (const [mode, list] of Object.entries(refuse)) for (const [k, label] of list) {
+  const p = buildPrompt(base({ mode: mode as "model" | "product", hasRef: true, refUse: { [k]: 1 } }));
+  const l = lineFor(p, "The last image is a style reference");
+  check(`Reference (${mode})`, label, !!l && !has(l, "overall mood") || k === "mood" && has(l, "colour mood"), `reference line: "${l.slice(0, 100)}"`);
+}
+
+/* 7. CAD: every metal, stone and finish, and both outputs. */
+for (const [metal] of A.METALS) for (const stone of A.STONES) {
+  const p = buildPrompt(base({ mode: "cad", metal: metal as string, stone, finish: "High polish", cadOut: "product" }));
+  check("CAD metal × stone", `${metal} + ${stone}`, has(p, `Material: ${metal}`, `Stones: ${stone}`), "missing: " + missing(p, `Material: ${metal}`, `Stones: ${stone}`));
+}
+for (const f of A.FINISH) check("CAD finish", f, has(buildPrompt(base({ mode: "cad", finish: f })), `Finish: ${f}`), "finish missing");
+for (const out of ["product", "model"] as const) {
+  const p = buildPrompt(base({ mode: "cad", cadOut: out }));
+  check("CAD output", out === "model" ? "On a model" : "Product shot", out === "model" ? has(p, "Placement:") : has(p, "Display:"), "wrong shot type");
+}
+
+/* 8. Enhance: the toggle, each enhancement, and the background style. */
+const EOPTS = new Function(`return ${(/const EOPTS=(\{[^;]*\});/.exec(html)?.[1]) || "{}"}`)() as Record<string, [string, string][]>;
+for (const [mode, list] of Object.entries(EOPTS)) for (const [k, label] of list) {
+  const on = buildPrompt(base({ mode: mode as "model" | "product", enh: true, eo: { [k]: 1 } } as Partial<GenOptions>));
+  const off = buildPrompt(base({ mode: mode as "model" | "product", enh: true, eo: { [k]: 0 } } as Partial<GenOptions>));
+  check(`Enhance (${mode})`, label, on !== off, "turning this enhancement on does not change the instruction");
+}
+check("Enhance", "app sends enhance choices", /enh: (!!)?S\.enh/.test(bridge) && /eo: S\.eo/.test(bridge), "bridge does not send enh / eo");
+check("Enhance", "server reads enhance choices", /o\.enh\b/.test(route) && /o\.eo\b/.test(route), "generate route ignores enh / eo");
+for (const [mode, list] of Object.entries(A.BGSTYLE)) for (const v of list) {
+  check(`Enhance background (${mode})`, v, v === "Auto" || /enhBg/.test(html), "background style not used");
+}
+
+/* 9. Brief and brand colour always reach the prompt. */
+{
+  const p = buildPrompt(base({ brief: "deep maroon velvet with rose petals", brand: "#0F3D35", brandUse: "bg" }));
+  check("Brief", "your own words reach the AI", has(p, "deep maroon velvet with rose petals", "takes priority"), "brief missing");
+  check("Brand colour", "hex code reaches the AI", has(p, "#0F3D35"), "hex missing");
+}
+
+/* 10. Every value the app sends is wired through the bridge and the server. */
+for (const k of ["category", "modelName", "modelTag", "ownMode", "scene", "light", "grade", "frame", "brand", "brandUse", "brief", "refUse", "cadOut", "metal", "stone", "finish", "enh", "eo"]) {
+  check("Wiring", k, new RegExp(`\\b${k}:`).test(bridge.slice(bridge.indexOf("function payload"))) && new RegExp(`o\\.${k}\\b`).test(route), `${!new RegExp(`\\b${k}:`).test(bridge) ? "app does not send it" : "server does not read it"}`);
+}
+
+/* 11. Brand model builder: app lists = server lists, every choice parses and reaches the prompt. */
+const mbKeys = Object.keys(CHOICES) as (keyof typeof CHOICES)[];
+for (const k of mbKeys) check("Model builder lists", k, JSON.stringify(A.MBOPT[k]) === JSON.stringify(CHOICES[k]), `app [${A.MBOPT[k]}] vs server [${CHOICES[k]}]`);
+check("Model builder lists", "outfitColour", JSON.stringify(A.MBOPT.outfitColour) === JSON.stringify(OUTFIT_COLOURS), "outfit colours differ");
+check("Model builder lists", "brand styles", JSON.stringify(Object.keys(A.MBSTYLE)) === JSON.stringify(Object.keys(STYLES)), "styles differ");
+for (const k of Object.keys(A.MBMAN)) for (const v of A.MBMAN[k]) check("Model builder (man)", `${k}: ${v}`, (CHOICES as Record<string, readonly string[]>)[k]?.includes(v), "not a server value");
+const goodModel = (over: Record<string, string>) => ({ kind: "model", name: "Test", style: "minimal", brandColour: "#7A1F2B", notes: "", outfitColour: "Ivory", ...A.MBPRE.minimal, ethnicity: "North Indian", ...over });
+for (const [style, pre] of Object.entries(A.MBPRE)) {
+  const r = parseAnySpec(goodModel({ style, ...pre }));
+  check("Model builder presets", style, typeof r !== "string", `rejected: ${r}`);
+}
+for (const k of [...mbKeys, "outfitColour"]) for (const v of (A.MBOPT[k] || [])) {
+  const r = parseAnySpec(goodModel({ [k]: v }));
+  if (typeof r === "string") { check("Model builder", `${k}: ${v}`, false, `server rejected: ${r}`); continue; }
+  const p = modelPrompt(r.spec as ModelSpec, 0);
+  const want = k === "outfitColour" && v === "Brand colour" ? "#7A1F2B" : k === "madeFor" ? ({ "Neck and ears": "ears clearly visible", "Hands and wrists": "every finger clearly visible", "All jewellery": "both ears visible" } as Record<string, string>)[v] : k === "nails" && false ? "" : v;
+  check("Model builder", `${k}: ${v}`, has(p, want), `"${want}" not in prompt`);
+}
+for (const style of Object.keys(STYLES)) {
+  const r = parseAnySpec(goodModel({ style }));
+  check("Model builder", `style: ${style}`, typeof r !== "string" && has(modelPrompt((r as { spec: ModelSpec }).spec, 0), STYLES[style].label), "style missing from prompt");
+}
+check("Model builder safety", "no lookalikes of real people", parseAnySpec(goodModel({ notes: "make her look like a famous actress" } as Record<string, string>)) === "no_real_people", "lookalike request accepted");
+check("Model builder safety", "model wears no jewellery", has(modelPrompt((parseAnySpec(goodModel({})) as { spec: ModelSpec }).spec, 0), "wears NO jewellery"), "no-jewellery rule missing");
+check("Model builder safety", "invented person", has(modelPrompt((parseAnySpec(goodModel({})) as { spec: ModelSpec }).spec, 0), "entirely invented"), "invented-person rule missing");
+check("Model builder safety", "unknown value rejected", parseAnySpec(goodModel({ skin: "Purple" })) === "bad_skin", "bad value accepted");
+
+/* 12. Brand set builder: same checks. */
+const sbKeys = Object.keys(SET_CHOICES) as (keyof typeof SET_CHOICES)[];
+for (const k of sbKeys) check("Set builder lists", k, JSON.stringify(A.SBOPT[k]) === JSON.stringify(SET_CHOICES[k]), `app [${A.SBOPT[k]}] vs server [${SET_CHOICES[k]}]`);
+const goodSet = (over: Record<string, string>) => ({ kind: "set", name: "Test set", style: "minimal", brandColour: "#7A1F2B", notes: "", ...A.SBPRE.minimal, ...over });
+for (const [style, pre] of Object.entries(A.SBPRE)) {
+  const r = parseAnySpec(goodSet({ style, ...pre }));
+  check("Set builder presets", style, typeof r !== "string", `rejected: ${r}`);
+}
+for (const k of sbKeys) for (const v of (A.SBOPT[k] || [])) {
+  const r = parseAnySpec(goodSet({ [k]: v }));
+  if (typeof r === "string") { check("Set builder", `${k}: ${v}`, false, `server rejected: ${r}`); continue; }
+  const p = setPrompt(r.spec as SetSpec, 0);
+  const want = k === "surfaceColour" && v === "Brand colour" ? "#7A1F2B" : k === "props" && v === "No props" ? "No props" : v;
+  check("Set builder", `${k}: ${v}`, has(p, want), `"${want}" not in prompt`);
+}
+check("Set builder safety", "set is empty (no jewellery)", has(setPrompt((parseAnySpec(goodSet({})) as { spec: SetSpec }).spec, 0), "NO jewellery"), "empty-set rule missing");
+check("Set builder safety", "reflections only on glossy surfaces", has(setPrompt((parseAnySpec(goodSet({})) as { spec: SetSpec }).spec, 0), "Reflections only on glossy"), "reflection rule missing");
+
+/* ---------- report ---------- */
+const groups = [...new Set(rows.map((r) => r.group))];
+const passed = rows.filter((r) => r.pass).length;
+const out = path.join(root, "test-report");
+mkdirSync(out, { recursive: true });
+const md = [`# Option audit\n`, `**${passed} of ${rows.length} options pass** (${((passed / rows.length) * 100).toFixed(1)}%). Run: ${new Date().toISOString()}\n`,
+  "| Group | Options | Pass | Fail |", "|---|---|---|---|",
+  ...groups.map((g) => { const r = rows.filter((x) => x.group === g); const f = r.filter((x) => !x.pass).length; return `| ${g} | ${r.length} | ${r.length - f} | ${f || ""} |`; }),
+  "", "## Failures", "", ...(rows.some((r) => !r.pass) ? rows.filter((r) => !r.pass).map((r) => `- **${r.group} / ${r.option}**: ${r.detail}`) : ["None."]),
+  "", "## Every option checked", "", ...groups.flatMap((g) => [`### ${g}`, ...rows.filter((r) => r.group === g).map((r) => `- ${r.pass ? "✅" : "❌"} ${r.option}`), ""])];
+writeFileSync(path.join(out, "options.md"), md.join("\n"));
+writeFileSync(path.join(out, "options.json"), JSON.stringify(rows, null, 1));
+for (const g of groups) {
+  const r = rows.filter((x) => x.group === g), f = r.filter((x) => !x.pass);
+  console.log(`${f.length ? "✗" : "✓"} ${g.padEnd(28)} ${r.length - f.length}/${r.length}`);
+  for (const x of f) console.log(`    ✗ ${x.option}: ${x.detail}`);
+}
+console.log(`\n${passed} of ${rows.length} options pass. Report: test-report/options.md`);
+process.exit(passed === rows.length ? 0 : 1);

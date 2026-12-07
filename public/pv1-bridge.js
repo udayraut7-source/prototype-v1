@@ -144,19 +144,20 @@
     const onModel = S.mode === "model" || (S.mode === "cad" && S.cadOut === "model");
     const p = S.pick || {};
     let second = null;
-    if (p.bm) second = null; // the server loads the saved brand model
+    if (p.bm || p.bs) second = null; // the server loads the saved brand model or set
     else if (p.id === "own" || p.bg === "custom") second = S.own;
     else if (onModel && /^m\d+$/.test(p.id || "")) second = "img/" + a.MPH[+p.id.slice(1)] + ".jpg";
     else if (p.ph) second = "img/" + p.ph + ".jpg";
     const scene = S.scene || (S.mode === "model" && !(p.id === "own" && S.ownMode === "keep") ? a.autoScene(S) : null);
     const lite = (x) => x && { id: x.id, name: x.name, tag: x.tag, bg: x.bg, ph: x.ph, d: x.d };
     return {
-      mode: S.mode, res: S.res, effort: S.effort, ratio: S.ratio, modelId: p.bm || undefined,
+      mode: S.mode, res: S.res, effort: S.effort, ratio: S.ratio, modelId: p.bm || p.bs || undefined,
       images: { piece: S.upload, second, ref: S.ref },
       options: { category: a.catName(), modelName: p.name, modelTag: p.tag, ownMode: S.ownMode, setName: p.name,
         scene: scene && { name: scene.name, d: scene.d }, light: S.light, grade: S.grade, frame: S.frame,
         brand: S.brand, brandUse: S.brandUse, brief: S.brief, refUse: S.refUse,
-        cadOut: S.cadOut, metal: S.metal, stone: S.stone, finish: S.finish },
+        cadOut: S.cadOut, metal: S.metal, stone: S.stone, finish: S.finish,
+        enh: !!S.enh && S.mode !== "cad", eo: S.eo },
       ui: { pick: lite(p), scene: lite(scene), auto: !S.scene, ownMode: S.ownMode, refUse: S.refUse, metal: S.metal, stone: S.stone },
     };
   }
@@ -186,11 +187,12 @@
   }
 
   /* ---------- brand models ---------- */
-  const SPEC_KEYS = ["name", "style", "brandColour", "outfitColour", "notes", "gender", "age", "skin", "face", "hair", "hairColour", "makeup", "expression", "outfit", "neckline", "nails", "madeFor"];
+  const SET_KEYS = ["kind", "name", "style", "brandColour", "notes", "surface", "surfaceColour", "display", "props", "backdrop", "light", "angle"];
+  const SPEC_KEYS = ["kind", "name", "style", "brandColour", "outfitColour", "notes", "gender", "ethnicity", "age", "skin", "face", "hair", "hairColour", "makeup", "expression", "outfit", "neckline", "nails", "madeFor"];
   async function buildModel() {
     const a = A(), S = a.S, m = S.mb;
     if (!m.name.trim()) { a.toast("Give your model a name"); return; }
-    const spec = {}; SPEC_KEYS.forEach((k) => (spec[k] = m[k]));
+    const spec = {}; (m.kind === "set" ? SET_KEYS : SPEC_KEYS).forEach((k) => (spec[k] = m[k]));
     try {
       const r = await api("/api/models", { body: spec });
       S.credits = r.credits; m.id = r.model.id; m.phase = "gen"; a.render();
@@ -202,9 +204,9 @@
         if (j.model.status === "failed") { m.phase = "edit"; a.toast("That didn't work out. Your credits were refunded"); break; }
       }
       loadModels();
-      if (S.mb === m && document.body.dataset.r === "modelbuilder") a.render();
+      if (S.mb === m && ["modelbuilder", "setbuilder"].includes(document.body.dataset.r)) a.render();
     } catch (e) {
-      if (e.message === "insufficient_credits") return a.openSheet(`<h2>Not enough credits</h2><p class="mut" style="margin:6px 0 14px">Creating a brand model needs ${a.MB || 15} credits. You have ${S.credits}.</p><button class="btn gld full" id="tp">Top up credits</button>`);
+      if (e.message === "insufficient_credits") return a.openSheet(`<h2>Not enough credits</h2><p class="mut" style="margin:6px 0 14px">Creating this needs ${a.MB || 15} credits. You have ${S.credits}.</p><button class="btn gld full" id="tp">Top up credits</button>`);
       m.phase = "edit"; a.toast(msg(e)); a.render();
     }
   }

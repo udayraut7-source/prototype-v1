@@ -21,10 +21,10 @@ export const PACKS: Record<string, number> = {
   Business: 2000,
 };
 
-export function jobCost(res: string, effort: string): number {
+export function jobCost(res: string, effort: string, enhance = false): number {
   const base = COST[res as Res];
   if (!base) throw new Error("bad_resolution");
-  return base + (effort === "High" ? HIGH_EFFORT : 0);
+  return base + (effort === "High" ? HIGH_EFFORT : 0) + (enhance ? EXTRAS.enhance : 0);
 }
 
 /** Returns credits and price in paise (incl. GST) for a pack, or throws. */

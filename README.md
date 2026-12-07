@@ -86,3 +86,13 @@ Change them in `lib/pricing.ts` (and the matching numbers in `public/app.html`).
 - Get rights for every model face and sample photo in `public/img`. Several came from a third-party source.
 - Add terms of service, privacy policy and a refund policy (Razorpay requires them).
 - Add usage limits per user, and a spending cap on your AI provider account.
+
+## Testing every option
+
+Two scripts check every option in the app. They read the option lists straight from `public/app.html`, so any new option is tested automatically.
+
+1. **Option audit (free, about 2 seconds):** `npm run test:options`
+   For every option (prices, sizes, categories, scenes, lights, colour grades, framing, brand colour, library models and sets, own model, reference photo, CAD metals/stones/finishes, Enhance, brand model builder, brand set builder) it checks that the app sends it, the server accepts and prices it the same, and the exact instruction reaches the AI. Must show 100%. Report: `test-report/options.md`.
+
+2. **Live option test (uses your Gemini key, costs money):** `npm run test:live`
+   Lists the groups. Then run one, e.g. `npm run test:live -- --group lights --yes`, or everything with `--group all --yes`. Each option makes a real photo through the same pipeline as the app, then a vision model checks the option is visibly applied and the jewellery is still accurate. Add `--repeat 3` to measure consistency. Report with every photo: `test-report/live/index.html`.

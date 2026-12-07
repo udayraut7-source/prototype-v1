@@ -9,7 +9,7 @@ import { buildPrompt, GenOptions } from "@/lib/prompt";
 import { runJob, jobView } from "@/lib/jobs";
 import { config } from "@/lib/config";
 import { ok, fail, unauthorized, parseDataUrl } from "@/lib/http";
-import { modelLook, type ModelSpec } from "@/lib/modelBuilder";
+import { modelLook, setLook, type ModelSpec, type SetSpec } from "@/lib/modelBuilder";
 
 export const maxDuration = 300; // seconds; the image model can take a while
 const RATIOS = ["3:4", "4:5", "1:1", "9:16", "16:9"];
@@ -33,8 +33,9 @@ export async function POST(req: NextRequest) {
   if (!["model", "product", "cad"].includes(mode)) return fail("bad_mode");
   const res = String(body.res || "2K"), effort = String(body.effort || "Low"), ratio = String(body.ratio || "3:4");
   if (!RATIOS.includes(ratio)) return fail("bad_ratio");
+  const enh = !!body.options?.enh && mode !== "cad";
   let cost: number;
-  try { cost = jobCost(res, effort); } catch { return fail("bad_resolution"); }
+  try { cost = jobCost(res, effort, enh); } catch { return fail("bad_resolution"); }
 
   // Inputs, in the order the prompt refers to them: jewellery, model or set photo, style reference.
   let piece, second, ref;
@@ -49,24 +50,27 @@ export async function POST(req: NextRequest) {
 
   // A brand model made in the model builder: use the casting portrait the brand picked.
   let brandModel: { name: string; look: string } | null = null;
+  let brandSet: { name: string; look: string } | null = null;
   if (typeof body.modelId === "string" && body.modelId) {
     const m = await store.getModel(body.modelId);
     if (!m || m.user_id !== me.user.id) return fail("model_not_found", 404);
     if (m.status !== "ready" || m.chosen == null || !m.options[m.chosen]) return fail("model_not_ready");
     const key = m.options[m.chosen];
     second = { mime: key.endsWith(".png") ? "image/png" : key.endsWith(".webp") ? "image/webp" : "image/jpeg", data: await store.getFile("outputs", key) };
-    brandModel = { name: m.name, look: modelLook(m.spec as ModelSpec) };
+    if ((m.kind || "model") === "set") brandSet = { name: m.name, look: setLook(m.spec as SetSpec) };
+    else brandModel = { name: m.name, look: modelLook(m.spec as ModelSpec) };
   }
 
   const o = (body.options || {}) as GenOptions;
   const opts: GenOptions = {
     mode, category: o.category, modelName: brandModel?.name ?? o.modelName, modelTag: o.modelTag,
     ownMode: brandModel ? "place" : o.ownMode, modelLook: brandModel?.look,
-    setName: o.setName, scene: o.scene ? { name: String(o.scene.name || ""), d: String(o.scene.d || "") } : null,
+    setName: brandSet?.name ?? o.setName, setLook: brandSet?.look, scene: o.scene ? { name: String(o.scene.name || ""), d: String(o.scene.d || "") } : null,
     light: o.light, grade: o.grade, frame: o.frame, ratio, res,
     brand: typeof o.brand === "string" && /^#[0-9A-F]{6}$/i.test(o.brand) ? o.brand.toUpperCase() : null,
     brandUse: o.brandUse, brief: typeof o.brief === "string" ? o.brief.slice(0, 500) : "",
-    refUse: o.refUse, cadOut: o.cadOut, metal: o.metal, stone: o.stone, finish: o.finish,
+    refUse: o.refUse, cadOut: o.cadOut, enh: !!o.enh && enh,
+    eo: o.eo && typeof o.eo === "object" ? Object.fromEntries(Object.entries(o.eo).map(([k, v]) => [k, v ? 1 : 0])) : undefined, metal: o.metal, stone: o.stone, finish: o.finish,
     hasRef: !!ref, hasModelPhoto: !!second && (mode === "model" || (mode === "cad" && o.cadOut === "model")),
     hasSetPhoto: !!second && !(mode === "model" || (mode === "cad" && o.cadOut === "model")),
   };

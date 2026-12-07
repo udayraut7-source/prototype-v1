@@ -18,6 +18,7 @@ export const STYLES: Record<string, { label: string; direction: string; backdrop
 /** Every choice is a whitelist, so nothing free-form reaches the prompt except the short note. */
 export const CHOICES = {
   gender: ["Woman", "Man"],
+  ethnicity: ["North Indian", "South Indian", "East Indian", "Northeast Indian", "West Indian", "Middle Eastern", "East Asian", "Southeast Asian", "African", "European", "Latin American", "Mixed heritage"],
   age: ["18–24", "25–34", "35–44", "45+"],
   skin: ["Fair", "Light wheatish", "Wheatish", "Medium brown", "Dusky", "Deep brown"],
   face: ["Oval", "Round", "Heart", "Angular"],
@@ -38,7 +39,65 @@ export type ModelSpec = {
 const COLOURS = ["Brand colour", "Ivory", "Black", "Deep maroon", "Emerald", "Royal blue", "Blush", "Champagne gold", "Navy", "Pastel"];
 export const OUTFIT_COLOURS = COLOURS;
 
+/* ------------------------------ brand sets ------------------------------ */
+/** Product-shot sets a jewellery stylist would build. Every choice is a whitelist. */
+export const SET_CHOICES = {
+  surface: ["Velvet", "Marble", "Silk", "Raw stone", "Polished wood", "Sand", "Linen", "Leather", "Acrylic mirror", "Terrazzo"],
+  surfaceColour: ["Brand colour", "Ivory", "Black", "Deep maroon", "Emerald", "Royal blue", "Blush", "Champagne gold", "Navy", "Beige", "Grey"],
+  display: ["Flat lay", "Neck bust", "Earring stand", "Ring holder", "Stone pedestal", "Jewellery box", "Tray"],
+  props: ["No props", "Fresh flowers", "Dried flowers and leaves", "Fabric drape", "Pearls and shells", "Stones and pebbles", "Gift box and ribbon", "Diyas and marigold"],
+  backdrop: ["Seamless", "Textured plaster wall", "Arch", "Soft gradient", "Window light with shadows"],
+  light: ["Soft daylight", "Studio softbox", "Dramatic spotlight", "Golden hour", "Window shadow"],
+  angle: ["Front, eye level", "45 degrees from above", "Top down"],
+} as const;
+
+export type SetSpec = { name: string; style: string; brandColour: string | null; notes: string } & { [K in keyof typeof SET_CHOICES]: string };
+
+const SET_VARIANTS = ["", "Arrange the composition differently: shift the display off-centre.", "Use a different arrangement of props and a slightly different camera distance.", "Try a fresh layout with different negative space."];
+
+export function setPrompt(s: SetSpec, n: number): string {
+  const st = STYLES[s.style];
+  const colour = s.surfaceColour === "Brand colour" ? (s.brandColour ? `the brand colour ${s.brandColour}` : "ivory") : s.surfaceColour.toLowerCase();
+  const L = [
+    "Create a photorealistic, empty product-photography set for a fine-jewellery brand. It is a backdrop only: there is NO jewellery in the image.",
+    `Brand style: ${st.label}, ${st.direction}.`,
+    `Surface: ${s.surface.toLowerCase()} in ${colour}, with true material texture.`,
+    `Display: an empty ${s.display.toLowerCase()} placed where a jewellery piece will go later, clear and unobstructed, sized for real jewellery.`,
+    s.props === "No props" ? "No props. Keep the set clean." : `Props: ${s.props.toLowerCase()}, kept small, soft and to the sides so they never compete with the jewellery spot.`,
+    `Backdrop: ${s.backdrop.toLowerCase()}${s.brandColour ? `, harmonised with the brand colour ${s.brandColour}` : ""}.`,
+    `Light: ${s.light.toLowerCase()}. Reflections only on glossy surfaces, natural contact shadows, nothing floating.`,
+    `Camera: ${s.angle.toLowerCase()}, 100mm macro product lens, shallow but readable depth of field.`,
+    "No people, no hands, no text, logos or watermark.",
+  ];
+  if (s.notes) L.push(`Extra notes from the brand: ${s.notes}`);
+  if (SET_VARIANTS[n]) L.push(SET_VARIANTS[n]);
+  return L.join("\n");
+}
+export function setLook(s: SetSpec): string {
+  return `${STYLES[s.style].label} set: ${s.surface.toLowerCase()} surface, ${s.display.toLowerCase()}, ${s.light.toLowerCase()}`;
+}
+
 /** Validates input from the app. Returns a clean spec or an error code. */
+export function parseAnySpec(b: unknown): { kind: "model" | "set"; spec: ModelSpec | SetSpec } | string {
+  const x = (b || {}) as Record<string, unknown>;
+  if (x.kind === "set") { const s = parseSetSpec(x); return typeof s === "string" ? s : { kind: "set", spec: s }; }
+  const s = parseSpec(x); return typeof s === "string" ? s : { kind: "model", spec: s };
+}
+function parseSetSpec(x: Record<string, unknown>): SetSpec | string {
+  const name = typeof x.name === "string" ? x.name.trim().replace(/[<>]/g, "").slice(0, 40) : "";
+  if (!name) return "missing_name";
+  if (typeof x.style !== "string" || !STYLES[x.style]) return "bad_style";
+  const out: Record<string, string> = {};
+  for (const [k, list] of Object.entries(SET_CHOICES)) {
+    const v = x[k];
+    if (typeof v !== "string" || !(list as readonly string[]).includes(v)) return "bad_" + k;
+    out[k] = v;
+  }
+  const brandColour = typeof x.brandColour === "string" && /^#[0-9A-F]{6}$/i.test(x.brandColour) ? x.brandColour.toUpperCase() : null;
+  const notes = typeof x.notes === "string" ? x.notes.replace(/\s+/g, " ").trim().slice(0, 300) : "";
+  return { name, style: x.style, brandColour, notes, ...out } as SetSpec;
+}
+
 export function parseSpec(b: unknown): ModelSpec | string {
   const x = (b || {}) as Record<string, unknown>;
   const name = typeof x.name === "string" ? x.name.trim().replace(/[<>]/g, "").slice(0, 40) : "";
@@ -79,7 +138,7 @@ export function modelPrompt(s: ModelSpec, n: number): string {
     "Create a photorealistic casting portrait of a fictional adult fashion model for a fine-jewellery brand.",
     "This person is entirely invented. They must not resemble any real person, celebrity or public figure.",
     `Brand style: ${st.label}, ${st.direction}.`,
-    `Model: ${s.gender.toLowerCase()}, age ${s.age}, ${s.skin.toLowerCase()} skin tone with natural, true-to-life skin texture, ${s.face.toLowerCase()} face shape.`,
+    `Model: ${s.gender.toLowerCase()} of ${s.ethnicity} ethnicity and natural features, age ${s.age}, ${s.skin.toLowerCase()} skin tone with natural, true-to-life skin texture, ${s.face.toLowerCase()} face shape.`,
     `Hair: ${s.hair.toLowerCase()}, ${s.hairColour.toLowerCase()}. ${man ? "Grooming" : "Makeup"}: ${s.makeup.toLowerCase()}. Expression: ${s.expression.toLowerCase()}.`,
     `Wardrobe: ${s.outfit.toLowerCase()} in ${colour}, ${s.neckline.toLowerCase()} neckline. Plain fabric near the neck and hands, no busy prints or embroidery that would fight with jewellery.`,
     man ? "Nails: clean and short." : `Nails: ${s.nails.toLowerCase()}, neat and short enough that rings read clearly.`,
@@ -95,7 +154,7 @@ export function modelPrompt(s: ModelSpec, n: number): string {
 
 /** Short description reused in photoshoot prompts so the model stays on-brand. */
 export function modelLook(s: ModelSpec): string {
-  return `${STYLES[s.style].label} model, ${s.hair.toLowerCase()}, ${s.makeup.toLowerCase()} ${s.gender === "Man" ? "grooming" : "makeup"}, ${s.outfit.toLowerCase()}`;
+  return `${STYLES[s.style].label} model of ${s.ethnicity} ethnicity, ${s.hair.toLowerCase()}, ${s.makeup.toLowerCase()} ${s.gender === "Man" ? "grooming" : "makeup"}, ${s.outfit.toLowerCase()}`;
 }
 
 /** Generates the casting options in parallel. Refunds if none come back. */
@@ -106,14 +165,14 @@ export async function runModelBuild(id: string, cost: number) {
   const spec = m.spec as ModelSpec;
   const results = await Promise.allSettled(
     Array.from({ length: MODEL_OPTIONS }, (_, n) =>
-      provider.generate({ prompt: modelPrompt(spec, n), images: [] as InImage[], ratio: "3:4", res: "1K" }),
+      provider.generate({ prompt: m.kind === "set" ? setPrompt(m.spec as SetSpec, n) : modelPrompt(spec, n), images: [] as InImage[], ratio: "3:4", res: "1K" }),
     ),
   );
   const keys: string[] = [];
   for (const [n, r] of results.entries()) {
     if (r.status !== "fulfilled") { console.error(`model ${id} option ${n} failed`, r.reason); continue; }
     const ext = r.value.mime.includes("png") ? "png" : r.value.mime.includes("webp") ? "webp" : "jpg";
-    const key = `${m.user_id}/models/${id}/option-${n + 1}.${ext}`;
+    const key = `${m.user_id}/${m.kind === "set" ? "sets" : "models"}/${id}/option-${n + 1}.${ext}`;
     await store.putFile("outputs", key, r.value.data, r.value.mime);
     keys.push(key);
   }
@@ -128,7 +187,7 @@ export async function runModelBuild(id: string, cost: number) {
 export async function modelView(m: BrandModel) {
   const urls = await Promise.all(m.options.map((k) => store.fileUrl("outputs", k)));
   return {
-    id: m.id, name: m.name, status: m.status, spec: m.spec, created_at: m.created_at,
+    id: m.id, kind: m.kind || "model", name: m.name, status: m.status, spec: m.spec, created_at: m.created_at,
     options: urls, chosen: m.chosen, portrait: m.chosen != null && urls[m.chosen] ? urls[m.chosen] : null,
     error: m.status === "failed" ? "generation_failed" : null,
   };

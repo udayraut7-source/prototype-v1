@@ -1,0 +1,2366 @@
+[
+ {
+  "group": "Prices",
+  "option": "1K photo, Low effort",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Prices",
+  "option": "1K photo, High effort",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Prices",
+  "option": "2K photo, Low effort",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Prices",
+  "option": "2K photo, High effort",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Prices",
+  "option": "4K photo, Low effort",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Prices",
+  "option": "4K photo, High effort",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Prices",
+  "option": "1K base cost",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Prices",
+  "option": "2K base cost",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Prices",
+  "option": "4K base cost",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Prices",
+  "option": "High effort extra",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Prices",
+  "option": "Enhance extra",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Prices",
+  "option": "Enhance is charged by the server",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Prices",
+  "option": "Brand model / set build",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Prices",
+  "option": "Fix with AI",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Prices",
+  "option": "Fix with human",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Prices",
+  "option": "Free credits",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Size",
+  "option": "3:4 accepted",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Size",
+  "option": "3:4 in prompt",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Size",
+  "option": "1:1 accepted",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Size",
+  "option": "1:1 in prompt",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Size",
+  "option": "4:5 accepted",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Size",
+  "option": "4:5 in prompt",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Size",
+  "option": "9:16 accepted",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Size",
+  "option": "9:16 in prompt",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Size",
+  "option": "16:9 accepted",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Size",
+  "option": "16:9 in prompt",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Category on model",
+  "option": "Necklaces",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Category product shot",
+  "option": "Necklaces",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Category",
+  "option": "Necklaces keeps the piece unchanged",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Category on model",
+  "option": "Earrings",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Category product shot",
+  "option": "Earrings",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Category",
+  "option": "Earrings keeps the piece unchanged",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Category on model",
+  "option": "Rings",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Category product shot",
+  "option": "Rings",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Category",
+  "option": "Rings keeps the piece unchanged",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Category on model",
+  "option": "Bracelets",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Category product shot",
+  "option": "Bracelets",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Category",
+  "option": "Bracelets keeps the piece unchanged",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Category on model",
+  "option": "Bangles",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Category product shot",
+  "option": "Bangles",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Category",
+  "option": "Bangles keeps the piece unchanged",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Category on model",
+  "option": "Pendants",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Category product shot",
+  "option": "Pendants",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Category",
+  "option": "Pendants keeps the piece unchanged",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Category on model",
+  "option": "Watches",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Category product shot",
+  "option": "Watches",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Category",
+  "option": "Watches keeps the piece unchanged",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Scene",
+  "option": "Studio noir",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Scene",
+  "option": "Ivory atelier",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Scene",
+  "option": "Rose garden",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Scene",
+  "option": "Open meadow",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Scene",
+  "option": "Evening gala",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Scene",
+  "option": "Rooftop lounge",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Scene",
+  "option": "Café window",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Scene",
+  "option": "Tropical shade",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Scene",
+  "option": "Monsoon green",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Scene",
+  "option": "Royal maroon",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Scene",
+  "option": "Blush haveli",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Scene",
+  "option": "Bridal florals",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Light",
+  "option": "Studio softbox (softbox)",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Light",
+  "option": "Soft daylight (daylight)",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Light",
+  "option": "Golden hour (golden)",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Light",
+  "option": "Rim light (rim)",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Light",
+  "option": "Candle glow (candle)",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Light",
+  "option": "Low-key drama (lowkey)",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Light",
+  "option": "Night city (neon)",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Colour grade",
+  "option": "Natural (natural)",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Colour grade",
+  "option": "Cinematic (cinema)",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Colour grade",
+  "option": "Warm film (warm)",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Colour grade",
+  "option": "Cool editorial (cool)",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Colour grade",
+  "option": "Matte (matte)",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Colour grade",
+  "option": "Rich jewel (rich)",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Colour grade",
+  "option": "Black & white (mono)",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Camera framing",
+  "option": "Close-up (close)",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Camera framing",
+  "option": "Portrait (portrait)",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Camera framing",
+  "option": "Half body (half)",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Brand colour use",
+  "option": "Accents and props (accent)",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Brand colour use",
+  "option": "Background (bg)",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Brand colour use",
+  "option": "Light tint (light)",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Library model",
+  "option": "Aanya (Bridal)",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Library model",
+  "option": "Meera (Editorial)",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Library model",
+  "option": "Zara (Minimal)",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Library model",
+  "option": "Ishita (Festive)",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Library model",
+  "option": "Kavya (Studio)",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Library model",
+  "option": "Riya (Minimal)",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Library model",
+  "option": "Naina (Festive)",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Library model",
+  "option": "Tara (Editorial)",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Library model",
+  "option": "Sana (Studio)",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Library model",
+  "option": "app sends the model photo",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Library set",
+  "option": "Maroon velvet",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Library set",
+  "option": "Window shadow",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Library set",
+  "option": "Noir silk",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Library set",
+  "option": "Cocoa studio",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Library set",
+  "option": "Sunlit beige",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Library set",
+  "option": "Teal haze",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Library set",
+  "option": "Mint fade",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Library set",
+  "option": "Cream seamless",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Library set",
+  "option": "Soft grey",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Library set",
+  "option": "Ivory floor",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Library set",
+  "option": "Sage tabletop",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Library set",
+  "option": "Emerald marble",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Library set",
+  "option": "Cocoa shadow",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Library set",
+  "option": "app sends the set photo",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Own model photo",
+  "option": "Keep their setting",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Own model photo",
+  "option": "Place in a new scene",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Brand model in shoot",
+  "option": "face, hair and outfit kept",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Brand set in shoot",
+  "option": "set kept, piece on display spot",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Brand model in shoot",
+  "option": "app sends saved model/set id",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Reference (model)",
+  "option": "Pose",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Reference (model)",
+  "option": "Outfit and styling",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Reference (model)",
+  "option": "Environment",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Reference (model)",
+  "option": "Lighting",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Reference (model)",
+  "option": "Colour mood",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Reference (product)",
+  "option": "Background",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Reference (product)",
+  "option": "Props",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Reference (product)",
+  "option": "Camera angle",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Reference (product)",
+  "option": "Lighting",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Reference (product)",
+  "option": "Colour mood",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "CAD metal × stone",
+  "option": "Yellow gold + Diamond",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "CAD metal × stone",
+  "option": "Yellow gold + Ruby",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "CAD metal × stone",
+  "option": "Yellow gold + Emerald",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "CAD metal × stone",
+  "option": "Yellow gold + Sapphire",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "CAD metal × stone",
+  "option": "Yellow gold + Pearl",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "CAD metal × stone",
+  "option": "Yellow gold + Polki",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "CAD metal × stone",
+  "option": "Yellow gold + No stones",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "CAD metal × stone",
+  "option": "Rose gold + Diamond",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "CAD metal × stone",
+  "option": "Rose gold + Ruby",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "CAD metal × stone",
+  "option": "Rose gold + Emerald",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "CAD metal × stone",
+  "option": "Rose gold + Sapphire",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "CAD metal × stone",
+  "option": "Rose gold + Pearl",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "CAD metal × stone",
+  "option": "Rose gold + Polki",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "CAD metal × stone",
+  "option": "Rose gold + No stones",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "CAD metal × stone",
+  "option": "White gold + Diamond",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "CAD metal × stone",
+  "option": "White gold + Ruby",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "CAD metal × stone",
+  "option": "White gold + Emerald",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "CAD metal × stone",
+  "option": "White gold + Sapphire",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "CAD metal × stone",
+  "option": "White gold + Pearl",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "CAD metal × stone",
+  "option": "White gold + Polki",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "CAD metal × stone",
+  "option": "White gold + No stones",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "CAD metal × stone",
+  "option": "Silver + Diamond",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "CAD metal × stone",
+  "option": "Silver + Ruby",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "CAD metal × stone",
+  "option": "Silver + Emerald",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "CAD metal × stone",
+  "option": "Silver + Sapphire",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "CAD metal × stone",
+  "option": "Silver + Pearl",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "CAD metal × stone",
+  "option": "Silver + Polki",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "CAD metal × stone",
+  "option": "Silver + No stones",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "CAD metal × stone",
+  "option": "Platinum + Diamond",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "CAD metal × stone",
+  "option": "Platinum + Ruby",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "CAD metal × stone",
+  "option": "Platinum + Emerald",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "CAD metal × stone",
+  "option": "Platinum + Sapphire",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "CAD metal × stone",
+  "option": "Platinum + Pearl",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "CAD metal × stone",
+  "option": "Platinum + Polki",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "CAD metal × stone",
+  "option": "Platinum + No stones",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "CAD finish",
+  "option": "High polish",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "CAD finish",
+  "option": "Matte",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "CAD finish",
+  "option": "Brushed",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "CAD finish",
+  "option": "Hammered",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "CAD output",
+  "option": "Product shot",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "CAD output",
+  "option": "On a model",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Enhance (model)",
+  "option": "Skin retouch",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Enhance (model)",
+  "option": "Match light to scene",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Enhance (model)",
+  "option": "Depth of field",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Enhance (model)",
+  "option": "Stone sparkle",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Enhance (product)",
+  "option": "Shadow and reflection",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Enhance (product)",
+  "option": "Stone sparkle",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Enhance (product)",
+  "option": "Dust cleanup",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Enhance (product)",
+  "option": "Metal polish",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Enhance",
+  "option": "app sends enhance choices",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Enhance",
+  "option": "server reads enhance choices",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Enhance background (model)",
+  "option": "Auto",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Enhance background (model)",
+  "option": "Studio",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Enhance background (model)",
+  "option": "Outdoor",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Enhance background (model)",
+  "option": "City",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Enhance background (model)",
+  "option": "Nature",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Enhance background (model)",
+  "option": "Heritage",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Enhance background (model)",
+  "option": "Bridal",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Enhance background (product)",
+  "option": "Auto",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Enhance background (product)",
+  "option": "Studio",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Enhance background (product)",
+  "option": "Lifestyle",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Enhance background (product)",
+  "option": "Nature",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Enhance background (product)",
+  "option": "Luxe",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Brief",
+  "option": "your own words reach the AI",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Brand colour",
+  "option": "hex code reaches the AI",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Wiring",
+  "option": "category",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Wiring",
+  "option": "modelName",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Wiring",
+  "option": "modelTag",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Wiring",
+  "option": "ownMode",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Wiring",
+  "option": "scene",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Wiring",
+  "option": "light",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Wiring",
+  "option": "grade",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Wiring",
+  "option": "frame",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Wiring",
+  "option": "brand",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Wiring",
+  "option": "brandUse",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Wiring",
+  "option": "brief",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Wiring",
+  "option": "refUse",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Wiring",
+  "option": "cadOut",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Wiring",
+  "option": "metal",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Wiring",
+  "option": "stone",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Wiring",
+  "option": "finish",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Wiring",
+  "option": "enh",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Wiring",
+  "option": "eo",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder lists",
+  "option": "gender",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder lists",
+  "option": "ethnicity",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder lists",
+  "option": "age",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder lists",
+  "option": "skin",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder lists",
+  "option": "face",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder lists",
+  "option": "hair",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder lists",
+  "option": "hairColour",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder lists",
+  "option": "makeup",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder lists",
+  "option": "expression",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder lists",
+  "option": "outfit",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder lists",
+  "option": "neckline",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder lists",
+  "option": "nails",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder lists",
+  "option": "madeFor",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder lists",
+  "option": "outfitColour",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder lists",
+  "option": "brand styles",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder (man)",
+  "option": "hair: Short textured crop",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder (man)",
+  "option": "hair: Slicked back",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder (man)",
+  "option": "hair: Neat side part",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder (man)",
+  "option": "makeup: Natural, no-makeup look",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder (man)",
+  "option": "makeup: Clean groomed",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder (man)",
+  "option": "makeup: Bold editorial",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder (man)",
+  "option": "outfit: Sherwani",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder (man)",
+  "option": "outfit: Bandhgala",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder (man)",
+  "option": "outfit: Kurta",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder (man)",
+  "option": "outfit: Tailored blazer",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder (man)",
+  "option": "outfit: Indo-western drape",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder (man)",
+  "option": "neckline: Open collar",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder (man)",
+  "option": "neckline: High neck",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder (man)",
+  "option": "neckline: Boat neck",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder (man)",
+  "option": "nails: Natural short",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder presets",
+  "option": "heritage",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder presets",
+  "option": "bridal",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder presets",
+  "option": "festive",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder presets",
+  "option": "minimal",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder presets",
+  "option": "everyday",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder presets",
+  "option": "editorial",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder",
+  "option": "gender: Woman",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder",
+  "option": "gender: Man",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder",
+  "option": "ethnicity: North Indian",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder",
+  "option": "ethnicity: South Indian",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder",
+  "option": "ethnicity: East Indian",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder",
+  "option": "ethnicity: Northeast Indian",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder",
+  "option": "ethnicity: West Indian",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder",
+  "option": "ethnicity: Middle Eastern",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder",
+  "option": "ethnicity: East Asian",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder",
+  "option": "ethnicity: Southeast Asian",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder",
+  "option": "ethnicity: African",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder",
+  "option": "ethnicity: European",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder",
+  "option": "ethnicity: Latin American",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder",
+  "option": "ethnicity: Mixed heritage",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder",
+  "option": "age: 18–24",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder",
+  "option": "age: 25–34",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder",
+  "option": "age: 35–44",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder",
+  "option": "age: 45+",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder",
+  "option": "skin: Fair",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder",
+  "option": "skin: Light wheatish",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder",
+  "option": "skin: Wheatish",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder",
+  "option": "skin: Medium brown",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder",
+  "option": "skin: Dusky",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder",
+  "option": "skin: Deep brown",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder",
+  "option": "face: Oval",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder",
+  "option": "face: Round",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder",
+  "option": "face: Heart",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder",
+  "option": "face: Angular",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder",
+  "option": "hair: Sleek low bun",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder",
+  "option": "hair: Braided bun with flowers",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder",
+  "option": "hair: Soft waves tucked behind ears",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder",
+  "option": "hair: Sleek high ponytail",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder",
+  "option": "hair: Long side braid",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder",
+  "option": "hair: Short textured crop",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder",
+  "option": "hair: Slicked back",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder",
+  "option": "hair: Neat side part",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder",
+  "option": "hairColour: Natural black",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder",
+  "option": "hairColour: Dark brown",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder",
+  "option": "hairColour: Soft brown highlights",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder",
+  "option": "hairColour: Salt and pepper",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder",
+  "option": "makeup: Natural, no-makeup look",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder",
+  "option": "makeup: Soft glam",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder",
+  "option": "makeup: Bridal",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder",
+  "option": "makeup: Bold editorial",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder",
+  "option": "makeup: Clean groomed",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder",
+  "option": "expression: Soft smile",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder",
+  "option": "expression: Serene",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder",
+  "option": "expression: Confident",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder",
+  "option": "outfit: Silk saree",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder",
+  "option": "outfit: Kanjeevaram saree",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder",
+  "option": "outfit: Lehenga choli",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder",
+  "option": "outfit: Anarkali",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder",
+  "option": "outfit: Indo-western drape",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder",
+  "option": "outfit: Evening gown",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder",
+  "option": "outfit: Minimal satin top",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder",
+  "option": "outfit: Tailored blazer",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder",
+  "option": "outfit: Sherwani",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder",
+  "option": "outfit: Bandhgala",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder",
+  "option": "outfit: Kurta",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder",
+  "option": "neckline: Deep V",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder",
+  "option": "neckline: Off-shoulder",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder",
+  "option": "neckline: Boat neck",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder",
+  "option": "neckline: Sweetheart",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder",
+  "option": "neckline: High neck",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder",
+  "option": "neckline: Open collar",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder",
+  "option": "nails: Nude",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder",
+  "option": "nails: Soft pink",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder",
+  "option": "nails: Classic red",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder",
+  "option": "nails: French",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder",
+  "option": "nails: Natural short",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder",
+  "option": "madeFor: Neck and ears",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder",
+  "option": "madeFor: Hands and wrists",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder",
+  "option": "madeFor: All jewellery",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder",
+  "option": "outfitColour: Brand colour",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder",
+  "option": "outfitColour: Ivory",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder",
+  "option": "outfitColour: Black",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder",
+  "option": "outfitColour: Deep maroon",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder",
+  "option": "outfitColour: Emerald",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder",
+  "option": "outfitColour: Royal blue",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder",
+  "option": "outfitColour: Blush",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder",
+  "option": "outfitColour: Champagne gold",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder",
+  "option": "outfitColour: Navy",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder",
+  "option": "outfitColour: Pastel",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder",
+  "option": "style: heritage",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder",
+  "option": "style: bridal",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder",
+  "option": "style: festive",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder",
+  "option": "style: minimal",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder",
+  "option": "style: everyday",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder",
+  "option": "style: editorial",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder safety",
+  "option": "no lookalikes of real people",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder safety",
+  "option": "model wears no jewellery",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder safety",
+  "option": "invented person",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder safety",
+  "option": "unknown value rejected",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Set builder lists",
+  "option": "surface",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Set builder lists",
+  "option": "surfaceColour",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Set builder lists",
+  "option": "display",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Set builder lists",
+  "option": "props",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Set builder lists",
+  "option": "backdrop",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Set builder lists",
+  "option": "light",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Set builder lists",
+  "option": "angle",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Set builder presets",
+  "option": "heritage",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Set builder presets",
+  "option": "bridal",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Set builder presets",
+  "option": "festive",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Set builder presets",
+  "option": "minimal",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Set builder presets",
+  "option": "everyday",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Set builder presets",
+  "option": "editorial",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Set builder",
+  "option": "surface: Velvet",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Set builder",
+  "option": "surface: Marble",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Set builder",
+  "option": "surface: Silk",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Set builder",
+  "option": "surface: Raw stone",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Set builder",
+  "option": "surface: Polished wood",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Set builder",
+  "option": "surface: Sand",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Set builder",
+  "option": "surface: Linen",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Set builder",
+  "option": "surface: Leather",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Set builder",
+  "option": "surface: Acrylic mirror",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Set builder",
+  "option": "surface: Terrazzo",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Set builder",
+  "option": "surfaceColour: Brand colour",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Set builder",
+  "option": "surfaceColour: Ivory",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Set builder",
+  "option": "surfaceColour: Black",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Set builder",
+  "option": "surfaceColour: Deep maroon",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Set builder",
+  "option": "surfaceColour: Emerald",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Set builder",
+  "option": "surfaceColour: Royal blue",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Set builder",
+  "option": "surfaceColour: Blush",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Set builder",
+  "option": "surfaceColour: Champagne gold",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Set builder",
+  "option": "surfaceColour: Navy",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Set builder",
+  "option": "surfaceColour: Beige",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Set builder",
+  "option": "surfaceColour: Grey",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Set builder",
+  "option": "display: Flat lay",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Set builder",
+  "option": "display: Neck bust",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Set builder",
+  "option": "display: Earring stand",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Set builder",
+  "option": "display: Ring holder",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Set builder",
+  "option": "display: Stone pedestal",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Set builder",
+  "option": "display: Jewellery box",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Set builder",
+  "option": "display: Tray",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Set builder",
+  "option": "props: No props",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Set builder",
+  "option": "props: Fresh flowers",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Set builder",
+  "option": "props: Dried flowers and leaves",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Set builder",
+  "option": "props: Fabric drape",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Set builder",
+  "option": "props: Pearls and shells",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Set builder",
+  "option": "props: Stones and pebbles",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Set builder",
+  "option": "props: Gift box and ribbon",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Set builder",
+  "option": "props: Diyas and marigold",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Set builder",
+  "option": "backdrop: Seamless",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Set builder",
+  "option": "backdrop: Textured plaster wall",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Set builder",
+  "option": "backdrop: Arch",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Set builder",
+  "option": "backdrop: Soft gradient",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Set builder",
+  "option": "backdrop: Window light with shadows",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Set builder",
+  "option": "light: Soft daylight",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Set builder",
+  "option": "light: Studio softbox",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Set builder",
+  "option": "light: Dramatic spotlight",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Set builder",
+  "option": "light: Golden hour",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Set builder",
+  "option": "light: Window shadow",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Set builder",
+  "option": "angle: Front, eye level",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Set builder",
+  "option": "angle: 45 degrees from above",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Set builder",
+  "option": "angle: Top down",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Set builder safety",
+  "option": "set is empty (no jewellery)",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Set builder safety",
+  "option": "reflections only on glossy surfaces",
+  "pass": true,
+  "detail": ""
+ }
+]
