@@ -133,6 +133,8 @@ footer a{color:#E8DDC6;text-decoration:none;display:block;padding:4px 0}
 .dpad canvas{width:100%;height:100%;display:block;cursor:crosshair;touch-action:none}
 .dhint{position:absolute;inset:0;display:grid;place-items:center;color:#999;font-size:14px;pointer-events:none}
 .dtools{margin-top:10px;gap:8px;flex-wrap:wrap}.chipb{height:36px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-size:13px;font-weight:600}.chipb.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.chipb:disabled{opacity:.45}
+.soonb{display:inline-block;vertical-align:middle;margin-left:6px;font:700 11px/1 var(--sans,system-ui);letter-spacing:.02em;padding:5px 9px;border-radius:99px;background:var(--soft);color:var(--gold2,var(--gold));border:1px solid var(--line)}
+.dhome.soon .dscard{opacity:.6}
 .dhome{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 @media(min-width:760px){.dhome{grid-template-columns:repeat(4,minmax(0,1fr))}}.mbst{grid-template-columns:1fr}@media(min-width:760px){.mbst{grid-template-columns:repeat(2,minmax(0,1fr))}}.chips .sw{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:6px;vertical-align:-2px;border:1px solid rgba(0,0,0,.15)}
 select{appearance:none;height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-size:16px;width:100%}
@@ -552,9 +554,9 @@ V.dashboard=()=>`
 <section class="pad stack" style="padding-top:0">
  <h3>Photography</h3>
  <div class="tiles">${[['model','Model shot','Your jewellery worn by a model.','silk',null,1],['product','Product shot','Clean catalogue images for listings.','marble','ring'],['cad','Product shot from CAD','Turn CAD renders into real photos.','blush','pendant']].map(([k,t,d,b,j,m])=>`<button class="tile" data-mode="${k}"><div class="art">${k==='product'?ph('p_velvet'):k==='cad'?ph('s_emerald'):j?art(b,j,'12%'):`<div style="position:absolute;inset:0;background:${BG[b]}"></div>${ph('necklace1','center 38%')}`}${k==='cad'?'<span class="badge">New</span>':''}</div><div class="body"><h3>${t}</h3><p class="mut sm">${d}</p><span class="go">Start →</span></div></button>`).join('')}</div>
- <h3 style="margin-top:22px">Design new jewellery</h3>
+ <h3 style="margin-top:22px">Design new jewellery${DESIGN_SOON?' <span class="soonb">Coming soon</span>':''}</h3>
  <p class="mut sm" style="margin-top:4px;margin-bottom:12px">Turn any idea into a CAD design, then photograph it before it's made.</p>
- <div class="dhome">${Object.entries(DSRC).map(([k,[t,s]])=>`<button class="dscard" data-dsrc="${k}" data-dsgo="1"><span class="dsi">${dsIcon(k)}</span><b>${t}</b><span class="sm mut">${s}</span></button>`).join('')}</div>
+ <div class="dhome ${DESIGN_SOON?'soon':''}">${Object.entries(DSRC).map(([k,[t,s]])=>`<button class="dscard" ${DESIGN_SOON?`data-t="${t} design is coming soon"`:`data-dsrc="${k}" data-dsgo="1"`}><span class="dsi">${dsIcon(k)}</span><b>${t}</b><span class="sm mut">${s}</span></button>`).join('')}</div>
  <h3 style="margin-top:22px">Large projects</h3>
  <button class="tile" id="dfy"><div class="body row" style="gap:14px"><span style="width:56px;height:56px;border-radius:16px;background:var(--soft);display:grid;place-items:center;color:var(--gold);flex:none">${icon.gem}</span><div style="flex:1"><h3>Done for you</h3><p class="mut sm">100+ pieces or a full campaign? Our team shoots it for you.</p><span class="go">Talk to us →</span></div></div></button>
 </section>
@@ -795,7 +797,7 @@ V.pricing=()=>`<section class="pad stack">
 V.profile=()=>`<section class="pad stack">
  <div class="row"><span class="av" style="width:60px;height:60px;font-size:22px">${esc(S.user.name[0])}</span><div><h2>${esc(S.user.name)}</h2><p class="mut sm">${esc(S.user.email)} · ${esc(S.role||'Member')}</p></div></div>
  <div class="card row" style="padding:14px"><span class="coin" style="width:30px;height:30px"></span><b style="flex:1">${S.credits} credits</b><button class="btn gld" style="min-height:40px" data-go="pricing">Top up</button></div>
- <div class="card">${[['designs','My designs',(readyDesigns().length?readyDesigns().length+' saved · ':'')+'Sketch, nature, doodle or AI prompt to CAD'],['models','Brand models and sets',((readyModels().length+readySets().length)?(readyModels().length+readySets().length)+' saved · ':'')+'Models and product sets in your brand style'],['brandset','Brand details','Name, logo, watermark'],['effortset','Default effort',S.effort],['shopset','Shopify',S.shopify?'Connected':'Not connected'],['txset','Purchase history',S.tx.length+' payments'],['themeset','Appearance',S.theme||'System'],['helpset','Help & support','Chat, WhatsApp, email']].map(([k,a,b],i)=>`<button class="opt" style="border:0;border-radius:0;margin:0;${i?'border-top:1px solid var(--line)':''}" data-set="${k}"><b>${a}</b><span class="mut sm">${esc(b)}</span><span class="mut">›</span></button>`).join('')}</div>
+ <div class="card">${[['designs','My designs',DESIGN_SOON?'Coming soon':(readyDesigns().length?readyDesigns().length+' saved · ':'')+'Sketch, nature, doodle or AI prompt to CAD'],['models','Brand models and sets',((readyModels().length+readySets().length)?(readyModels().length+readySets().length)+' saved · ':'')+'Models and product sets in your brand style'],['brandset','Brand details','Name, logo, watermark'],['effortset','Default effort',S.effort],['shopset','Shopify',S.shopify?'Connected':'Not connected'],['txset','Purchase history',S.tx.length+' payments'],['themeset','Appearance',S.theme||'System'],['helpset','Help & support','Chat, WhatsApp, email']].map(([k,a,b],i)=>`<button class="opt" style="border:0;border-radius:0;margin:0;${i?'border-top:1px solid var(--line)':''}" data-set="${k}"><b>${a}</b><span class="mut sm">${esc(b)}</span><span class="mut">›</span></button>`).join('')}</div>
  <button class="btn ghost full" id="out" style="color:var(--rose)">Sign out</button>
  <p class="note">Prototype v1</p>
 </section>`;
@@ -950,6 +952,7 @@ V.setbuilder=()=>{if(!S.mb||S.mb.kind!=='set')sbNew();const m=S.mb;
 /* ---------- design a new piece ---------- */
 const DSRC={sketch:['Sketch','Turn a hand sketch into a CAD design','M4 20l4-1 11-11-3-3L5 16zM14 6l3 3'],nature:['Nature','Get inspired by a flower, leaf or shell','M5 19c0-8 6-14 14-14 0 8-6 14-14 14zM5 19l7-7'],doodle:['Doodle','Draw a quick doodle right here','M3 17c3-6 5 2 8-4s5 3 8-3M4 21h16'],prompt:['AI prompt','Describe it in words','M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z']};
 const dsIcon=(k,s=24)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${DSRC[k][2]}"/></svg>`;
+const DESIGN_SOON=true; // flip to false to launch Design new jewellery
 const DDETAIL=['Minimal','Balanced','Ornate'],DTAKE=['Shape','Pattern','Colours'];
 const DIDEAS=['A lotus pendant in rose gold with a pink sapphire centre','Peacock feather jhumkas in yellow gold with emeralds','A minimal stacking ring with a single baguette diamond','A temple-style choker with polki and ruby drops'];
 function dsNew(src){S.ds={kind:'design',source:src||'sketch',input:null,hist:[],cat:(S.cat&&S.cat[0])||'Rings',metal:'Yellow gold',stone:'Diamond',style:'minimal',detail:'Balanced',take:['Shape','Pattern'],prompt:'',notes:'',name:'',phase:'edit',options:[],chosen:null,id:null}}
@@ -1104,6 +1107,7 @@ function render(){
   if(S.mode!=='cad'&&n>1&&n<last&&!S.upload)S.step=1;
   else if(S.mode!=='cad'&&n===3&&!S.pick)S.step=2;
   r='studio'}
+ if(r==='design'&&DESIGN_SOON)r='dashboard';
  if(!V[r])r='home';
  if(NEED_AUTH.includes(r)&&!S.user)r='login';
  if(S.user&&!S.role&&r!=='onboarding')r='onboarding';
@@ -1264,7 +1268,7 @@ document.addEventListener('click',async e=>{
  if(t.id==='lowres'){S.res='1K';closeSheet();return render()}
  if(d.open){S.result=S.gallery.find(g=>g.id===d.open);S.mode=S.result.mode;S.pick=S.result.pick;S.upload=S.result.upload;S.res=S.result.res;S.ratio=S.result.ratio;S.cat=S.cat||CATS[0];S.cadOut=S.result.out;S.metal=S.result.metal;S.stone=S.result.stone;return setStep(4)}
  if(d.gf){S.gf=d.gf;return render()}
- if(d.set){if(d.set==='models'){S.mtab='model';return go('models')}if(d.set==='designs'){if(!S.ds||S.ds.phase!=='edit')dsNew();return go('design')}return setSheet(d.set)}
+ if(d.set){if(d.set==='models'){S.mtab='model';return go('models')}if(d.set==='designs'){if(DESIGN_SOON)return toast('Design new jewellery is coming soon');if(!S.ds||S.ds.phase!=='edit')dsNew();return go('design')}return setSheet(d.set)}
  if(d.th){setTheme(d.th);closeSheet();return render()}if(t.id==='thtog'){setTheme(isDark()?'Light':'Dark');return render()}
  if(t.id==='bsave'){S.brandName=$('#bnm').value;closeSheet();return toast('Brand details saved')}
  if(t.id==='out'){S.user=null;S.role=null;S.gallery=[];S.effortAsked=false;S.guideSeen=false;toast('Signed out');STACK.length=0;return goRep('home')}
