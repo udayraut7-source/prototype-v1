@@ -23,6 +23,7 @@ export async function produce(opts: {
   prompt: string; images: InImage[]; ratio: string; res: "1K" | "2K" | "4K";
   kind: "model" | "product"; piece: string; provider?: string; realPixels?: boolean;
   maxAttempts?: number; log?: (s: string) => void; scene?: string;
+  plan?: ShotPlan | null; // reuse a plan made earlier for the same piece
 }): Promise<ProduceResult> {
   const log = opts.log || (() => {});
   const provider = getProvider((opts.provider as never) || undefined);
@@ -34,7 +35,8 @@ export async function produce(opts: {
 
   // 1. Plan: a vision model studies the real piece first.
   let plan: ShotPlan | null = null;
-  try { plan = await planShot(ref, opts.kind, opts.scene); } catch (e) { log(`plan failed: ${e instanceof Error ? e.message : e}`); }
+  if (opts.plan !== undefined) plan = opts.plan;
+  else try { plan = await planShot(ref, opts.kind, opts.scene); } catch (e) { log(`plan failed: ${e instanceof Error ? e.message : e}`); }
   if (plan) log(`plan: ${plan.type}${plan.size_mm ? `, about ${plan.size_mm.width}x${plan.size_mm.height} mm` : ""}`);
   const basePrompt = opts.prompt + (plan ? planToPrompt(plan, opts.kind) : "");
   const checklist = plan ? planToChecklist(plan) : "";
@@ -47,7 +49,7 @@ export async function produce(opts: {
     try { qa = await checkShot(ref, img, opts.kind, opts.piece, checklist); }
     catch (e) { log(`quality check failed: ${e instanceof Error ? e.message : e}`); qa = { checked: false, pass: true, score: 0, issues: [], angleMatches: false, box: null }; }
     attempts.push({ score: qa.score, pass: qa.pass, checked: qa.checked, issues: qa.issues, secs: (Date.now() - t0) / 1000 });
-    log(qa.checked ? `attempt ${i + 1}: score ${qa.score}${qa.pass ? " ✓" : " ✗ " + qa.issues.filter((x) => x.severity === "critical").map((x) => x.type).join(", ")}` : `attempt ${i + 1}: not checked`);
+    log(qa.checked ? `attempt ${i + 1}: score ${qa.score}${qa.sub ? ` (accuracy ${qa.sub.accuracy}, realism ${qa.sub.realism}, physics ${qa.sub.physics})` : ""}${qa.pass ? " ✓" : " ✗ " + qa.issues.filter((x) => x.severity === "critical").map((x) => x.type).join(", ")}` : `attempt ${i + 1}: not checked`);
     if (!best || qa.score > best.qa.score || (qa.pass && !best.qa.pass)) best = { img, model: out.model, qa };
     if (qa.pass) break;
     extra = feedback(qa);

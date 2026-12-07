@@ -13,7 +13,8 @@ export type Issue = { type: string; severity: "critical" | "minor"; detail: stri
 export type QAResult = {
   checked: boolean;          // false when no QA model is configured
   pass: boolean;
-  score: number;             // 0-10
+  score: number;             // 0-10, weighted towards accuracy
+  sub?: { accuracy: number; realism: number; physics: number };
   issues: Issue[];
   angleMatches: boolean;     // same viewpoint as the reference photo
   box: [number, number, number, number] | null; // jewellery in the AI photo, [ymin,xmin,ymax,xmax] 0-1000
@@ -41,11 +42,14 @@ Check:
 - artifacts: garbled details, melted metal, smudges, text or watermarks.
 
 Severity: "critical" if a jeweller would reject the photo; "minor" if it is acceptable for sale.
-Score 0-10: 10 = indistinguishable from a real professional photo of exactly this piece.
+Give three separate integer scores from 0 to 10. Use the full range and be strict: 10 is rare, 7 means "a picky jeweller would accept it", 5 means "clearly wrong".
+- accuracy: how exactly image 2 matches the real piece (design, stones, count, metal, proportions).
+- realism: skin, light, materials and scene look like a real photograph.
+- physics: placement, scale, contact, shadows and reflections are physically possible.
 Also give the bounding box of the reference piece in image 2 as [ymin, xmin, ymax, xmax] normalised to 0-1000, and whether image 2 shows the piece from the same viewing angle as image 1.
 
 Reply with JSON only, exactly this shape:
-{"score": 0, "issues": [{"type": "one of ${ISSUE_TYPES.join("|")}", "severity": "critical|minor", "detail": "short, specific"}], "angle_matches_reference": true, "jewellery_box": [0, 0, 0, 0]}`;
+{"accuracy": 0, "realism": 0, "physics": 0, "issues": [{"type": "one of ${ISSUE_TYPES.join("|")}", "severity": "critical|minor", "detail": "short, specific"}], "angle_matches_reference": true, "jewellery_box": [0, 0, 0, 0]}`;
 }
 
 function parseJson(text: string): unknown {
@@ -81,19 +85,22 @@ export async function checkShot(reference: InImage, shot: InImage, kind: "model"
   const j = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(`qa_${res.status}: ${j?.error?.message || "request failed"}`);
   const text = (j?.candidates?.[0]?.content?.parts || []).map((p: { text?: string }) => p.text || "").join("");
-  const r = parseJson(text) as { score?: number; issues?: Issue[]; angle_matches_reference?: boolean; jewellery_box?: number[] };
+  const r = parseJson(text) as { accuracy?: number; realism?: number; physics?: number; score?: number; issues?: Issue[]; angle_matches_reference?: boolean; jewellery_box?: number[] };
 
   const issues = (Array.isArray(r.issues) ? r.issues : [])
     .filter((i) => i && typeof i.detail === "string")
     .map((i) => ({ type: String(i.type || "artifacts"), severity: i.severity === "critical" ? "critical" : "minor", detail: i.detail.slice(0, 200) }) as Issue);
-  const score = Math.max(0, Math.min(10, Number(r.score) || 0));
+  const clamp = (n: unknown) => Math.max(0, Math.min(10, Number(n) || 0));
+  const accuracy = clamp(r.accuracy ?? r.score), realism = clamp(r.realism ?? r.score), physics = clamp(r.physics ?? r.score);
+  // Accuracy matters most; a photo is only as good as its weakest part.
+  const score = Math.round(Math.min(0.5 * accuracy + 0.25 * realism + 0.25 * physics, Math.min(accuracy, physics) + 1) * 10) / 10;
   const b = r.jewellery_box;
   const box = Array.isArray(b) && b.length === 4 && b.every((n) => Number.isFinite(n)) && b[2] > b[0] && b[3] > b[1]
     ? (b.map((n) => Math.max(0, Math.min(1000, n))) as [number, number, number, number]) : null;
   return {
     checked: true,
-    pass: score >= 7 && !issues.some((i) => i.severity === "critical"),
-    score, issues, angleMatches: !!r.angle_matches_reference, box, model,
+    pass: accuracy >= 7 && physics >= 7 && realism >= 6 && !issues.some((i) => i.severity === "critical"),
+    score, sub: { accuracy, realism, physics }, issues, angleMatches: !!r.angle_matches_reference, box, model,
   };
 }
 

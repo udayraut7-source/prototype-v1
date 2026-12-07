@@ -15,6 +15,7 @@
 import { promises as fs } from "fs";
 import path from "path";
 import { produce } from "../lib/pipeline";
+import { planShot, ShotPlan } from "../lib/plan";
 import { buildPrompt, GenOptions } from "../lib/prompt";
 
 const args = process.argv.slice(2);
@@ -81,7 +82,7 @@ function variants(cat: string): Variant[] {
 
 async function main() {
   await fs.mkdir(OUT, { recursive: true });
-  type Cell = { plan?: string; label: string; out?: string; aiOut?: string; secs: number; err?: string; score?: number; pass?: boolean; checked?: boolean; tries?: number; issues?: string[]; real?: string };
+  type Cell = { sub?: { accuracy: number; realism: number; physics: number }; plan?: string; label: string; out?: string; aiOut?: string; secs: number; err?: string; score?: number; pass?: boolean; checked?: boolean; tries?: number; issues?: string[]; real?: string };
   const rows: { file: string; name: string; cells: Cell[] }[] = [];
   const all = files.length * variants("x").length * providers.length;
   let n = 0;
@@ -91,6 +92,9 @@ async function main() {
     const base = path.basename(f).replace(/\.[^.]+$/, "");
     const cat = category(base);
     await fs.copyFile(f, path.join(OUT, `${base}__input${path.extname(f)}`));
+    // One plan per piece (it describes the piece itself), reused for every scene.
+    let plan: ShotPlan | null = null;
+    if (qaOn) { try { plan = await planShot({ mime: mime(f), data }, "product"); } catch (e) { console.log("plan failed:", e instanceof Error ? e.message : e); } }
     const row = { file: `${base}__input${path.extname(f)}`, name: base, cells: [] as Cell[] };
 
     for (const v of variants(cat)) {
@@ -105,7 +109,7 @@ async function main() {
         try {
           const r = await produce({
             prompt, images, ratio: v.ratio, res, kind: v.opts.mode === "model" ? "model" : "product", piece: cat,
-            provider: name, maxAttempts: qaOn ? undefined : 1, scene: v.opts.scene ? `${v.opts.scene.name}, ${v.opts.scene.d || ""}` : v.opts.setName, realPixels: qaOn ? undefined : false,
+            provider: name, plan: qaOn ? plan : null, maxAttempts: qaOn ? undefined : 1, scene: v.opts.scene ? `${v.opts.scene.name}, ${v.opts.scene.d || ""}` : v.opts.setName, realPixels: qaOn ? undefined : false,
             log: (m) => process.stdout.write(`\n      ${m}`),
           });
           const ext = (m: string) => (m.includes("png") ? "png" : "jpg");
@@ -116,7 +120,7 @@ async function main() {
           const secs = (Date.now() - t0) / 1000;
           row.cells.push({
             plan: r.plan ? `${r.plan.type}${r.plan.size_mm ? ` · about ${r.plan.size_mm.width}x${r.plan.size_mm.height} mm` : ""}` : undefined,
-            label: `${v.label} · ${r.model}`, out, aiOut, secs, score: r.qa.score, pass: r.qa.pass, checked: r.qa.checked, tries: r.attempts.length,
+            label: `${v.label} · ${r.model}`, out, aiOut, secs, score: r.qa.score, sub: r.qa.sub, pass: r.qa.pass, checked: r.qa.checked, tries: r.attempts.length,
             issues: r.qa.issues.map((i) => `${i.severity === "critical" ? "✗" : "·"} ${i.detail}`),
             real: r.realPixels.used ? "real pixels used" : r.realPixels.reason ? `real pixels skipped: ${r.realPixels.reason}` : undefined,
           });
@@ -137,7 +141,7 @@ async function main() {
 img{width:300px;border-radius:10px;display:block;background:#fff}.e{color:#b00;width:300px}.m{color:#555;font-size:12px;margin-top:4px;width:300px}.ok{color:#1a7f37}.bad{color:#b00}ul{margin:4px 0;padding-left:16px}</style>
 <h1>Jewellery AI test · ${preset} · ${res}</h1>
 <p>Check each result for: same shape, same stones and stone count, same metal colour, no extra or missing details, worn correctly and at true size.</p>
-<table>${rows.map((r) => `<tr><td><img src="${esc(r.file)}"><div class="m">Your photo · ${esc(r.name)}</div></td>${r.cells.map((c) => `<td>${c.out ? `<img src="${esc(c.out)}">` : `<div class="e">${esc(c.err || "")}</div>`}<div class="m">${esc(c.label)} · ${c.secs.toFixed(1)}s${c.checked ? `<br><b class="${c.pass ? "ok" : "bad"}">Quality ${c.score}/10 ${c.pass ? "passed" : "failed"}</b> after ${c.tries} ${c.tries === 1 ? "try" : "tries"}` : ""}${c.plan ? `<br>Plan: ${esc(c.plan)}` : ""}${c.real ? `<br>${esc(c.real)}` : ""}${(c.issues || []).length ? `<ul>${c.issues!.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>` : ""}${c.aiOut ? `<br><a href="${esc(c.aiOut)}">AI-only version</a>` : ""}</div></td>`).join("")}</tr>`).join("\n")}
+<table>${rows.map((r) => `<tr><td><img src="${esc(r.file)}"><div class="m">Your photo · ${esc(r.name)}</div></td>${r.cells.map((c) => `<td>${c.out ? `<img src="${esc(c.out)}">` : `<div class="e">${esc(c.err || "")}</div>`}<div class="m">${esc(c.label)} · ${c.secs.toFixed(1)}s${c.checked ? `<br><b class="${c.pass ? "ok" : "bad"}">Quality ${c.score}/10 ${c.pass ? "passed" : "failed"}</b>${c.sub ? ` (accuracy ${c.sub.accuracy}, realism ${c.sub.realism}, physics ${c.sub.physics})` : ""} after ${c.tries} ${c.tries === 1 ? "try" : "tries"}` : ""}${c.plan ? `<br>Plan: ${esc(c.plan)}` : ""}${c.real ? `<br>${esc(c.real)}` : ""}${(c.issues || []).length ? `<ul>${c.issues!.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>` : ""}${c.aiOut ? `<br><a href="${esc(c.aiOut)}">AI-only version</a>` : ""}</div></td>`).join("")}</tr>`).join("\n")}
 </table>`;
   await fs.writeFile(path.join(OUT, "index.html"), html);
   console.log(`\nOpen ${path.join(OUT, "index.html")} to compare.`);
