@@ -75,6 +75,8 @@ export function buildPrompt(o: GenOptions): string {
   } else {
     L.push(o.hasSetPhoto ? "Use the set photo as the backdrop and styling, and place the piece in it as the hero product." : `Product shot on a ${clean(o.setName || "premium studio set", 60).toLowerCase()}.`);
     L.push("Add a natural contact shadow and subtle reflection. Keep the piece sharp and centred.");
+    L.push("Keep the same camera angle and viewpoint as the jewellery photo. Do not rotate the piece or invent sides that are not visible.");
+    L.push("Frame it as a hero product: the jewellery should fill about 60 to 70 percent of the image height.");
   }
 
   if (o.scene && !(o.ownMode === "keep")) L.push(`Scene: ${clean(o.scene.name, 60)}${o.scene.d ? `, ${clean(o.scene.d, 120)}` : ""}.`);
