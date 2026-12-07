@@ -82,6 +82,8 @@ export function buildPrompt(o: GenOptions): string {
     else if (o.hasModelPhoto) L.push(`Place the jewellery naturally on the person in the model photo${o.modelTag ? ` (${clean(o.modelTag, 30).toLowerCase()} style)` : ""}. Keep the model's face and identity the same.`);
     else L.push("Show the jewellery worn naturally by an elegant Indian model.");
     L.push(`Placement: ${placement(piece)}. It must sit correctly for its type, at true scale, with realistic contact shadows on skin.`);
+    L.push("Remove any jewellery the model is already wearing in the model photo, so this piece is the only jewellery in the shot.");
+    L.push("Keep the piece's real proportions: do not make the band thinner, the stones smaller or the design simpler to fit the pose. It should be large and sharp enough that every stone is clearly visible.");
     if (o.frame && FRAMES[o.frame]) L.push(`Camera: ${FRAMES[o.frame]}.`);
   } else {
     L.push(o.hasSetPhoto ? "Use the set photo as the backdrop and styling, and place the piece in it as the hero product." : `Product shot on a ${clean(o.setName || "premium studio set", 60).toLowerCase()}.`);
