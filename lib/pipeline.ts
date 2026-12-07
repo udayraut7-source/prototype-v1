@@ -6,6 +6,7 @@ import { getProvider } from "./providers";
 import type { InImage } from "./providers/types";
 import { checkShot, feedback, QAResult } from "./qa";
 import { cutout, placeReal } from "./composite";
+import { planShot, planToPrompt, planToChecklist, ShotPlan } from "./plan";
 
 export type Attempt = { score: number; pass: boolean; checked: boolean; issues: QAResult["issues"]; secs: number };
 export type ProduceResult = {
@@ -15,12 +16,13 @@ export type ProduceResult = {
   qa: QAResult;            // check of the delivered photo
   attempts: Attempt[];
   realPixels: { used: boolean; reason?: string };
+  plan: ShotPlan | null;
 };
 
 export async function produce(opts: {
   prompt: string; images: InImage[]; ratio: string; res: "1K" | "2K" | "4K";
   kind: "model" | "product"; piece: string; provider?: string; realPixels?: boolean;
-  maxAttempts?: number; log?: (s: string) => void;
+  maxAttempts?: number; log?: (s: string) => void; scene?: string;
 }): Promise<ProduceResult> {
   const log = opts.log || (() => {});
   const provider = getProvider((opts.provider as never) || undefined);
@@ -30,12 +32,19 @@ export async function produce(opts: {
   let best: { img: InImage; model: string; qa: QAResult } | null = null;
   let extra = "";
 
+  // 1. Plan: a vision model studies the real piece first.
+  let plan: ShotPlan | null = null;
+  try { plan = await planShot(ref, opts.kind, opts.scene); } catch (e) { log(`plan failed: ${e instanceof Error ? e.message : e}`); }
+  if (plan) log(`plan: ${plan.type}${plan.size_mm ? `, about ${plan.size_mm.width}x${plan.size_mm.height} mm` : ""}`);
+  const basePrompt = opts.prompt + (plan ? planToPrompt(plan, opts.kind) : "");
+  const checklist = plan ? planToChecklist(plan) : "";
+
   for (let i = 0; i < max; i++) {
     const t0 = Date.now();
-    const out = await provider.generate({ prompt: opts.prompt + extra, images: opts.images, ratio: opts.ratio, res: opts.res });
+    const out = await provider.generate({ prompt: basePrompt + extra, images: opts.images, ratio: opts.ratio, res: opts.res });
     const img = { mime: out.mime, data: out.data };
     let qa: QAResult;
-    try { qa = await checkShot(ref, img, opts.kind, opts.piece); }
+    try { qa = await checkShot(ref, img, opts.kind, opts.piece, checklist); }
     catch (e) { log(`quality check failed: ${e instanceof Error ? e.message : e}`); qa = { checked: false, pass: true, score: 0, issues: [], angleMatches: false, box: null }; }
     attempts.push({ score: qa.score, pass: qa.pass, checked: qa.checked, issues: qa.issues, secs: (Date.now() - t0) / 1000 });
     log(qa.checked ? `attempt ${i + 1}: score ${qa.score}${qa.pass ? " ✓" : " ✗ " + qa.issues.filter((x) => x.severity === "critical").map((x) => x.type).join(", ")}` : `attempt ${i + 1}: not checked`);
@@ -44,7 +53,7 @@ export async function produce(opts: {
     extra = feedback(qa);
   }
   const chosen = best!;
-  const result: ProduceResult = { image: chosen.img, aiImage: chosen.img, model: chosen.model, qa: chosen.qa, attempts, realPixels: { used: false } };
+  const result: ProduceResult = { image: chosen.img, aiImage: chosen.img, model: chosen.model, qa: chosen.qa, attempts, realPixels: { used: false }, plan };
 
   // Real pixels: product shots only, and only when the AI kept the same viewing angle.
   const wantReal = opts.realPixels ?? (config.realPixels && opts.kind === "product");
@@ -58,7 +67,7 @@ export async function produce(opts: {
         const placed = await placeReal(chosen.img, cut, chosen.qa.box);
         if (!placed.ok) result.realPixels.reason = placed.reason;
         else {
-          const qa2 = await checkShot(ref, placed.image, opts.kind, opts.piece).catch(() => null);
+          const qa2 = await checkShot(ref, placed.image, opts.kind, opts.piece, checklist).catch(() => null);
           // Keep the real-pixel version unless the inspector finds it clearly worse (e.g. a visible seam).
           if (qa2 && qa2.checked && qa2.score + 1 < chosen.qa.score) result.realPixels.reason = `looked_worse (${qa2.score} vs ${chosen.qa.score})`;
           else { result.image = placed.image; result.realPixels.used = true; if (qa2) result.qa = qa2; }

@@ -56,7 +56,7 @@ function parseJson(text: string): unknown {
   throw new Error("qa_bad_json");
 }
 
-export async function checkShot(reference: InImage, shot: InImage, kind: "model" | "product", piece: string): Promise<QAResult> {
+export async function checkShot(reference: InImage, shot: InImage, kind: "model" | "product", piece: string, checklist = ""): Promise<QAResult> {
   const key = config.gemini.key;
   if (!key) return SKIPPED;
   const model = config.gemini.qaModel;
@@ -68,7 +68,7 @@ export async function checkShot(reference: InImage, shot: InImage, kind: "model"
         { inline_data: { mime_type: reference.mime, data: reference.data.toString("base64") } },
         { text: "Image 2 (AI photo to inspect):" },
         { inline_data: { mime_type: shot.mime, data: shot.data.toString("base64") } },
-        { text: instructions(kind, piece) },
+        { text: instructions(kind, piece) + (checklist ? `\n\n${checklist}` : "") },
       ],
     }],
     generationConfig: { responseMimeType: "application/json", temperature: 0 },

@@ -24,12 +24,13 @@ export async function runJob(id: string) {
       provider: job.provider || undefined,
       // A CAD drawing is not a photo, so its pixels must never be pasted in.
       realPixels: job.mode === "cad" ? false : undefined,
+      scene: (job.options as { scene?: { name?: string; d?: string } }).scene?.name || "",
       log: (m) => console.log(`job ${id}: ${m}`),
     });
     const r = await Promise.race([run, new Promise<never>((_, rej) => setTimeout(() => rej(new Error("timeout")), TIMEOUT_MS))]);
     const out = r.image;
     await store.updateJob(id, {
-      options: { ...job.options, qa: { score: r.qa.score, pass: r.qa.pass, checked: r.qa.checked, issues: r.qa.issues, attempts: r.attempts.length, realPixels: r.realPixels } },
+      options: { ...job.options, qa: { score: r.qa.score, pass: r.qa.pass, checked: r.qa.checked, issues: r.qa.issues, attempts: r.attempts.length, realPixels: r.realPixels }, plan: r.plan },
     });
     const ext = out.mime.includes("png") ? "png" : out.mime.includes("webp") ? "webp" : "jpg";
     const key = `${job.user_id}/${job.id}.${ext}`;
