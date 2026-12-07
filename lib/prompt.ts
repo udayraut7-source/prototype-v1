@@ -51,6 +51,17 @@ export type GenOptions = {
   hasRef?: boolean; hasModelPhoto?: boolean; hasSetPhoto?: boolean;
 };
 
+/** How a piece is displayed in a product shot, the way a jeweller would really place it. */
+function display(piece: string): string {
+  const p = piece.toLowerCase();
+  if (/ring/.test(p) && !/earring/.test(p)) return "standing upright in a ring holder or ring slot, or resting on its band on the surface";
+  if (/earring|jhumka|stud/.test(p)) return "hanging from an earring stand or display bar by its hook or post, or lying flat on the surface; never pinned to the front of a neck bust";
+  if (/choker|necklace|haar/.test(p)) return "worn on a neck bust or laid in a natural curve on the surface";
+  if (/pendant/.test(p)) return "hanging on a fine chain from a neck bust or display stand, or lying flat on the surface";
+  if (/bangle|bracelet|kada/.test(p)) return "standing on its edge or around a bangle stand, or lying flat on the surface";
+  return "resting naturally on the surface";
+}
+
 /** Where a piece is worn, so the model wears it correctly. */
 function placement(piece: string): string {
   const p = piece.toLowerCase();
@@ -87,7 +98,9 @@ export function buildPrompt(o: GenOptions): string {
     if (o.frame && FRAMES[o.frame]) L.push(`Camera: ${FRAMES[o.frame]}.`);
   } else {
     L.push(o.hasSetPhoto ? "Use the set photo as the backdrop and styling, and place the piece in it as the hero product." : `Product shot on a ${clean(o.setName || "premium studio set", 60).toLowerCase()}.`);
-    L.push("Add a natural contact shadow and subtle reflection. Keep the piece sharp and centred.");
+    L.push(`Display: ${display(piece)}. The piece must physically rest on or hang from something real, never float in mid-air or stick flat onto a surface it could not hang from.`);
+    L.push("Shadows and reflections must match the surface: a soft contact shadow where the piece touches it; a reflection ONLY on glossy surfaces such as glass, polished stone or water. Velvet, silk, suede, linen and other fabrics never show a reflection.");
+    L.push("Keep the piece sharp and centred.");
     L.push("Keep the same camera angle and viewpoint as the jewellery photo. Do not rotate the piece or invent sides that are not visible.");
     L.push("Frame it as a hero product: the jewellery should fill about 60 to 70 percent of the image height.");
   }
