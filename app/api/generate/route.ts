@@ -9,6 +9,7 @@ import { buildPrompt, GenOptions } from "@/lib/prompt";
 import { runJob, jobView } from "@/lib/jobs";
 import { config } from "@/lib/config";
 import { ok, fail, unauthorized, parseDataUrl } from "@/lib/http";
+import { modelLook, type ModelSpec } from "@/lib/modelBuilder";
 
 export const maxDuration = 300; // seconds; the image model can take a while
 const RATIOS = ["3:4", "4:5", "1:1", "9:16", "16:9"];
@@ -46,9 +47,21 @@ export async function POST(req: NextRequest) {
   }
   if (!piece) return fail("missing_jewellery_photo");
 
+  // A brand model made in the model builder: use the casting portrait the brand picked.
+  let brandModel: { name: string; look: string } | null = null;
+  if (typeof body.modelId === "string" && body.modelId) {
+    const m = await store.getModel(body.modelId);
+    if (!m || m.user_id !== me.user.id) return fail("model_not_found", 404);
+    if (m.status !== "ready" || m.chosen == null || !m.options[m.chosen]) return fail("model_not_ready");
+    const key = m.options[m.chosen];
+    second = { mime: key.endsWith(".png") ? "image/png" : key.endsWith(".webp") ? "image/webp" : "image/jpeg", data: await store.getFile("outputs", key) };
+    brandModel = { name: m.name, look: modelLook(m.spec as ModelSpec) };
+  }
+
   const o = (body.options || {}) as GenOptions;
   const opts: GenOptions = {
-    mode, category: o.category, modelName: o.modelName, modelTag: o.modelTag, ownMode: o.ownMode,
+    mode, category: o.category, modelName: brandModel?.name ?? o.modelName, modelTag: o.modelTag,
+    ownMode: brandModel ? "place" : o.ownMode, modelLook: brandModel?.look,
     setName: o.setName, scene: o.scene ? { name: String(o.scene.name || ""), d: String(o.scene.d || "") } : null,
     light: o.light, grade: o.grade, frame: o.frame, ratio, res,
     brand: typeof o.brand === "string" && /^#[0-9A-F]{6}$/i.test(o.brand) ? o.brand.toUpperCase() : null,

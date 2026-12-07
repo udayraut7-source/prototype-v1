@@ -16,6 +16,10 @@
   };
   const ERR = {
     insufficient_credits: "Not enough credits. Top up first",
+    missing_name: "Give your model a name",
+    no_real_people: "We can't create lookalikes of real people. Describe the look instead",
+    too_many_models: "You have reached the limit of 30 brand models. Delete one first",
+    model_not_ready: "That model isn't ready yet",
     image_too_large: "That photo is too large. Try a smaller one",
     missing_jewellery_photo: "Add a photo of your jewellery first",
     not_signed_in: "Please sign in again",
@@ -37,6 +41,7 @@
       S.role = me.user.role || S.role;
       S.credits = me.credits;
       loadGallery();
+      loadModels();
     } else {
       S.user = null;
     }
@@ -49,6 +54,13 @@
       S.gallery = jobs.filter((j) => j.status === "done" && j.output).map(toItem);
       if (["gallery", "dashboard"].includes(document.body.dataset.r)) A().render();
     } catch (e) { /* gallery stays empty */ }
+  }
+  async function loadModels() {
+    try {
+      const { models } = await api("/api/models");
+      A().S.models = models;
+      if (["models", "profile", "studio"].includes(document.body.dataset.r)) A().render();
+    } catch (e) { /* none yet */ }
   }
   function toItem(j) {
     const o = j.options || {}, ui = o.ui || {};
@@ -132,13 +144,14 @@
     const onModel = S.mode === "model" || (S.mode === "cad" && S.cadOut === "model");
     const p = S.pick || {};
     let second = null;
-    if (p.id === "own" || p.bg === "custom") second = S.own;
+    if (p.bm) second = null; // the server loads the saved brand model
+    else if (p.id === "own" || p.bg === "custom") second = S.own;
     else if (onModel && /^m\d+$/.test(p.id || "")) second = "img/" + a.MPH[+p.id.slice(1)] + ".jpg";
     else if (p.ph) second = "img/" + p.ph + ".jpg";
     const scene = S.scene || (S.mode === "model" && !(p.id === "own" && S.ownMode === "keep") ? a.autoScene(S) : null);
     const lite = (x) => x && { id: x.id, name: x.name, tag: x.tag, bg: x.bg, ph: x.ph, d: x.d };
     return {
-      mode: S.mode, res: S.res, effort: S.effort, ratio: S.ratio,
+      mode: S.mode, res: S.res, effort: S.effort, ratio: S.ratio, modelId: p.bm || undefined,
       images: { piece: S.upload, second, ref: S.ref },
       options: { category: a.catName(), modelName: p.name, modelTag: p.tag, ownMode: S.ownMode, setName: p.name,
         scene: scene && { name: scene.name, d: scene.d }, light: S.light, grade: S.grade, frame: S.frame,
@@ -172,6 +185,38 @@
     loadMe().then(() => a.setStep(3));
   }
 
+  /* ---------- brand models ---------- */
+  const SPEC_KEYS = ["name", "style", "brandColour", "outfitColour", "notes", "gender", "age", "skin", "face", "hair", "hairColour", "makeup", "expression", "outfit", "neckline", "nails", "madeFor"];
+  async function buildModel() {
+    const a = A(), S = a.S, m = S.mb;
+    if (!m.name.trim()) { a.toast("Give your model a name"); return; }
+    const spec = {}; SPEC_KEYS.forEach((k) => (spec[k] = m[k]));
+    try {
+      const r = await api("/api/models", { body: spec });
+      S.credits = r.credits; m.id = r.model.id; m.phase = "gen"; a.render();
+      for (;;) {
+        await new Promise((res) => setTimeout(res, 2500));
+        const j = await api("/api/models/" + m.id);
+        S.credits = j.credits;
+        if (j.model.status === "ready") { m.options = j.model.options; m.chosen = null; m.phase = "pick"; break; }
+        if (j.model.status === "failed") { m.phase = "edit"; a.toast("That didn't work out. Your credits were refunded"); break; }
+      }
+      loadModels();
+      if (S.mb === m && document.body.dataset.r === "modelbuilder") a.render();
+    } catch (e) {
+      if (e.message === "insufficient_credits") return a.openSheet(`<h2>Not enough credits</h2><p class="mut" style="margin:6px 0 14px">Creating a brand model needs ${a.MB || 15} credits. You have ${S.credits}.</p><button class="btn gld full" id="tp">Top up credits</button>`);
+      m.phase = "edit"; a.toast(msg(e)); a.render();
+    }
+  }
+  async function saveModel(btn) {
+    const a = A(), m = a.S.mb;
+    btn.disabled = true;
+    try {
+      const r = await api("/api/models/" + m.id, { method: "PATCH", body: { chosen: m.chosen, name: m.name } });
+      a.mbSaved(r.model);
+    } catch (e) { btn.disabled = false; a.toast(msg(e)); }
+  }
+
   /* ---------- taps ---------- */
   function click(t, d) {
     const a = A();
@@ -196,6 +241,9 @@
     if (t.id === "cont") { api("/api/me", { method: "PATCH", body: { role: a.S.role } }).catch(() => {}); return false; }
     if (t.id === "out") { api("/api/auth/logout", { body: {} }).catch(() => {}); return false; }
     if (d.pay) { pay(t, d.pay); return true; }
+    if (t.id === "mbgo") { buildModel(); return true; }
+    if (t.id === "mbsave") { saveModel(t); return true; }
+    if (d.mbdel) { api("/api/models/" + d.mbdel, { method: "DELETE" }).catch(() => a.toast("Could not delete. Try again")); return false; }
     // Not built on the server yet: keep the UI honest instead of spending fake credits.
     if (d.up || t.id === "fxgo" || t.id === "fhgo") { a.closeSheet(); a.toast("Coming soon"); return true; }
     return false;

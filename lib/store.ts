@@ -18,6 +18,10 @@ export type Payment = {
   id: string; user_id: string; pack: string; credits: number; amount_paise: number; gst_paise: number;
   razorpay_order_id: string | null; razorpay_payment_id: string | null; status: "created" | "paid" | "failed"; created_at: string;
 };
+export type BrandModel = {
+  id: string; user_id: string; name: string; status: "creating" | "ready" | "failed";
+  spec: Record<string, unknown>; options: string[]; chosen: number | null; error: string | null; created_at: string;
+};
 export type Bucket = "inputs" | "outputs";
 
 export interface Store {
@@ -34,6 +38,11 @@ export interface Store {
   getPaymentByOrder(orderId: string): Promise<Payment | null>;
   /** Marks paid exactly once and adds credits. Returns new balance, or null if already paid. */
   completePayment(orderId: string, paymentId: string): Promise<number | null>;
+  createModel(m: Pick<BrandModel, "id" | "user_id" | "name" | "spec">): Promise<BrandModel>;
+  updateModel(id: string, patch: Partial<BrandModel>): Promise<void>;
+  getModel(id: string): Promise<BrandModel | null>;
+  listModels(userId: string): Promise<BrandModel[]>;
+  deleteModel(id: string): Promise<void>;
   putFile(bucket: Bucket, key: string, data: Buffer, contentType: string): Promise<void>;
   getFile(bucket: Bucket, key: string): Promise<Buffer>;
   fileUrl(bucket: Bucket, key: string): Promise<string>;
@@ -92,6 +101,21 @@ class SupabaseStore implements Store {
   async completePayment(orderId: string, paymentId: string) {
     return this.must(await this.db.rpc("complete_payment", { p_order: orderId, p_payment: paymentId })) as number | null;
   }
+  async createModel(m: Parameters<Store["createModel"]>[0]) {
+    return this.must(await this.db.from("brand_models").insert({ ...m, status: "creating", options: [] }).select("*").single()) as BrandModel;
+  }
+  async updateModel(id: string, patch: Partial<BrandModel>) {
+    this.must(await this.db.from("brand_models").update(patch).eq("id", id));
+  }
+  async getModel(id: string) {
+    return this.must(await this.db.from("brand_models").select("*").eq("id", id).maybeSingle()) as BrandModel | null;
+  }
+  async listModels(userId: string) {
+    return this.must(await this.db.from("brand_models").select("*").eq("user_id", userId).order("created_at", { ascending: false }).limit(50)) as BrandModel[];
+  }
+  async deleteModel(id: string) {
+    this.must(await this.db.from("brand_models").delete().eq("id", id));
+  }
   async putFile(bucket: Bucket, key: string, data: Buffer, contentType: string) {
     this.must(await this.db.storage.from(bucket).upload(key, data, { contentType, upsert: true }));
   }
@@ -106,7 +130,7 @@ class SupabaseStore implements Store {
 }
 
 /* ------------------------------- Local -------------------------------- */
-type LocalDB = { profiles: Profile[]; ledger: unknown[]; jobs: Job[]; payments: Payment[] };
+type LocalDB = { profiles: Profile[]; ledger: unknown[]; jobs: Job[]; payments: Payment[]; models?: BrandModel[] };
 const DATA_DIR = path.join(process.cwd(), ".data");
 const DB_FILE = path.join(DATA_DIR, "db.json");
 
@@ -198,6 +222,25 @@ class LocalStore implements Store {
       db.ledger.push({ user_id: p.id, delta: pay.credits, balance: p.credits, reason: "purchase", ref: pay.id, created_at: this.now() });
       return p.credits;
     });
+  }
+  async createModel(m: Parameters<Store["createModel"]>[0]) {
+    return this.tx((db) => {
+      const row: BrandModel = { ...m, status: "creating", options: [], chosen: null, error: null, created_at: this.now() };
+      (db.models ??= []).push(row);
+      return { ...row };
+    });
+  }
+  async updateModel(id: string, patch: Partial<BrandModel>) {
+    await this.tx((db) => { const r = (db.models ?? []).find((x) => x.id === id); if (r) Object.assign(r, patch); });
+  }
+  async getModel(id: string) {
+    return this.tx((db) => { const r = (db.models ?? []).find((x) => x.id === id); return r ? { ...r } : null; });
+  }
+  async listModels(userId: string) {
+    return this.tx((db) => (db.models ?? []).filter((x) => x.user_id === userId).sort((a, b) => b.created_at.localeCompare(a.created_at)).slice(0, 50));
+  }
+  async deleteModel(id: string) {
+    await this.tx((db) => { db.models = (db.models ?? []).filter((x) => x.id !== id); });
   }
   private filePath(bucket: Bucket, key: string) {
     const safe = key.replace(/\.\./g, "").replace(/^\/+/, "");

@@ -10,7 +10,9 @@ export function fal(key: string, model: string): Provider {
     async generate(r: GenRequest) {
       const urls = r.images.map((i) => `data:${i.mime};base64,${i.data.toString("base64")}`);
       const multi = urls.length > 1;
-      const endpoint = multi && !model.endsWith("/multi") ? `${model}/multi` : model;
+      const base = model.replace(/\/multi$/, "");
+      // No input image: use Kontext's text-to-image endpoint.
+      const endpoint = !urls.length ? `${base}/text-to-image` : multi ? `${base}/multi` : base;
       const body: Record<string, unknown> = {
         prompt: r.prompt,
         aspect_ratio: nearest(r.ratio),
@@ -18,7 +20,7 @@ export function fal(key: string, model: string): Provider {
         output_format: "png",
         safety_tolerance: "2",
       };
-      if (multi) body.image_urls = urls; else body.image_url = urls[0];
+      if (multi) body.image_urls = urls; else if (urls.length) body.image_url = urls[0];
       const res = await fetch(`https://fal.run/${endpoint}`, {
         method: "POST",
         headers: { "content-type": "application/json", authorization: `Key ${key}` },

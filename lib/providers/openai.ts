@@ -17,10 +17,12 @@ export function openai(key: string, model: string): Provider {
       fd.append("size", size(r.ratio));
       fd.append("quality", r.res === "1K" ? "medium" : "high");
       r.images.forEach((i, n) => fd.append("image[]", new Blob([new Uint8Array(i.data)], { type: i.mime }), `in${n}.${i.mime.split("/")[1]}`));
-      const res = await fetch("https://api.openai.com/v1/images/edits", {
+      // Edits need at least one image; a text-only request goes to generations.
+      const text = !r.images.length;
+      const res = await fetch(`https://api.openai.com/v1/images/${text ? "generations" : "edits"}`, {
         method: "POST",
-        headers: { authorization: `Bearer ${key}` },
-        body: fd,
+        headers: text ? { authorization: `Bearer ${key}`, "content-type": "application/json" } : { authorization: `Bearer ${key}` },
+        body: text ? JSON.stringify({ model, prompt: r.prompt, size: size(r.ratio), quality: r.res === "1K" ? "medium" : "high" }) : fd,
       });
       const j = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(`openai_${res.status}: ${j?.error?.message || "request failed"}`);

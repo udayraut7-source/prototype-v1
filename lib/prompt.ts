@@ -40,6 +40,7 @@ export type GenOptions = {
   modelName?: string;           // library model name, or "own"
   modelTag?: string;
   ownMode?: "keep" | "place";
+  modelLook?: string;           // brand model from the model builder
   setName?: string;             // product set name
   scene?: { name: string; d?: string } | null;
   light?: string; grade?: string; frame?: string;
@@ -90,6 +91,7 @@ export function buildPrompt(o: GenOptions): string {
 
   if (isModel) {
     if (o.hasModelPhoto && o.ownMode === "keep") L.push("Place the jewellery on the person in the model photo, keeping their background and setting.");
+    else if (o.hasModelPhoto && o.modelLook) L.push(`The model photo is the brand's own model (${clean(o.modelLook, 160)}). Keep their face, identity, skin tone, hair, makeup and outfit exactly the same, and place the jewellery naturally on them.`);
     else if (o.hasModelPhoto) L.push(`Place the jewellery naturally on the person in the model photo${o.modelTag ? ` (${clean(o.modelTag, 30).toLowerCase()} style)` : ""}. Keep the model's face and identity the same.`);
     else L.push("Show the jewellery worn naturally by an elegant Indian model.");
     L.push(`Placement: ${placement(piece)}. It must sit correctly for its type, at true scale, with realistic contact shadows on skin.`);

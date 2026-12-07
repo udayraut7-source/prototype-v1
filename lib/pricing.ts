@@ -2,8 +2,13 @@
 export const RATE_INR = 10; // ₹ per credit
 export const GST = 0.18;
 export const FREE_CREDITS = 10;
-export const COST = { "1K": 5, "2K": 7, "4K": 12 } as const;
-export const HIGH_EFFORT = 2;
+export const COST = { "1K": 7, "2K": 10, "4K": 16 } as const;
+export const HIGH_EFFORT = 3;
+/** Brand model builder: 4 casting options in one go. */
+export const MODEL_BUILD_COST = 15;
+export const MODEL_OPTIONS = 4;
+/** Price list, kept in one place so the app and the server agree. */
+export const EXTRAS = { upscale2x: 4, fixAI: 7, fixHuman: 12, enhance: 3 } as const;
 export const CUSTOM_MIN = 5000; // credits (₹50,000)
 export const CUSTOM_MAX = 200000;
 
