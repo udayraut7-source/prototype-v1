@@ -2362,5 +2362,275 @@
   "option": "reflections only on glossy surfaces",
   "pass": true,
   "detail": ""
+ },
+ {
+  "group": "Design lists",
+  "option": "source",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Design lists",
+  "option": "category",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Design lists",
+  "option": "metal",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Design lists",
+  "option": "stone",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Design lists",
+  "option": "detail",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Design lists",
+  "option": "nature: what to take",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Design",
+  "option": "source: sketch",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Design",
+  "option": "source: nature",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Design",
+  "option": "source: doodle",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Design",
+  "option": "source: prompt",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Design",
+  "option": "category: Necklaces",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Design",
+  "option": "category: Earrings",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Design",
+  "option": "category: Rings",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Design",
+  "option": "category: Bracelets",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Design",
+  "option": "category: Bangles",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Design",
+  "option": "category: Pendants",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Design",
+  "option": "category: Watches",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Design",
+  "option": "metal: Yellow gold",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Design",
+  "option": "metal: Rose gold",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Design",
+  "option": "metal: White gold",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Design",
+  "option": "metal: Silver",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Design",
+  "option": "metal: Platinum",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Design",
+  "option": "stone: Diamond",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Design",
+  "option": "stone: Ruby",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Design",
+  "option": "stone: Emerald",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Design",
+  "option": "stone: Sapphire",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Design",
+  "option": "stone: Pearl",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Design",
+  "option": "stone: Polki",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Design",
+  "option": "stone: No stones",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Design",
+  "option": "detail: Minimal",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Design",
+  "option": "detail: Balanced",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Design",
+  "option": "detail: Ornate",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Design",
+  "option": "style: heritage",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Design",
+  "option": "style: bridal",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Design",
+  "option": "style: festive",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Design",
+  "option": "style: minimal",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Design",
+  "option": "style: everyday",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Design",
+  "option": "style: editorial",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Design",
+  "option": "nature: take Shape",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Design",
+  "option": "nature: take Pattern",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Design",
+  "option": "nature: take Colours",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Design safety",
+  "option": "AI prompt needs words",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Design safety",
+  "option": "CAD-style render on white",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Design safety",
+  "option": "manufacturable",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Design in shoot",
+  "option": "saved design becomes the CAD",
+  "pass": true,
+  "detail": ""
  }
 ]

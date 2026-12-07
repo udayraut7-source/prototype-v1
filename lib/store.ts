@@ -19,7 +19,7 @@ export type Payment = {
   razorpay_order_id: string | null; razorpay_payment_id: string | null; status: "created" | "paid" | "failed"; created_at: string;
 };
 export type BrandModel = {
-  id: string; user_id: string; kind: "model" | "set"; name: string; status: "creating" | "ready" | "failed";
+  id: string; user_id: string; kind: "model" | "set" | "design"; name: string; status: "creating" | "ready" | "failed";
   spec: Record<string, unknown>; options: string[]; chosen: number | null; error: string | null; created_at: string;
 };
 export type Bucket = "inputs" | "outputs";

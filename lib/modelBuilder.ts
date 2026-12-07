@@ -77,9 +77,83 @@ export function setLook(s: SetSpec): string {
   return `${STYLES[s.style].label} set: ${s.surface.toLowerCase()} surface, ${s.display.toLowerCase()}, ${s.light.toLowerCase()}`;
 }
 
+/* ------------------------------ new designs ------------------------------ */
+/** Design a new piece from a sketch, a nature photo, a doodle or a text prompt. */
+export const DESIGN_CHOICES = {
+  source: ["sketch", "nature", "doodle", "prompt"],
+  category: ["Necklaces", "Earrings", "Rings", "Bracelets", "Bangles", "Pendants", "Watches"],
+  metal: ["Yellow gold", "Rose gold", "White gold", "Silver", "Platinum"],
+  stone: ["Diamond", "Ruby", "Emerald", "Sapphire", "Pearl", "Polki", "No stones"],
+  detail: ["Minimal", "Balanced", "Ornate"],
+} as const;
+export const NATURE_TAKE = ["Shape", "Pattern", "Colours"];
+
+export type DesignSpec = { name: string; style: string; prompt: string; notes: string; take: string[]; inputKey?: string } & { [K in keyof typeof DESIGN_CHOICES]: string };
+
+const SOURCE_TEXT: Record<string, (piece: string, take: string[]) => string> = {
+  sketch: (p) => `Image 1 is the designer's hand-drawn sketch of a ${p}. Follow its outline, motifs, proportions and layout faithfully. Only clean up the lines and turn the drawing into real, manufacturable metalwork and stone settings. Do not add elements that are not in the sketch.`,
+  doodle: (p) => `Image 1 is a rough doodle of a ${p}. Understand what the person meant, keep its main shape and idea, and turn it into a refined, manufacturable fine-jewellery design.`,
+  nature: (p, take) => `Image 1 is a nature photo used as inspiration. Design a ${p} inspired by its ${take.length ? take.map((t) => t.toLowerCase()).join(", ") : "shape, pattern and colours"}. Stylise it into elegant jewellery; do not copy the photo literally and do not include the photo itself.`,
+  prompt: (p) => `Design a new ${p} from the brief below.`,
+};
+const DETAIL: Record<string, string> = {
+  Minimal: "minimal and clean, few elements, smooth surfaces",
+  Balanced: "balanced detail, refined and wearable",
+  Ornate: "ornate and intricate, with fine filigree, milgrain and layered detail",
+};
+const MAKE: Record<string, string> = {
+  Rings: "ring shank at least 1.6 mm thick, comfortable inner band, stones in secure prong, bezel or channel settings",
+  Earrings: "light enough to wear (about 8 g or less each), with a proper post, hook or lever-back fitting",
+  Necklaces: "real links, joints and a clasp so it drapes naturally around a neck",
+  Pendants: "a proper bail for the chain and a balanced centre of gravity so it hangs straight",
+  Bracelets: "real links or hinges and a secure clasp",
+  Bangles: "a round or oval form sized for a wrist (about 60 to 65 mm inner diameter), with an opening or hinge if needed",
+  Watches: "a real watch case, dial, crown and strap or bracelet links",
+};
+const STONE_SET: Record<string, string> = {
+  Pearl: "pearls on cups and pegs, never prongs",
+  Polki: "polki as flat-cut uncut diamonds in closed, foil-backed kundan settings",
+  "No stones": "no stones; the metalwork, texture and finish carry the design",
+};
+
+export function designPrompt(s: DesignSpec, n: number): string {
+  const piece = s.category.toLowerCase().replace(/(ch|sh|x)es$/, "$1").replace(/s$/, "");
+  const st = STYLES[s.style];
+  const L = [
+    SOURCE_TEXT[s.source](piece, s.take),
+    `Brand style: ${st.label}, ${st.direction}. Detail level: ${DETAIL[s.detail]}.`,
+    `Metal: ${s.metal}. Main stone: ${s.stone}${STONE_SET[s.stone] ? ` (${STONE_SET[s.stone]})` : ", in real, secure settings at true-to-life sizes"}.`,
+    `It must be manufacturable by a jeweller: ${MAKE[s.category]}. Correct real-world scale and symmetry unless the design is meant to be asymmetric.`,
+    "Show it as a clean CAD-style jewellery render: the whole piece on a pure white background, three-quarter front view, soft even studio light, crisp edges, true metal colour.",
+    "Only the jewellery: no hands, people, packaging, props, text, logos or watermark.",
+  ];
+  if (s.prompt) L.push(`Brief: ${s.prompt}`);
+  if (s.notes) L.push(`Extra notes: ${s.notes}`);
+  if (SET_VARIANTS[n]) L.push(["", "Give this option a clearly different interpretation of the idea.", "Explore a bolder version of the idea.", "Explore a more delicate version of the idea."][n]);
+  return L.join("\n");
+}
+
+function parseDesignSpec(x: Record<string, unknown>): DesignSpec | string {
+  const name = typeof x.name === "string" ? x.name.trim().replace(/[<>]/g, "").slice(0, 40) : "";
+  if (!name) return "missing_name";
+  if (typeof x.style !== "string" || !STYLES[x.style]) return "bad_style";
+  const out: Record<string, string> = {};
+  for (const [k, list] of Object.entries(DESIGN_CHOICES)) {
+    const v = x[k];
+    if (typeof v !== "string" || !(list as readonly string[]).includes(v)) return "bad_" + k;
+    out[k] = v;
+  }
+  const prompt = typeof x.prompt === "string" ? x.prompt.replace(/\s+/g, " ").trim().slice(0, 500) : "";
+  if (out.source === "prompt" && prompt.length < 8) return "missing_prompt";
+  const notes = typeof x.notes === "string" ? x.notes.replace(/\s+/g, " ").trim().slice(0, 300) : "";
+  const take = Array.isArray(x.take) ? x.take.filter((t): t is string => typeof t === "string" && NATURE_TAKE.includes(t)) : [];
+  return { name, style: x.style, prompt, notes, take, ...out } as DesignSpec;
+}
+
 /** Validates input from the app. Returns a clean spec or an error code. */
-export function parseAnySpec(b: unknown): { kind: "model" | "set"; spec: ModelSpec | SetSpec } | string {
+export function parseAnySpec(b: unknown): { kind: "model" | "set" | "design"; spec: ModelSpec | SetSpec | DesignSpec } | string {
   const x = (b || {}) as Record<string, unknown>;
+  if (x.kind === "design") { const s = parseDesignSpec(x); return typeof s === "string" ? s : { kind: "design", spec: s }; }
   if (x.kind === "set") { const s = parseSetSpec(x); return typeof s === "string" ? s : { kind: "set", spec: s }; }
   const s = parseSpec(x); return typeof s === "string" ? s : { kind: "model", spec: s };
 }
@@ -163,16 +237,20 @@ export async function runModelBuild(id: string, cost: number) {
   if (!m || m.status !== "creating") return;
   const provider = getProvider();
   const spec = m.spec as ModelSpec;
+  const images: InImage[] = [];
+  const inputKey = (m.spec as DesignSpec).inputKey;
+  if (m.kind === "design" && inputKey) images.push({ mime: inputKey.endsWith(".png") ? "image/png" : "image/jpeg", data: await store.getFile("inputs", inputKey) });
+  const promptFor = (n: number) => m.kind === "set" ? setPrompt(m.spec as SetSpec, n) : m.kind === "design" ? designPrompt(m.spec as DesignSpec, n) : modelPrompt(spec, n);
   const results = await Promise.allSettled(
     Array.from({ length: MODEL_OPTIONS }, (_, n) =>
-      provider.generate({ prompt: m.kind === "set" ? setPrompt(m.spec as SetSpec, n) : modelPrompt(spec, n), images: [] as InImage[], ratio: "3:4", res: "1K" }),
+      provider.generate({ prompt: promptFor(n), images, ratio: m.kind === "design" ? "1:1" : "3:4", res: "1K" }),
     ),
   );
   const keys: string[] = [];
   for (const [n, r] of results.entries()) {
     if (r.status !== "fulfilled") { console.error(`model ${id} option ${n} failed`, r.reason); continue; }
     const ext = r.value.mime.includes("png") ? "png" : r.value.mime.includes("webp") ? "webp" : "jpg";
-    const key = `${m.user_id}/${m.kind === "set" ? "sets" : "models"}/${id}/option-${n + 1}.${ext}`;
+    const key = `${m.user_id}/${m.kind === "set" ? "sets" : m.kind === "design" ? "designs" : "models"}/${id}/option-${n + 1}.${ext}`;
     await store.putFile("outputs", key, r.value.data, r.value.mime);
     keys.push(key);
   }

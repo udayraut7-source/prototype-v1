@@ -1,6 +1,6 @@
 # Option audit
 
-**394 of 394 options pass** (100.0%). Run: 2026-12-07T17:20:45.105Z
+**439 of 439 options pass** (100.0%). Run: 2026-12-07T17:56:37.047Z
 
 | Group | Options | Pass | Fail |
 |---|---|---|---|
@@ -41,6 +41,10 @@
 | Set builder presets | 6 | 6 |  |
 | Set builder | 49 | 49 |  |
 | Set builder safety | 2 | 2 |  |
+| Design lists | 6 | 6 |  |
+| Design | 35 | 35 |  |
+| Design safety | 3 | 3 |  |
+| Design in shoot | 1 | 1 |  |
 
 ## Failures
 
@@ -515,3 +519,56 @@ None.
 ### Set builder safety
 - ✅ set is empty (no jewellery)
 - ✅ reflections only on glossy surfaces
+
+### Design lists
+- ✅ source
+- ✅ category
+- ✅ metal
+- ✅ stone
+- ✅ detail
+- ✅ nature: what to take
+
+### Design
+- ✅ source: sketch
+- ✅ source: nature
+- ✅ source: doodle
+- ✅ source: prompt
+- ✅ category: Necklaces
+- ✅ category: Earrings
+- ✅ category: Rings
+- ✅ category: Bracelets
+- ✅ category: Bangles
+- ✅ category: Pendants
+- ✅ category: Watches
+- ✅ metal: Yellow gold
+- ✅ metal: Rose gold
+- ✅ metal: White gold
+- ✅ metal: Silver
+- ✅ metal: Platinum
+- ✅ stone: Diamond
+- ✅ stone: Ruby
+- ✅ stone: Emerald
+- ✅ stone: Sapphire
+- ✅ stone: Pearl
+- ✅ stone: Polki
+- ✅ stone: No stones
+- ✅ detail: Minimal
+- ✅ detail: Balanced
+- ✅ detail: Ornate
+- ✅ style: heritage
+- ✅ style: bridal
+- ✅ style: festive
+- ✅ style: minimal
+- ✅ style: everyday
+- ✅ style: editorial
+- ✅ nature: take Shape
+- ✅ nature: take Pattern
+- ✅ nature: take Colours
+
+### Design safety
+- ✅ AI prompt needs words
+- ✅ CAD-style render on white
+- ✅ manufacturable
+
+### Design in shoot
+- ✅ saved design becomes the CAD

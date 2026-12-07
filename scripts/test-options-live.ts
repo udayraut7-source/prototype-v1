@@ -8,6 +8,7 @@
  *   npm run test:live -- --group all --yes              run everything
  *   npm run test:live -- --group scenes --repeat 3 --yes  run each option 3 times (consistency)
  *   npm run test:live -- --group cad --cad my-cad.png --yes
+ *   npm run test:live -- --group design --sketch s.jpg --nature leaf.jpg --doodle d.png --yes
  *   Options: --res 1K|2K|4K (default 1K)  --limit N  --only "text"  --concurrency 3
  *
  * A result passes only if the option is visibly applied AND (for jewellery shots) the
@@ -22,7 +23,7 @@ import { produce } from "../lib/pipeline";
 import { buildPrompt, GenOptions, ENHANCE, singular } from "../lib/prompt";
 import { getProvider } from "../lib/providers";
 import { config } from "../lib/config";
-import { CHOICES, SET_CHOICES, OUTFIT_COLOURS, parseAnySpec, modelPrompt, setPrompt, ModelSpec, SetSpec } from "../lib/modelBuilder";
+import { CHOICES, SET_CHOICES, OUTFIT_COLOURS, DESIGN_CHOICES, parseAnySpec, modelPrompt, setPrompt, designPrompt, ModelSpec, SetSpec, DesignSpec } from "../lib/modelBuilder";
 import type { InImage } from "../lib/providers/types";
 
 const argv = process.argv.slice(2);
@@ -54,6 +55,7 @@ type Case = {
   gen: GenOptions | null; second?: string | null; prompt?: string; ratio?: string; res?: "1K" | "2K" | "4K";
   question?: string; compare?: string;   // ask about image vs this image (same person / same set)
   check?: (img: InImage) => Promise<{ yes: boolean; reason: string }>;
+  designInput?: string;                  // sketch / nature / doodle file for a design case
   skip?: string;
 };
 const cases: Case[] = [];
@@ -123,6 +125,20 @@ for (const k of Object.keys(SET_CHOICES)) for (const v of (SET_CHOICES as Record
   cases.push({ group: "set-builder", option: `${k}: ${v}`, kind: "set", gen: null, prompt: setPrompt(r.spec as SetSpec, 0), ratio: "3:4", question: `Does the set show "${k.replace(/([A-Z])/g, " $1").toLowerCase()}: ${label}" AND contain no jewellery at all?` });
 }
 
+/* New designs: every type, metal, stone and detail from an AI prompt; sketch / nature / doodle with your own file */
+const baseDesign = { kind: "design", name: "Test design", style: "minimal", source: "prompt", category: "Rings", metal: "Yellow gold", stone: "Diamond", detail: "Balanced", take: [], prompt: "an elegant cocktail piece with a floral motif", notes: "" } as Record<string, unknown>;
+for (const k of ["category", "metal", "stone", "detail"]) for (const v of (DESIGN_CHOICES as Record<string, readonly string[]>)[k]) {
+  const r = parseAnySpec({ ...baseDesign, [k]: v });
+  if (typeof r === "string") continue;
+  cases.push({ group: "design", option: `${k}: ${v}`, kind: "set", gen: null, prompt: designPrompt(r.spec as DesignSpec, 0), ratio: "1:1", question: `Is this a single ${k === "category" ? v.toLowerCase().replace(/s$/, "") : "piece of jewellery"}${k === "metal" ? ` in ${v.toLowerCase()}` : ""}${k === "stone" ? (v === "No stones" ? " with no stones" : ` with ${v.toLowerCase()} as the main stone`) : ""}${k === "detail" ? ` with a ${v.toLowerCase()} level of detail` : ""}, shown as a clean render on a white background, that a jeweller could actually make?` });
+}
+for (const src of ["sketch", "nature", "doodle"]) {
+  const file = arg(src);
+  const r = parseAnySpec({ ...baseDesign, source: src, take: ["Shape", "Pattern"] });
+  if (typeof r === "string") continue;
+  cases.push({ group: "design", option: `source: ${src}`, kind: "set", gen: null, prompt: designPrompt(r.spec as DesignSpec, 0), ratio: "1:1", compare: file || undefined, designInput: file || undefined, question: src === "nature" ? "Is the jewellery in the AI image clearly inspired by the shapes or patterns of the nature photo, shown as a clean render on white?" : "Does the jewellery in the AI image follow the drawing's outline and motifs, shown as a clean render on white?", skip: file ? undefined : `give a ${src} image with --${src} file.jpg` });
+}
+
 /* ---------- choose ---------- */
 const groups = [...new Set(cases.map((c) => c.group))];
 if (!GROUP) {
@@ -151,7 +167,7 @@ async function one(c: Case, n: number): Promise<Result> {
   try {
     let img: InImage, accurate: boolean | null = null, qaText = "";
     if (c.kind === "portrait" || c.kind === "set") {
-      const out = await getProvider().generate({ prompt: c.prompt!, images: [], ratio: c.ratio || "3:4", res: RES });
+      const out = await getProvider().generate({ prompt: c.prompt!, images: c.designInput ? [await read(c.designInput)] : [], ratio: c.ratio || "3:4", res: RES });
       img = { mime: out.mime, data: out.data };
     } else {
       const gen = { ...c.gen!, res: c.res || RES, ratio: c.ratio || c.gen!.ratio, hasModelPhoto: !!c.second && c.kind === "model", hasSetPhoto: !!c.second && c.kind === "product" } as GenOptions;
@@ -164,6 +180,7 @@ async function one(c: Case, n: number): Promise<Result> {
     }
     let v: { yes: boolean; reason: string };
     if (c.check) v = await c.check(img);
+    else if (c.compare && c.designInput) v = await ask([{ label: "Input image:", img: await read(c.compare) }, { label: "AI image:", img }], c.question!);
     else if (c.compare && !c.gen?.hasRef) v = await ask([{ label: c.kind === "model" ? "Model photo:" : "Set photo:", img: await read(c.compare) }, { label: "AI photo:", img }], c.question!);
     else if (c.compare) v = await ask([{ label: "Reference photo:", img: await read(c.compare) }, { label: "AI photo:", img }], c.question!);
     else v = await ask([{ label: "AI photo:", img }], c.question!);

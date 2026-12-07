@@ -7,7 +7,7 @@ import path from "path";
 import { loadAppOptions, inlineLists } from "./lib/app-options";
 import { buildPrompt, GenOptions, singular } from "../lib/prompt";
 import { COST, HIGH_EFFORT, MODEL_BUILD_COST, EXTRAS, FREE_CREDITS, jobCost } from "../lib/pricing";
-import { CHOICES, SET_CHOICES, OUTFIT_COLOURS, STYLES, parseAnySpec, modelPrompt, setPrompt, ModelSpec, SetSpec } from "../lib/modelBuilder";
+import { CHOICES, SET_CHOICES, OUTFIT_COLOURS, STYLES, DESIGN_CHOICES, NATURE_TAKE, parseAnySpec, modelPrompt, setPrompt, designPrompt, ModelSpec, SetSpec, DesignSpec } from "../lib/modelBuilder";
 
 type Row = { group: string; option: string; pass: boolean; detail: string };
 const rows: Row[] = [];
@@ -111,7 +111,7 @@ for (const mode of ["keep", "place"] as const) {
   check("Brand model in shoot", "face, hair and outfit kept", has(p, "brand's own model", "north indian", "exactly the same"), "brand model instruction missing");
   const q = buildPrompt(base({ mode: "product", hasSetPhoto: true, setLook: "Bridal couture set: silk surface, neck bust" }));
   check("Brand set in shoot", "set kept, piece on display spot", has(q, "brand's own set", "silk surface", "display spot", "otherwise rest it"), "brand set instruction missing");
-  check("Brand model in shoot", "app sends saved model/set id", /modelId: p\.bm \|\| p\.bs/.test(bridge) && /body\.modelId/.test(route), "modelId not wired");
+  check("Brand model in shoot", "app sends saved model/set id", /p\.bm \|\| p\.bs \|\| undefined/.test(bridge) && /body\.modelId/.test(route), "modelId not wired");
 }
 
 /* 6. Reference photo: every "copy only" choice. */
@@ -203,6 +203,27 @@ for (const k of sbKeys) for (const v of (A.SBOPT[k] || [])) {
 }
 check("Set builder safety", "set is empty (no jewellery)", has(setPrompt((parseAnySpec(goodSet({})) as { spec: SetSpec }).spec, 0), "NO jewellery"), "empty-set rule missing");
 check("Set builder safety", "reflections only on glossy surfaces", has(setPrompt((parseAnySpec(goodSet({})) as { spec: SetSpec }).spec, 0), "Reflections only on glossy"), "reflection rule missing");
+
+/* 13. Design a new piece: sources, type, metal, stone, style, detail. */
+const appDesign: Record<string, string[]> = { source: Object.keys(A.DSRC as object), category: A.CATS.map((c) => c[0]), metal: A.METALS.map((m) => m[0] as string), stone: A.STONES, detail: A.DDETAIL as string[] };
+for (const k of Object.keys(DESIGN_CHOICES)) check("Design lists", k, JSON.stringify(appDesign[k]) === JSON.stringify((DESIGN_CHOICES as Record<string, readonly string[]>)[k]), `app [${appDesign[k]}] vs server [${(DESIGN_CHOICES as Record<string, readonly string[]>)[k]}]`);
+check("Design lists", "nature: what to take", JSON.stringify(A.DTAKE) === JSON.stringify(NATURE_TAKE), "lists differ");
+const goodDesign = (over: Record<string, unknown>) => ({ kind: "design", name: "Lotus", style: "minimal", source: "prompt", category: "Pendants", metal: "Rose gold", stone: "Sapphire", detail: "Balanced", take: [], prompt: "A lotus pendant with a pink sapphire centre", notes: "", ...over });
+const SRC_WANT: Record<string, string> = { sketch: "hand-drawn sketch", nature: "nature photo used as inspiration", doodle: "rough doodle", prompt: "lotus pendant with a pink sapphire" };
+const MAKE_WANT: Record<string, string> = { Rings: "1.6 mm", Earrings: "8 g", Necklaces: "clasp", Pendants: "bail", Bracelets: "clasp", Bangles: "inner diameter", Watches: "crown" };
+for (const [k, list] of Object.entries(DESIGN_CHOICES)) for (const v of list) {
+  const r = parseAnySpec(goodDesign({ [k]: v }));
+  if (typeof r === "string") { check("Design", `${k}: ${v}`, false, `server rejected: ${r}`); continue; }
+  const p = designPrompt(r.spec as DesignSpec, 0);
+  const want = k === "source" ? SRC_WANT[v] : k === "category" ? MAKE_WANT[v] : k === "detail" ? ({ Minimal: "minimal and clean", Balanced: "balanced detail", Ornate: "ornate and intricate" } as Record<string, string>)[v] : v;
+  check("Design", `${k}: ${v}`, has(p, want), `"${want}" not in prompt`);
+}
+for (const style of Object.keys(STYLES)) { const r = parseAnySpec(goodDesign({ style })); check("Design", `style: ${style}`, typeof r !== "string" && has(designPrompt((r as { spec: DesignSpec }).spec, 0), STYLES[style].label), "style missing"); }
+for (const t of NATURE_TAKE) { const r = parseAnySpec(goodDesign({ source: "nature", take: [t] })); check("Design", `nature: take ${t}`, typeof r !== "string" && has(designPrompt((r as { spec: DesignSpec }).spec, 0), `inspired by its ${t.toLowerCase()}`), "take missing"); }
+check("Design safety", "AI prompt needs words", parseAnySpec(goodDesign({ prompt: "" })) === "missing_prompt", "empty prompt accepted");
+check("Design safety", "CAD-style render on white", has(designPrompt((parseAnySpec(goodDesign({})) as { spec: DesignSpec }).spec, 0), "CAD-style", "pure white background"), "render rule missing");
+check("Design safety", "manufacturable", has(designPrompt((parseAnySpec(goodDesign({})) as { spec: DesignSpec }).spec, 0), "manufacturable"), "manufacturable rule missing");
+check("Design in shoot", "saved design becomes the CAD", /S\.mode === "cad" && S\.designId/.test(bridge) && /m\.kind === "design"/.test(route), "design not wired into CAD shoots");
 
 /* ---------- report ---------- */
 const groups = [...new Set(rows.map((r) => r.group))];

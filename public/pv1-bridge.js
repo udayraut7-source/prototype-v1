@@ -20,6 +20,8 @@
     no_real_people: "We can't create lookalikes of real people. Describe the look instead",
     too_many_models: "You have reached the limit of 30 brand models. Delete one first",
     model_not_ready: "That model isn't ready yet",
+    missing_prompt: "Describe your piece in a few words",
+    missing_design_image: "Add your sketch, photo or doodle first",
     image_too_large: "That photo is too large. Try a smaller one",
     missing_jewellery_photo: "Add a photo of your jewellery first",
     not_signed_in: "Please sign in again",
@@ -151,8 +153,9 @@
     const scene = S.scene || (S.mode === "model" && !(p.id === "own" && S.ownMode === "keep") ? a.autoScene(S) : null);
     const lite = (x) => x && { id: x.id, name: x.name, tag: x.tag, bg: x.bg, ph: x.ph, d: x.d };
     return {
-      mode: S.mode, res: S.res, effort: S.effort, ratio: S.ratio, modelId: p.bm || p.bs || undefined,
-      images: { piece: S.upload, second, ref: S.ref },
+      mode: S.mode, res: S.res, effort: S.effort, ratio: S.ratio,
+      modelId: (S.mode === "cad" && S.designId) || p.bm || p.bs || undefined,
+      images: { piece: S.mode === "cad" && S.designId ? null : S.upload, second, ref: S.ref },
       options: { category: a.catName(), modelName: p.name, modelTag: p.tag, ownMode: S.ownMode, setName: p.name,
         scene: scene && { name: scene.name, d: scene.d }, light: S.light, grade: S.grade, frame: S.frame,
         brand: S.brand, brandUse: S.brandUse, brief: S.brief, refUse: S.refUse,
@@ -219,6 +222,38 @@
     } catch (e) { btn.disabled = false; a.toast(msg(e)); }
   }
 
+  /* ---------- new designs ---------- */
+  async function buildDesign() {
+    const a = A(), S = a.S, d = S.ds;
+    if (!d.name.trim()) { a.toast("Give your design a name"); return; }
+    try {
+      const image = d.source === "prompt" ? null : await toJpeg(d.input, 1600);
+      const r = await api("/api/models", { body: { kind: "design", name: d.name, style: d.style, source: d.source, category: d.cat, metal: d.metal, stone: d.stone, detail: d.detail, take: d.take, prompt: d.prompt, notes: d.notes, image } });
+      S.credits = r.credits; d.id = r.model.id; d.phase = "gen"; a.render();
+      for (;;) {
+        await new Promise((res) => setTimeout(res, 2500));
+        const j = await api("/api/models/" + d.id);
+        S.credits = j.credits;
+        if (j.model.status === "ready") { d.options = j.model.options; d.chosen = null; d.phase = "pick"; break; }
+        if (j.model.status === "failed") { d.phase = "edit"; a.toast("That didn't work out. Your credits were refunded"); break; }
+      }
+      loadModels();
+      if (S.ds === d && document.body.dataset.r === "design") a.render();
+    } catch (e) {
+      if (e.message === "insufficient_credits") return a.openSheet(`<h2>Not enough credits</h2><p class="mut" style="margin:6px 0 14px">Creating designs needs ${a.MB} credits. You have ${S.credits}.</p><button class="btn gld full" id="tp">Top up credits</button>`);
+      d.phase = "edit"; a.toast(msg(e)); a.render();
+    }
+  }
+  async function saveDesign(btn) {
+    const a = A(), S = a.S, d = S.ds;
+    btn.disabled = true;
+    try {
+      const r = await api("/api/models/" + d.id, { method: "PATCH", body: { chosen: d.chosen, name: d.name } });
+      S.models = [r.model, ...(S.models || []).filter((x) => x.id !== r.model.id)];
+      d.phase = "saved"; a.toast(d.name + " saved to your designs"); a.render();
+    } catch (e) { btn.disabled = false; a.toast(msg(e)); }
+  }
+
   /* ---------- taps ---------- */
   function click(t, d) {
     const a = A();
@@ -245,6 +280,8 @@
     if (d.pay) { pay(t, d.pay); return true; }
     if (t.id === "mbgo") { buildModel(); return true; }
     if (t.id === "mbsave") { saveModel(t); return true; }
+    if (t.id === "dsgo") { buildDesign(); return true; }
+    if (t.id === "dssave") { saveDesign(t); return true; }
     if (d.mbdel) { api("/api/models/" + d.mbdel, { method: "DELETE" }).catch(() => a.toast("Could not delete. Try again")); return false; }
     // Not built on the server yet: keep the UI honest instead of spending fake credits.
     if (d.up || t.id === "fxgo" || t.id === "fhgo") { a.closeSheet(); a.toast("Coming soon"); return true; }

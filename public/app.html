@@ -117,7 +117,24 @@ footer a{color:#E8DDC6;text-decoration:none;display:block;padding:4px 0}
 .chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 0}
 .chips button{flex:none;height:36px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-size:13px;font-weight:600}
 .chips .on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.chips.wrap{flex-wrap:wrap;overflow:visible}.mbst{grid-template-columns:1fr}@media(min-width:760px){.mbst{grid-template-columns:repeat(2,minmax(0,1fr))}}.chips .sw{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:6px;vertical-align:-2px;border:1px solid rgba(0,0,0,.15)}
+.chips.wrap{flex-wrap:nowrap;overflow-x:auto}
+@media(min-width:760px){.chips.wrap{flex-wrap:wrap;overflow:visible}}
+@media(max-width:759px){.panel .chips.wrap{margin:0 -16px;padding:2px 16px 4px}
+ .mbst{display:flex!important;overflow-x:auto;gap:10px;margin:0 -16px;padding:2px 16px 6px;scrollbar-width:none}
+ .mbst .opt{flex:none;width:150px;flex-direction:column;align-items:flex-start!important;gap:8px;padding:10px}
+ .mbst .opt img{width:100%!important;height:96px!important}
+ .mgrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+.dsrc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:760px){.dsrc{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.dscard{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:14px;border-radius:16px;border:1.5px solid var(--line);background:var(--card);min-height:120px}
+.dscard.on{border-color:var(--gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 25%,transparent)}
+.dscard b{font-size:15px}.dsi{width:40px;height:40px;border-radius:12px;background:var(--soft);color:var(--gold2,var(--gold));display:grid;place-items:center;margin-bottom:4px}
+.dpad{position:relative;border-radius:16px;overflow:hidden;border:1.5px dashed var(--line);background:#fff;aspect-ratio:1;touch-action:none}
+.dpad canvas{width:100%;height:100%;display:block;cursor:crosshair;touch-action:none}
+.dhint{position:absolute;inset:0;display:grid;place-items:center;color:#999;font-size:14px;pointer-events:none}
+.dtools{margin-top:10px;gap:8px;flex-wrap:wrap}.chipb{height:36px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-size:13px;font-weight:600}.chipb.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.chipb:disabled{opacity:.45}
+.dhome{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:760px){.dhome{grid-template-columns:repeat(4,minmax(0,1fr))}}.mbst{grid-template-columns:1fr}@media(min-width:760px){.mbst{grid-template-columns:repeat(2,minmax(0,1fr))}}.chips .sw{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:6px;vertical-align:-2px;border:1px solid rgba(0,0,0,.15)}
 select{appearance:none;height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-size:16px;width:100%}
 input[type=text],input[type=tel],input[type=email],textarea{width:100%;height:50px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-size:16px}
 textarea{height:96px;padding:12px 14px;resize:none}
@@ -535,6 +552,9 @@ V.dashboard=()=>`
 <section class="pad stack" style="padding-top:0">
  <h3>Photography</h3>
  <div class="tiles">${[['model','Model shot','Your jewellery worn by a model.','silk',null,1],['product','Product shot','Clean catalogue images for listings.','marble','ring'],['cad','Product shot from CAD','Turn CAD renders into real photos.','blush','pendant']].map(([k,t,d,b,j,m])=>`<button class="tile" data-mode="${k}"><div class="art">${k==='product'?ph('p_velvet'):k==='cad'?ph('s_emerald'):j?art(b,j,'12%'):`<div style="position:absolute;inset:0;background:${BG[b]}"></div>${ph('necklace1','center 38%')}`}${k==='cad'?'<span class="badge">New</span>':''}</div><div class="body"><h3>${t}</h3><p class="mut sm">${d}</p><span class="go">Start →</span></div></button>`).join('')}</div>
+ <h3 style="margin-top:22px">Design new jewellery</h3>
+ <p class="mut sm" style="margin-top:4px;margin-bottom:12px">Turn any idea into a CAD design, then photograph it before it's made.</p>
+ <div class="dhome">${Object.entries(DSRC).map(([k,[t,s]])=>`<button class="dscard" data-dsrc="${k}" data-dsgo="1"><span class="dsi">${dsIcon(k)}</span><b>${t}</b><span class="sm mut">${s}</span></button>`).join('')}</div>
  <h3 style="margin-top:22px">Large projects</h3>
  <button class="tile" id="dfy"><div class="body row" style="gap:14px"><span style="width:56px;height:56px;border-radius:16px;background:var(--soft);display:grid;place-items:center;color:var(--gold);flex:none">${icon.gem}</span><div style="flex:1"><h3>Done for you</h3><p class="mut sm">100+ pieces or a full campaign? Our team shoots it for you.</p><span class="go">Talk to us →</span></div></div></button>
 </section>
@@ -775,7 +795,7 @@ V.pricing=()=>`<section class="pad stack">
 V.profile=()=>`<section class="pad stack">
  <div class="row"><span class="av" style="width:60px;height:60px;font-size:22px">${esc(S.user.name[0])}</span><div><h2>${esc(S.user.name)}</h2><p class="mut sm">${esc(S.user.email)} · ${esc(S.role||'Member')}</p></div></div>
  <div class="card row" style="padding:14px"><span class="coin" style="width:30px;height:30px"></span><b style="flex:1">${S.credits} credits</b><button class="btn gld" style="min-height:40px" data-go="pricing">Top up</button></div>
- <div class="card">${[['models','Brand models and sets',((readyModels().length+readySets().length)?(readyModels().length+readySets().length)+' saved · ':'')+'Models and product sets in your brand style'],['brandset','Brand details','Name, logo, watermark'],['effortset','Default effort',S.effort],['shopset','Shopify',S.shopify?'Connected':'Not connected'],['txset','Purchase history',S.tx.length+' payments'],['themeset','Appearance',S.theme||'System'],['helpset','Help & support','Chat, WhatsApp, email']].map(([k,a,b],i)=>`<button class="opt" style="border:0;border-radius:0;margin:0;${i?'border-top:1px solid var(--line)':''}" data-set="${k}"><b>${a}</b><span class="mut sm">${esc(b)}</span><span class="mut">›</span></button>`).join('')}</div>
+ <div class="card">${[['designs','My designs',(readyDesigns().length?readyDesigns().length+' saved · ':'')+'Sketch, nature, doodle or AI prompt to CAD'],['models','Brand models and sets',((readyModels().length+readySets().length)?(readyModels().length+readySets().length)+' saved · ':'')+'Models and product sets in your brand style'],['brandset','Brand details','Name, logo, watermark'],['effortset','Default effort',S.effort],['shopset','Shopify',S.shopify?'Connected':'Not connected'],['txset','Purchase history',S.tx.length+' payments'],['themeset','Appearance',S.theme||'System'],['helpset','Help & support','Chat, WhatsApp, email']].map(([k,a,b],i)=>`<button class="opt" style="border:0;border-radius:0;margin:0;${i?'border-top:1px solid var(--line)':''}" data-set="${k}"><b>${a}</b><span class="mut sm">${esc(b)}</span><span class="mut">›</span></button>`).join('')}</div>
  <button class="btn ghost full" id="out" style="color:var(--rose)">Sign out</button>
  <p class="note">Prototype v1</p>
 </section>`;
@@ -842,7 +862,7 @@ V.models=()=>{const tab=S.mtab||'model',set=tab==='set',list=(S.models||[]).filt
  <div><p class="label">Your brand</p><h1>Brand models and sets</h1><p class="mut" style="margin-top:6px">Design models and product sets that match your brand style, theme and colours. Reuse them in every photoshoot for a consistent catalogue.</p></div>
  <div class="seg">${[['model','Models'],['set','Sets']].map(([k,t])=>`<button class="${tab===k?'on':''}" data-mtab="${k}">${t}</button>`).join('')}</div>
  <button class="tile" id="${set?'sbnew':'mbnew'}"><div class="body row" style="gap:14px"><span style="width:56px;height:56px;border-radius:16px;background:var(--soft);display:grid;place-items:center;color:var(--gold);flex:none;font-size:28px">+</span><div style="flex:1"><h3>${set?'Create a brand set':'Create a brand model'}</h3><p class="mut sm">${set?'Pick your brand style, then the surface, display, props and light.':'Pick your brand style, then shape the look.'} 4 options for ${MB} credits.</p><span class="go">Start →</span></div></div></button>
- ${list.length?`<div class="grid3">${list.map(m=>`<div class="card" style="padding:0;overflow:hidden"><div style="aspect-ratio:3/4;position:relative;background:var(--soft)">${m.portrait?`<img src="${m.portrait}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`:`<div style="position:absolute;inset:0;display:grid;place-items:center" class="mut sm">${m.status==='failed'?'Failed, refunded':m.status==='creating'?'Creating…':'Pick one'}</div>`}</div><div style="padding:10px"><b>${esc(m.name)}</b><p class="sm mut">${esc((MBSTYLE[m.spec&&m.spec.style]||['Brand'])[0])}</p><div class="row" style="margin-top:8px;gap:6px">${m.portrait?`<button class="btn pri" style="min-height:34px;font-size:13px;flex:1" data-mbuse="${m.id}">Use</button>`:m.status==='ready'?`<button class="btn pri" style="min-height:34px;font-size:13px;flex:1" data-mbopen="${m.id}">Pick</button>`:''}<button class="btn ghost" style="min-height:34px;font-size:13px" data-mbdel="${m.id}" aria-label="Delete">✕</button></div></div></div>`).join('')}</div>`:`<div class="card empty"><p class="mut">Your brand ${set?'sets':'models'} will appear here.</p></div>`}
+ ${list.length?`<div class="grid3 mgrid">${list.map(m=>`<div class="card" style="padding:0;overflow:hidden"><div style="aspect-ratio:3/4;position:relative;background:var(--soft)">${m.portrait?`<img src="${m.portrait}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`:`<div style="position:absolute;inset:0;display:grid;place-items:center" class="mut sm">${m.status==='failed'?'Failed, refunded':m.status==='creating'?'Creating…':'Pick one'}</div>`}</div><div style="padding:10px"><b>${esc(m.name)}</b><p class="sm mut">${esc((MBSTYLE[m.spec&&m.spec.style]||['Brand'])[0])}</p><div class="row" style="margin-top:8px;gap:6px">${m.portrait?`<button class="btn pri" style="min-height:34px;font-size:13px;flex:1" data-mbuse="${m.id}">Use</button>`:m.status==='ready'?`<button class="btn pri" style="min-height:34px;font-size:13px;flex:1" data-mbopen="${m.id}">Pick</button>`:''}<button class="btn ghost" style="min-height:34px;font-size:13px" data-mbdel="${m.id}" aria-label="Delete">✕</button></div></div></div>`).join('')}</div>`:`<div class="card empty"><p class="mut">Your brand ${set?'sets':'models'} will appear here.</p></div>`}
 </section>`};
 
 
@@ -853,7 +873,7 @@ V.modelbuilder=()=>{if(!S.mb)mbNew();const m=S.mb;if(m.kind==='set'&&m.phase==='
   <div class="grid2">${m.options.map((u,i)=>`<button class="pick ${m.chosen===i?'on':''}" data-mbpick="${i}"><img src="${u}" alt="Option ${i+1}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"><small>Option ${i+1}</small></button>`).join('')}</div>
   ${window.PV1?'':'<p class="note">Prototype preview: library photos stand in for the generated options.</p>'}
  </section>
- <div class="bar row"><button class="btn ghost" id="mbredo">Start over</button><button class="btn gld full" id="mbsave" ${m.chosen==null?'disabled':''}>Save ${esc(m.name)}</button></div>`;
+ <div class="bar row"><button class="btn ghost" id="mbredo" style="flex:none;white-space:nowrap">Start over</button><button class="btn gld full" id="mbsave" ${m.chosen==null?'disabled':''}>Save ${esc(m.name)}</button></div>`;
  return `<section class="pad stack">
  <div><p class="label">Step 1 of 2</p><h2>Create a brand model</h2><p class="mut sm" style="margin-top:4px">Start from your brand style. We fill in a look our art directors would cast, and you can change anything.</p></div>
  ${mbBrandPanel(m,'Brand style','Sets the mood, styling and backdrop')}
@@ -926,6 +946,67 @@ V.setbuilder=()=>{if(!S.mb||S.mb.kind!=='set')sbNew();const m=S.mb;
   <label class="label" for="mbnotes" style="margin-top:12px;display:block">Anything else? <span class="mut">(optional)</span></label><textarea id="mbnotes" maxlength="300" placeholder="e.g. a few rose petals, warm and cosy">${esc(m.notes)}</textarea></div>
 </section>
 <div class="bar"><button class="btn gld full" id="mbgo">Create 4 options · <span class="coin" style="width:14px;height:14px"></span>${MB}</button></div>`};
+
+/* ---------- design a new piece ---------- */
+const DSRC={sketch:['Sketch','Turn a hand sketch into a CAD design','M4 20l4-1 11-11-3-3L5 16zM14 6l3 3'],nature:['Nature','Get inspired by a flower, leaf or shell','M5 19c0-8 6-14 14-14 0 8-6 14-14 14zM5 19l7-7'],doodle:['Doodle','Draw a quick doodle right here','M3 17c3-6 5 2 8-4s5 3 8-3M4 21h16'],prompt:['AI prompt','Describe it in words','M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z']};
+const dsIcon=(k,s=24)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${DSRC[k][2]}"/></svg>`;
+const DDETAIL=['Minimal','Balanced','Ornate'],DTAKE=['Shape','Pattern','Colours'];
+const DIDEAS=['A lotus pendant in rose gold with a pink sapphire centre','Peacock feather jhumkas in yellow gold with emeralds','A minimal stacking ring with a single baguette diamond','A temple-style choker with polki and ruby drops'];
+function dsNew(src){S.ds={kind:'design',source:src||'sketch',input:null,hist:[],cat:(S.cat&&S.cat[0])||'Rings',metal:'Yellow gold',stone:'Diamond',style:'minimal',detail:'Balanced',take:['Shape','Pattern'],prompt:'',notes:'',name:'',phase:'edit',options:[],chosen:null,id:null}}
+const readyDesigns=()=>(S.models||[]).filter(m=>m.kind==='design'&&m.status==='ready'&&m.portrait);
+// Designer notes: what makes the idea buildable at the bench.
+function dsTips(d){const t=[];
+ t.push({sketch:'Your sketch\'s outline and motifs are kept. We only clean the lines and add real settings.',nature:'Nature is stylised, not copied. We take the '+(d.take.length?d.take.join(', ').toLowerCase():'shape, pattern and colours')+' and turn it into jewellery.',doodle:'Rough is fine. We read the idea behind your doodle and refine it.',prompt:'Be specific: piece, motif, metal, stones and mood give the best results.'}[d.source]);
+ t.push({Rings:'Ring shank kept at least 1.6 mm, with stones in real prong, bezel or channel settings so it can be cast.',Earrings:'Earrings kept light (about 8 g each) with a proper post, hook or lever-back.',Necklaces:'Real links, joints and a clasp, so it drapes on the neck.',Pendants:'A proper bail and balanced weight, so it hangs straight.',Bracelets:'Real links or hinges and a secure clasp.',Bangles:'Sized for a wrist, about 60 to 65 mm inside.',Watches:'A real case, dial, crown and strap.'}[d.cat]);
+ if(d.stone==='Pearl')t.push('Pearls are set on cups and pegs, never prongs.');else if(d.stone==='Polki')t.push('Polki stays flat-cut in closed, foil-backed kundan settings.');else if(d.stone==='No stones')t.push('No stones: texture and finish carry the design.');
+ t.push('You get a clean CAD-style render on white. Save it, then turn it into a product or model photo in one tap.');return t}
+const dsChips=(k,list,label,sw,lab)=>`<p class="label" style="margin-top:12px">${label}</p><div class="chips wrap">${list.map(v=>`<button class="${(k==='take'?S.ds.take.includes(v):S.ds[k]===v)?'on':''}" data-dsf="${k}|${esc(v)}">${sw?`<i class="sw" style="background:${sw(v)}"></i>`:''}${esc(lab?lab(v):v)}</button>`).join('')}</div>`;
+function dsInput(d){
+ if(d.source==='doodle')return `<div class="dpad"><canvas id="dpad" width="800" height="800" aria-label="Doodle pad"></canvas>${d.input?'':'<span class="dhint">Draw your idea here</span>'}</div>
+  <div class="row dtools">${[['pen','Pen'],['thick','Thick'],['erase','Eraser']].map(([k,t])=>`<button class="chipb ${(S.dtool||'pen')===k?'on':''}" data-dtool="${k}">${t}</button>`).join('')}<span class="sp"></span><button class="chipb" id="dundo" ${d.hist.length?'':'disabled'}>Undo</button><button class="chipb" id="dclear" ${d.input?'':'disabled'}>Clear</button></div>`;
+ if(d.source==='prompt')return `<label class="label" for="dsprompt">Describe your piece</label><textarea id="dsprompt" maxlength="500" style="min-height:110px" placeholder="e.g. ${DIDEAS[0]}">${esc(d.prompt)}</textarea>
+  <p class="label" style="margin-top:10px">Try an idea</p><div class="chips">${DIDEAS.map((x,i)=>`<button data-dsidea="${i}">${esc(x.split(' ').slice(0,4).join(' '))}…</button>`).join('')}</div>`;
+ const nat=d.source==='nature';
+ return `${d.input?`<div class="card row" style="padding:10px"><img src="${d.input}" alt="" style="width:64px;height:64px;border-radius:12px;object-fit:cover"><div style="flex:1"><b>${nat?'Inspiration added':'Sketch added'}</b><p class="sm mut">Tap below to change it.</p></div><button class="link sm" id="dsrm">Remove</button></div>`:''}
+  <label class="drop" style="padding:20px"><div class="ic" style="color:var(--gold)">${icon.up}</div><b>${nat?'Upload a nature photo':'Upload your sketch'}</b><p class="mut sm">${nat?'A flower, leaf, shell, feather, wave or bark. Sharp and well lit.':'Pencil or pen on white paper, photographed straight on in good light.'}</p><input type="file" accept="image/*" id="dsfile" class="hide"></label>
+  ${nat?dsChips('take',DTAKE,'What should we take from it?'):''}`}
+V.design=()=>{if(!S.ds)dsNew();const d=S.ds,mine=readyDesigns();
+ if(d.phase==='gen')return `<section class="gen"><div class="orb"><div>${icon.gem}</div></div><h2 style="margin-top:18px">Designing ${esc(d.name)}…</h2><p class="mut">Creating 4 design options. This takes about a minute.</p></section>`;
+ if(d.phase==='pick')return `<section class="pad stack"><div><p class="label">Step 2 of 2</p><h2>Pick your design</h2><p class="mut sm" style="margin-top:4px">Choose the one closest to your idea. You can turn it into photos next.</p></div>
+  <div class="grid2">${d.options.map((u,i)=>`<button class="pick dsopt ${d.chosen===i?'on':''}" data-dspick="${i}" style="aspect-ratio:1"><img src="${u}" alt="Design ${i+1}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff"><small style="color:#333;text-shadow:none">Design ${i+1}</small></button>`).join('')}</div>
+  ${window.PV1?'':'<p class="note">Prototype preview: drawings stand in for the generated designs.</p>'}</section>
+  <div class="bar row"><button class="btn ghost" id="dsredo" style="flex:none;white-space:nowrap">Start over</button><button class="btn gld full" id="dssave" ${d.chosen==null?'disabled':''}>Save design</button></div>`;
+ if(d.phase==='saved'){const m=S.models.find(x=>x.id===d.id)||{portrait:d.options[d.chosen],name:d.name,spec:d};return `<section class="pad stack"><div><p class="label">Design saved</p><h2>${esc(m.name)}</h2><p class="mut sm" style="margin-top:4px">${esc(m.spec.cat||m.spec.category||'')} · ${esc(m.spec.metal)} · ${esc(m.spec.stone)}</p></div>
+  <div class="card" style="padding:0;overflow:hidden;background:#fff"><img src="${m.portrait}" alt="" style="width:100%;aspect-ratio:1;object-fit:contain;display:block"></div>
+  <div class="grid2"><button class="btn gld full" data-dscad="product">Make a product shot</button><button class="btn pri full" data-dscad="model">Make a model shot</button></div>
+  <button class="btn ghost full" id="dsanother">Design another piece</button></section>`}
+ const can=d.source==='prompt'?d.prompt.trim().length>=8:!!d.input;
+ return `<section class="pad stack">
+ <div><p class="label">New design</p><h2>Design a new piece</h2><p class="mut sm" style="margin-top:4px">Start from a sketch, nature, a doodle or a few words. We turn it into a CAD-style design you can photograph before it's made.</p></div>
+ <div class="dsrc">${Object.entries(DSRC).map(([k,[t,s]])=>`<button class="dscard ${d.source===k?'on':''}" data-dsrc="${k}"><span class="dsi">${dsIcon(k)}</span><b>${t}</b><span class="sm mut">${s}</span></button>`).join('')}</div>
+ <div class="panel">${dsInput(d)}</div>
+ <div class="panel"><p class="ptl">The piece<span>Type, metal, stone and style</span></p>
+  ${dsChips('cat',CATS.map(c=>c[0]),'Type')}${dsChips('metal',METALS.map(m=>m[0]),'Metal',v=>METALS.find(m=>m[0]===v)[1])}${dsChips('stone',STONES,'Main stone')}
+  ${dsChips('style',Object.keys(MBSTYLE),'Brand style',null,v=>MBSTYLE[v][0])}${dsChips('detail',DDETAIL,'Detail')}</div>
+ <div class="card" style="padding:16px;background:var(--soft)"><h3>Designer notes</h3><ul style="margin:8px 0 0 18px" class="sm">${dsTips(d).map(x=>`<li style="margin-top:6px">${esc(x)}</li>`).join('')}</ul></div>
+ <div class="panel"><label class="label" for="dsname">Design name</label><input type="text" id="dsname" maxlength="40" value="${esc(d.name)}" placeholder="e.g. Lotus pendant">
+  ${d.source==='prompt'?'':`<label class="label" for="dsnotes" style="margin-top:12px;display:block">Anything else? <span class="mut">(optional)</span></label><textarea id="dsnotes" maxlength="300" placeholder="e.g. make the petals slightly curved">${esc(d.notes)}</textarea>`}</div>
+ ${mine.length?`<div><h3>Your designs</h3><div class="hrow" style="margin-top:8px">${mine.map(m=>`<button class="pick" data-dsopen="${m.id}" style="width:120px;flex:none;aspect-ratio:1;background:#fff"><img src="${m.portrait}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain"><small style="color:#333;text-shadow:none">${esc(m.name)}</small></button>`).join('')}</div></div>`:''}
+</section>
+<div class="bar"><button class="btn gld full" id="dsgo" ${can?'':'disabled'}>Create 4 designs · <span class="coin" style="width:14px;height:14px"></span>${MB}</button></div>`};
+// Prototype stand-in: the app's own jewel drawing for the type, in the chosen metal, with small variations.
+function dsFake(){const d=S.ds;d.phase='gen';render();const key=(CATS.find(c=>c[0]===d.cat)||CATS[2])[1];
+ const svg=J[key].replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ').replace('width="100%" height="100%"','width="200" height="160"');
+ const draw=v=>new Promise(res=>{const c=document.createElement('canvas');c.width=c.height=600;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,600,600);const im=new Image();im.onload=()=>{x.save();x.translate(300,300);x.rotate([0,-.12,.1,0][v]);const k=[1,.9,1.05,.8][v];x.scale(k,k);x.filter=mfilter(d.metal);x.drawImage(im,-240,-192,480,384);x.restore();res(c.toDataURL('image/png'))};im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)});
+ Promise.all([0,1,2,3].map(draw)).then(o=>setTimeout(()=>{d.options=o;d.chosen=null;d.phase='pick';if(location.hash==='#design')render()},2400))}
+function dsToCad(m,out){S.mode='cad';S.cat=CATS.find(c=>c[0]===(m.spec.cat||m.spec.category))||CATS[2];S.cadViews={Front:m.portrait};S.upload=m.portrait;S.metal=m.spec.metal;S.stone=m.spec.stone;S.finish='High polish';S.cadOut=out;S.pick=null;S.lib='library';S.filter='All';S.ref=null;S.refUse={};S.brief='';S.designId=m.id;S.step=2;toast(m.name+' loaded. Choose the finish next');go('studio-material')}
+function dsBindPad(){const c=$('#dpad');if(!c)return;const x=c.getContext('2d'),d=S.ds;
+ const paint=()=>{x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height)};
+ if(d.input){const im=new Image();im.onload=()=>{x.drawImage(im,0,0,c.width,c.height)};im.src=d.input}else paint();
+ let on=false,lx=0,ly=0;const pos=e=>{const r=c.getBoundingClientRect();return [(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]};
+ c.onpointerdown=e=>{e.preventDefault();c.setPointerCapture(e.pointerId);on=true;[lx,ly]=pos(e);d.hist.push(c.toDataURL('image/png'));if(d.hist.length>20)d.hist.shift();const h=$('.dhint');if(h)h.remove()};
+ c.onpointermove=e=>{if(!on)return;const [nx,ny]=pos(e),t=S.dtool||'pen';x.strokeStyle=t==='erase'?'#fff':'#1d1d1f';x.lineWidth=t==='erase'?36:t==='thick'?14:5;x.lineCap='round';x.lineJoin='round';x.beginPath();x.moveTo(lx,ly);x.lineTo(nx,ny);x.stroke();lx=nx;ly=ny};
+ c.onpointerup=c.onpointercancel=()=>{if(!on)return;on=false;d.input=c.toDataURL('image/png');const u=$('#dundo'),cl=$('#dclear'),g=$('#dsgo');if(u)u.disabled=false;if(cl)cl.disabled=false;if(g)g.disabled=false}}
 
 function mbSaved(model){S.models=[model,...(S.models||[]).filter(x=>x.id!==model.id)];const from=S.mbFrom;S.mb=null;S.mbFrom=null;toast(model.name+' saved to your brand '+(model.kind==='set'?'sets':'models'));
  if(from==='studio'&&S.cat){if(model.kind==='set')bsPick(model);else bmPick(model);S.lib='mine';return setStep(2)}S.mtab=model.kind==='set'?'set':'model';return go('models')}
@@ -1010,7 +1091,7 @@ function generate(){
 }
 
 /* ---------- render & routing ---------- */
-const NEED_AUTH=['dashboard','categories','studio','gallery','profile','onboarding','models','modelbuilder','setbuilder'];
+const NEED_AUTH=['dashboard','categories','studio','gallery','profile','onboarding','models','modelbuilder','setbuilder','design'];
 function render(){
  let r=(location.hash||'#home').slice(1);
  closeSheet();
@@ -1041,6 +1122,10 @@ function after(r){
  const rf=$('#ref');if(rf)rf.onchange=e=>readFile(e.target.files[0],u=>{S.ref=u;S.refUse=S.mode==='model'||S.mode==='cad'&&S.cadOut==='model'?{pose:1,styling:1,env:1}:{bg:1,props:1,angle:1};render();toast('Reference added')});
  const cc=$('#cc');if(cc)cc.oninput=()=>{const v=Math.min(CMAX,Math.max(0,Math.floor((+cc.value||0)/RATE))),b=cbonus(v);$('#cbuy').disabled=v<CMIN;$('#cprice').textContent=inr(v*RATE);$('#ctotal').textContent=(v+b)+' credits';$('#cphotos').textContent='Up to '+Math.floor((v+b)/COST['4K'])+' photos at 4K';$('#cbuy').textContent='Buy '+(v+b)+' credits'};
  const bf=$('#brief');if(bf)bf.oninput=()=>{S.brief=bf.value};
+ const dn=$('#dsname');if(dn)dn.oninput=()=>{S.ds.name=dn.value};const dno=$('#dsnotes');if(dno)dno.oninput=()=>{S.ds.notes=dno.value};
+ const dp=$('#dsprompt');if(dp)dp.oninput=()=>{S.ds.prompt=dp.value;const g=$('#dsgo');if(g)g.disabled=dp.value.trim().length<8};
+ const dfl=$('#dsfile');if(dfl)dfl.onchange=e=>readFile(e.target.files[0],u=>{S.ds.input=u;render()});
+ dsBindPad();
  const mn=$('#mbname');if(mn)mn.oninput=()=>{S.mb.name=mn.value};const mo=$('#mbnotes');if(mo)mo.oninput=()=>{S.mb.notes=mo.value};
  const mc=$('#mbcol'),mh=$('#mbhex');if(mc){mc.onchange=()=>{S.mb.brandColour=normHex(mc.value);render()};mh.onchange=()=>{const v=mh.value.trim();if(okHex(v)){S.mb.brandColour=normHex(v);render()}else if(!v){S.mb.brandColour=null;render()}else mh.classList.add('bad')}}
  const bc=$('#bcol'),bh=$('#bhex');if(bc){const live=h=>{S.brand=h;bh.value=h;bh.classList.remove('bad');const st=$('.stage');if(st){const ov=st.querySelector('.brandov'),n=brandOv(S);if(ov)ov.outerHTML=n;else st.insertAdjacentHTML('beforeend',n)}};bc.oninput=()=>live(normHex(bc.value));bc.onchange=()=>{S.brand=normHex(bc.value);render()};
@@ -1048,7 +1133,7 @@ function after(r){
  const f=$('#file');if(f){f.onchange=e=>readFile(e.target.files[0],u=>{S.upload=u;render()})}
  const d=$('#drop');if(d){d.ondragover=e=>{e.preventDefault();d.classList.add('hov')};d.ondragleave=()=>d.classList.remove('hov');d.ondrop=e=>{e.preventDefault();readFile(e.dataTransfer.files[0],u=>{S.upload=u;render()})}}
  const o=$('#own');if(o)o.onchange=e=>readFile(e.target.files[0],u=>{S.own=u;BG.custom=`url(${u}) center/cover`;S.pick=S.mode==='model'||S.mode==='cad'&&S.cadOut==='model'?{id:'own',bg:'custom',name:'Your model'}:{id:'ownset',bg:'custom',name:'Your inspiration'};render();toast(S.mode==='model'?'Your model is selected':'Your inspiration is selected')});
- document.querySelectorAll('[data-view]').forEach(i=>i.onchange=e=>readFile(e.target.files[0],u=>{S.cadViews[i.dataset.view]=u;if(i.dataset.view==='Front')S.upload=u;render()}));
+ document.querySelectorAll('[data-view]').forEach(i=>i.onchange=e=>readFile(e.target.files[0],u=>{S.designId=null;S.cadViews[i.dataset.view]=u;if(i.dataset.view==='Front')S.upload=u;render()}));
  const cr=$('#cmpr');if(cr)cr.oninput=()=>{S.cmp=+cr.value;$('.cmp .l').style.clipPath=`inset(0 ${100-S.cmp}% 0 0)`;$('.cmp .hd').style.left=S.cmp+'%'};
  const ph=$('#ph');if(ph)ph.oninput=()=>ph.value=ph.value.replace(/\D/g,'');
  const tos=$('#tos');if(tos)tos.onchange=chk;
@@ -1076,15 +1161,15 @@ document.addEventListener('click',async e=>{
  if(t.id==='cont'){toast('Welcome to Prototype v1');return goRep('dashboard')}
  if(d.effs){S.effort=d.effs;document.querySelectorAll('[data-effs]').forEach(b=>b.classList.toggle('on',b===t));return}
  if(t.id==='effok'){closeSheet();if(location.hash==='#profile')render();return toast('Effort set to '+S.effort)}
- if(d.mode){S.mode=d.mode;S.cat=null;if(d.mode==='cad'){S.step=1;S.ref=null;S.refUse={};S.brief='';S.cadViews={};S.metal='Yellow gold';S.stone='Diamond';S.finish='High polish';S.cadOut='product';S.upload=null;S.pick=null;S.lib='library';S.filter='All';return go('studio')}return go('categories')}
+ if(d.mode){S.mode=d.mode;S.cat=null;S.designId=null;if(d.mode==='cad'){S.step=1;S.ref=null;S.refUse={};S.brief='';S.cadViews={};S.metal='Yellow gold';S.stone='Diamond';S.finish='High polish';S.cadOut='product';S.upload=null;S.pick=null;S.lib='library';S.filter='All';return go('studio')}return go('categories')}
  if(d.cat){S.cat=CATS[+d.cat];S.step=1;S.ref=null;S.refUse={};S.brief='';S.cadViews={};S.metal='Yellow gold';S.stone='Diamond';S.finish='High polish';S.cadOut='product';S.upload=null;S.pick=null;S.lib='library';S.filter='All';if(S.pendingBM){if(S.pendingBM.kind==='set'&&S.mode==='product'){bsPick(S.pendingBM);S.lib='mine'}else if(S.pendingBM.kind!=='set'&&S.mode==='model'){bmPick(S.pendingBM);S.lib='mine'}}S.pendingBM=null;return go('studio')}
  if(d.seg){const wasRes=S.step===4;S.ref=null;S.refUse={};S.brief='';S.mode=d.seg;S.pick=null;S.filter='All';if(wasRes)return setStep(1);return render()}
  if(d.eff){S.effort=d.eff;return render()}
  if(t.id==='guide')return guide(0);
  if(d.gd)return guide(+d.gd);
  if(t.id==='gdone'){closeSheet();return toast('Great, add your photo')}
- if(t.id==='cadsample'){const u=await cadImg();S.cadViews={Front:u,Side:u};S.upload=u;return render()}
- if(t.id==='cadclear'){S.cadViews={};S.upload=null;return render()}
+ if(t.id==='cadsample'){S.designId=null;const u=await cadImg();S.cadViews={Front:u,Side:u};S.upload=u;return render()}
+ if(t.id==='cadclear'){S.designId=null;S.cadViews={};S.upload=null;return render()}
  if(t.id==='cadnext')return setStep(2);
  if(t.id==='cadnext2'){S.cnote=($('#cnote')||{}).value||'';S.pick=null;S.filter='All';return setStep(3)}
  if(t.id==='cadback')return goBack();
@@ -1098,6 +1183,20 @@ document.addEventListener('click',async e=>{
  if(t.id==='sample'){S.upload=await sampleImg();return render()}
  if(t.id==='mbnew'){mbNew();S.mbFrom=null;return go('modelbuilder')}
  if(t.id==='mbcreate'){mbNew();S.mbFrom='studio';return go('modelbuilder')}
+ if(d.dsrc){if(d.dsgo||!S.ds)dsNew(d.dsrc);else{S.ds.source=d.dsrc;S.ds.input=null;S.ds.hist=[]}if(d.dsgo)return go('design');return render()}
+ if(d.dsf){const i=d.dsf.indexOf('|'),k=d.dsf.slice(0,i),v=d.dsf.slice(i+1);if(k==='take'){const a=S.ds.take;S.ds.take=a.includes(v)?a.filter(x=>x!==v):[...a,v]}else S.ds[k]=v;return render()}
+ if(d.dtool){S.dtool=d.dtool;document.querySelectorAll('[data-dtool]').forEach(b=>b.classList.toggle('on',b.dataset.dtool===d.dtool));return}
+ if(t.id==='dundo'){S.ds.input=S.ds.hist.pop()||null;return render()}
+ if(t.id==='dclear'){S.ds.hist.push(S.ds.input);S.ds.input=null;return render()}
+ if(t.id==='dsrm'){S.ds.input=null;return render()}
+ if(d.dsidea!==undefined){S.ds.prompt=DIDEAS[+d.dsidea];return render()}
+ if(d.dspick!==undefined){S.ds.chosen=+d.dspick;return render()}
+ if(t.id==='dsredo'){Object.assign(S.ds,{phase:'edit',options:[],chosen:null,id:null});return render()}
+ if(t.id==='dsanother'){dsNew(S.ds&&S.ds.source);return render()}
+ if(t.id==='dsgo'){const x=S.ds;if(!x.name.trim()){toast('Give your design a name');const n=$('#dsname');if(n)n.focus();return}if(S.credits<MB)return openSheet(`<h2>Not enough credits</h2><p class="mut" style="margin:6px 0 14px">Creating designs needs ${MB} credits. You have ${S.credits}.</p><button class="btn gld full" id="tp">Top up credits</button>`);S.credits-=MB;topbar('design');return dsFake()}
+ if(t.id==='dssave'){const x=S.ds,m={id:'ds'+Date.now(),kind:'design',name:x.name,status:'ready',spec:{...x,options:undefined,hist:undefined,input:undefined},options:x.options,chosen:x.chosen,portrait:x.options[x.chosen]};S.models=[m,...(S.models||[])];x.id=m.id;x.phase='saved';toast(x.name+' saved to your designs');return render()}
+ if(d.dsopen){const m=S.models.find(y=>y.id===d.dsopen);S.ds={...m.spec,kind:'design',name:m.name,phase:'saved',options:m.options,chosen:m.chosen,id:m.id,hist:[],take:m.spec.take||[]};return render()}
+ if(d.dscad){const m=S.models.find(y=>y.id===S.ds.id);return dsToCad(m,d.dscad)}
  if(t.id==='sbnew'){sbNew();S.mbFrom=null;return go('setbuilder')}
  if(t.id==='sbcreate'){sbNew();S.mbFrom='studio';return go('setbuilder')}
  if(d.mtab){S.mtab=d.mtab;return render()}
@@ -1165,7 +1264,7 @@ document.addEventListener('click',async e=>{
  if(t.id==='lowres'){S.res='1K';closeSheet();return render()}
  if(d.open){S.result=S.gallery.find(g=>g.id===d.open);S.mode=S.result.mode;S.pick=S.result.pick;S.upload=S.result.upload;S.res=S.result.res;S.ratio=S.result.ratio;S.cat=S.cat||CATS[0];S.cadOut=S.result.out;S.metal=S.result.metal;S.stone=S.result.stone;return setStep(4)}
  if(d.gf){S.gf=d.gf;return render()}
- if(d.set){if(d.set==='models'){S.mtab='model';return go('models')}return setSheet(d.set)}
+ if(d.set){if(d.set==='models'){S.mtab='model';return go('models')}if(d.set==='designs'){if(!S.ds||S.ds.phase!=='edit')dsNew();return go('design')}return setSheet(d.set)}
  if(d.th){setTheme(d.th);closeSheet();return render()}if(t.id==='thtog'){setTheme(isDark()?'Light':'Dark');return render()}
  if(t.id==='bsave'){S.brandName=$('#bnm').value;closeSheet();return toast('Brand details saved')}
  if(t.id==='out'){S.user=null;S.role=null;S.gallery=[];S.effortAsked=false;S.guideSeen=false;toast('Signed out');STACK.length=0;return goRep('home')}

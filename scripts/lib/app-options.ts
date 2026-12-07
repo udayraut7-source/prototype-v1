@@ -12,7 +12,7 @@ export type AppOptions = Record<string, unknown> & {
   INSP: { id: string; name: string; tag: string; ph: string }[]; BGSTYLE: Record<string, string[]>;
   MBOPT: Record<string, string[]>; SBOPT: Record<string, string[]>; MBPRE: Record<string, Record<string, string>>;
   SBPRE: Record<string, Record<string, string>>; MBSTYLE: Record<string, unknown>; MBMAN: Record<string, string[]>;
-  MANPRE: Record<string, string>; COST: Record<string, number>; HI: number; ENH: number; MB: number; FIXA: number; FIXH: number; RATE: number;
+  MANPRE: Record<string, string>; DSRC: Record<string, unknown>; DDETAIL: string[]; DTAKE: string[]; COST: Record<string, number>; HI: number; ENH: number; MB: number; FIXA: number; FIXH: number; RATE: number;
 };
 
 export function loadAppOptions(): { opts: AppOptions; html: string; bridge: string } {

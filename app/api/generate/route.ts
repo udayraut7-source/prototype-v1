@@ -46,7 +46,6 @@ export async function POST(req: NextRequest) {
   } catch (e) {
     return fail(e instanceof Error && e.message === "image_too_large" ? "image_too_large" : "bad_image");
   }
-  if (!piece) return fail("missing_jewellery_photo");
 
   // A brand model made in the model builder: use the casting portrait the brand picked.
   let brandModel: { name: string; look: string } | null = null;
@@ -56,10 +55,16 @@ export async function POST(req: NextRequest) {
     if (!m || m.user_id !== me.user.id) return fail("model_not_found", 404);
     if (m.status !== "ready" || m.chosen == null || !m.options[m.chosen]) return fail("model_not_ready");
     const key = m.options[m.chosen];
-    second = { mime: key.endsWith(".png") ? "image/png" : key.endsWith(".webp") ? "image/webp" : "image/jpeg", data: await store.getFile("outputs", key) };
-    if ((m.kind || "model") === "set") brandSet = { name: m.name, look: setLook(m.spec as SetSpec) };
+    const img = { mime: key.endsWith(".png") ? "image/png" : key.endsWith(".webp") ? "image/webp" : "image/jpeg", data: await store.getFile("outputs", key) };
+    // A saved design is the "CAD" for a CAD shoot; a brand model or set is the second photo.
+    if (m.kind === "design") { if (mode !== "cad") return fail("design_needs_cad_mode"); piece = img; }
+    else second = img;
+    if (m.kind === "design") { /* nothing else to add */ }
+    else if ((m.kind || "model") === "set") brandSet = { name: m.name, look: setLook(m.spec as SetSpec) };
     else brandModel = { name: m.name, look: modelLook(m.spec as ModelSpec) };
   }
+
+  if (!piece) return fail("missing_jewellery_photo");
 
   const o = (body.options || {}) as GenOptions;
   const opts: GenOptions = {
