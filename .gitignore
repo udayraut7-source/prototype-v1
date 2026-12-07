@@ -1,0 +1,8 @@
+node_modules
+.next
+.data
+.env
+.env.local
+compare-out
+*.tsbuildinfo
+next-env.d.ts

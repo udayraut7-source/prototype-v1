@@ -1,0 +1,96 @@
+// Turns the choices the jeweller made in the app into one clear instruction for the image model.
+// The first rule is always: do not change the jewellery.
+
+const LIGHTS: Record<string, string> = {
+  softbox: "even, flattering studio softbox light",
+  daylight: "soft natural window daylight",
+  golden: "warm golden-hour sunlight with a gentle sun flare",
+  rim: "rim lighting that makes the edges glow",
+  candle: "warm, intimate festive candle glow",
+  lowkey: "dramatic low-key light with deep shadows",
+  neon: "cool night-city light with blue and magenta accents",
+};
+const GRADES: Record<string, string> = {
+  natural: "natural, true-to-life colour",
+  cinema: "cinematic colour grade with gentle vignette",
+  warm: "warm film colour grade",
+  cool: "cool editorial colour grade",
+  matte: "soft matte colour grade",
+  rich: "rich, saturated jewel tones",
+  mono: "elegant black and white",
+};
+const FRAMES: Record<string, string> = {
+  close: "close-up framing on the jewellery",
+  portrait: "portrait framing from the shoulders up",
+  half: "half-body framing",
+};
+const BRAND_USE: Record<string, string> = {
+  accent: "use it for accents and props such as ribbons, flowers, fabric or the jewellery box",
+  bg: "use it as the main backdrop or set colour",
+  light: "add it as a soft coloured glow in the lighting",
+};
+const REF_USE: Record<string, string> = {
+  pose: "pose", styling: "outfit and styling", env: "environment", light: "lighting",
+  mood: "colour mood", bg: "background", props: "props", angle: "camera angle",
+};
+
+export type GenOptions = {
+  mode: "model" | "product" | "cad";
+  category?: string;            // e.g. "Necklaces"
+  modelName?: string;           // library model name, or "own"
+  modelTag?: string;
+  ownMode?: "keep" | "place";
+  setName?: string;             // product set name
+  scene?: { name: string; d?: string } | null;
+  light?: string; grade?: string; frame?: string;
+  ratio?: string; res?: string;
+  brand?: string | null; brandUse?: string;
+  brief?: string;
+  refUse?: Record<string, number>;
+  cadOut?: "product" | "model"; metal?: string; stone?: string; finish?: string;
+  hasRef?: boolean; hasModelPhoto?: boolean; hasSetPhoto?: boolean;
+};
+
+const clean = (s: unknown, n = 400) => String(s ?? "").replace(/[\u0000-\u001f]/g, " ").slice(0, n).trim();
+
+export function buildPrompt(o: GenOptions): string {
+  const piece = clean(o.category || "jewellery piece", 40).toLowerCase().replace(/s$/, "");
+  const L: string[] = [];
+  const isModel = o.mode === "model" || (o.mode === "cad" && o.cadOut === "model");
+
+  if (o.mode === "cad") {
+    L.push(`Render the attached CAD design of a ${piece} as a real, photorealistic jewellery photo.`);
+    L.push(`Material: ${clean(o.metal || "18K yellow gold", 40)}. Stones: ${clean(o.stone || "diamond", 40)}. Finish: ${clean(o.finish || "high polish", 40)}.`);
+    L.push("Keep the exact geometry, proportions, stone count and setting style of the CAD. Do not add or remove design elements.");
+  } else {
+    L.push(`The first image is a real ${piece}. Keep this exact piece unchanged: same shape, metal colour, stones, stone count, engraving and proportions. Do not redesign or simplify it.`);
+  }
+
+  if (isModel) {
+    if (o.hasModelPhoto && o.ownMode === "keep") L.push("Place the jewellery on the person in the model photo, keeping their background and setting.");
+    else if (o.hasModelPhoto) L.push(`Place the jewellery naturally on the person in the model photo${o.modelTag ? ` (${clean(o.modelTag, 30).toLowerCase()} style)` : ""}. Keep the model's face and identity the same.`);
+    else L.push("Show the jewellery worn naturally by an elegant Indian model.");
+    L.push("It must sit correctly for its type, at true scale, with realistic contact shadows on skin.");
+    if (o.frame && FRAMES[o.frame]) L.push(`Camera: ${FRAMES[o.frame]}.`);
+  } else {
+    L.push(o.hasSetPhoto ? "Use the set photo as the backdrop and styling, and place the piece in it as the hero product." : `Product shot on a ${clean(o.setName || "premium studio set", 60).toLowerCase()}.`);
+    L.push("Add a natural contact shadow and subtle reflection. Keep the piece sharp and centred.");
+  }
+
+  if (o.scene && !(o.ownMode === "keep")) L.push(`Scene: ${clean(o.scene.name, 60)}${o.scene.d ? `, ${clean(o.scene.d, 120)}` : ""}.`);
+  if (o.light && LIGHTS[o.light]) L.push(`Lighting: ${LIGHTS[o.light]}.`);
+  if (o.grade && GRADES[o.grade]) L.push(`Colour: ${GRADES[o.grade]}.`);
+
+  if (o.brand && /^#[0-9A-F]{6}$/i.test(o.brand)) {
+    L.push(`Brand colour ${o.brand.toUpperCase()}: ${BRAND_USE[o.brandUse || "accent"] || BRAND_USE.accent}. Never recolour the jewellery itself.`);
+  }
+
+  if (o.hasRef) {
+    const use = Object.entries(o.refUse || {}).filter(([, v]) => v).map(([k]) => REF_USE[k]).filter(Boolean);
+    L.push(`The last image is a style reference. Copy only its ${use.length ? use.join(", ") : "overall mood"}. Do not copy any jewellery or people from it.`);
+  }
+  if (o.brief) L.push(`Client brief (takes priority over the settings above, but never over keeping the jewellery unchanged): "${clean(o.brief, 500)}"`);
+
+  L.push(`Aspect ratio ${clean(o.ratio || "3:4", 6)}. High-end Indian jewellery e-commerce photography, crisp detail on metal and stones, no text, no watermark, no logo.`);
+  return L.join("\n");
+}

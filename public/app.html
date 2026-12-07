@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prototype v1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quiet luxury, a jeweller's private salon on a phone.
+   IDEA: a velvet jewellery box: emerald lining, pearl tray, champagne clasp.
+   PICTURE: drawn jewels on velvet, marble and silk, composed live from the user's upload.
+   COLOUR and TYPE: emerald #0F3D35 dominant, pearl support, champagne #C9A35C accent; Marcellus + Manrope.
+   LAYOUT: app shell, max 480px, bottom tab bar, sheets that rise from below. */
+:root{color-scheme:light dark;
+--bg:light-dark(#F7F4EE,#0A1311);--ink:light-dark(#14211E,#EFEAE0);--mut:light-dark(#69716D,#9BA5A0);
+--card:light-dark(#FFFFFF,#12201D);--line:light-dark(#E6DFD1,#22332F);--soft:light-dark(#EFEBE2,#16251F);
+--em:#0F3D35;--em2:#1C5A4D;--gold:#C9A35C;--gold2:#E6C98E;--rose:#B5525A;--ok:#2E8B62;
+--serif:'Marcellus',Georgia,serif;--sh:0 10px 30px -12px rgba(15,61,53,.28);--r:20px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:light-dark(#E9E4D9,#050A09);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.app{max-width:480px;margin:0 auto;min-height:100%;background:var(--bg);position:relative;box-shadow:0 0 60px rgba(0,0,0,.12);padding-bottom:96px}
+.serif{font-family:var(--serif)}
+h1,h2,h3,.serif,.price{font-variant-numeric:lining-nums}h1,h2,h3{font-family:var(--serif);font-weight:400;font-optical-sizing:auto;line-height:1.08;letter-spacing:-.005em;margin:0;text-wrap:balance}
+h1{font-size:38px}h2{font-size:29px}h3{font-size:21px}h1 i,h2 i{font-style:italic;color:var(--gold)}
+p{margin:0}.mut{color:var(--mut)}.sm{font-size:13px}
+/* top bar */
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:12px 16px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:8px;font-family:var(--serif);font-weight:600;font-size:21px}
+.logo b{color:var(--gold)}
+.sp{flex:1}
+.chip{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-size:14px;font-weight:600;white-space:nowrap}
+.coin{width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFF1C9,var(--gold) 55%,#8A6A2C)}
+.av{width:36px;height:36px;border-radius:50%;background:var(--em);color:var(--gold2);display:grid;place-items:center;font-weight:700;font-size:14px}
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 22px;border-radius:14px;font-weight:700;font-size:15px;transition:transform .15s}
+.btn:active{transform:scale(.97)}
+.pri{background:var(--em);color:#F4EBD6}.pri:hover{background:var(--em2)}
+.gld{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#2A2112}
+.ghost{border:1px solid var(--line);background:var(--card)}
+.full{width:100%}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.link{color:var(--gold);font-weight:700}
+/* layout */
+.pad{padding:20px 16px}
+.stack>*+*{margin-top:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.row{display:flex;align-items:center;gap:10px}
+.hscroll{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;scrollbar-width:none}
+.hscroll>*{flex:0 0 78%;scroll-snap-align:start}
+.label{font-size:13px;font-weight:700;color:var(--mut)}
+/* hero */
+.hero{background:radial-gradient(120% 80% at 80% 10%,#2A6B5D 0,transparent 60%),linear-gradient(160deg,#0F3D35,#08221E);color:#F4EBD6;padding:28px 18px 26px;position:relative;overflow:hidden}
+.hero h1{font-size:40px;font-weight:400;color:#FFF8EA}.hero h1 i{color:var(--gold2);font-weight:400}
+.hero p{color:#CFE0DA;margin-top:12px}
+.heroart{aspect-ratio:10/9;height:auto;margin:18px -18px 8px;position:relative}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:20px}
+.stats div{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:10px;text-align:center;font-size:12px;color:#CFE0DA}
+.stats b{display:block;font-family:var(--serif);font-size:24px;color:var(--gold2)}
+.step{display:flex;gap:14px;align-items:flex-start;padding:16px}
+.step .n{flex:none;width:40px;height:40px;border-radius:12px;background:var(--soft);display:grid;place-items:center;font-family:var(--serif);font-size:20px;font-weight:500;color:var(--em2)}
+.ba{position:relative;aspect-ratio:4/5;border-radius:var(--r);overflow:hidden}
+.ba .half{position:absolute;inset:0}
+.ba .tag{position:absolute;bottom:10px;padding:4px 10px;border-radius:99px;background:rgba(0,0,0,.55);color:#fff;font-size:12px;font-weight:600}
+details{border-bottom:1px solid var(--line);padding:14px 0}
+summary{font-weight:700;cursor:pointer;list-style:none;display:flex;justify-content:space-between}
+summary::after{content:"+";color:var(--gold);font-size:20px;line-height:1}
+details[open] summary::after{content:"–"}
+details p{margin-top:8px;color:var(--mut);font-size:15px}
+footer{background:#08221E;color:#B9CCC5;padding:28px 18px 40px;font-size:14px}
+footer a{color:#E8DDC6;text-decoration:none;display:block;padding:4px 0}
+/* tiles */
+.tile{position:relative;border-radius:var(--r);overflow:hidden;background:var(--card);border:1px solid var(--line);text-align:left;width:100%;display:block}
+.tile .art{aspect-ratio:4/3;position:relative}
+.tile .body{padding:14px}
+.tile h3{font-size:22px}
+.tile .go{margin-top:10px;font-size:14px;font-weight:700;color:var(--em2);display:flex;align-items:center;gap:6px}
+:root[data-theme=dark] .tile .go{color:var(--gold2)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .tile .go{color:var(--gold2)}}
+.badge{position:absolute;top:10px;left:10px;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.9);color:#14211E;font-size:12px;font-weight:700}
+.cat{aspect-ratio:1/1.05;border-radius:var(--r);overflow:hidden;position:relative;width:100%}
+.cat span{position:absolute;left:12px;bottom:10px;font-family:var(--serif);font-size:21px;font-weight:400;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.4)}
+/* studio */
+.seg{display:flex;background:var(--soft);border-radius:14px;padding:4px}
+.seg button{flex:1;min-height:40px;border-radius:10px;font-weight:700;font-size:14px;color:var(--mut)}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:var(--sh)}
+.steps{display:flex;align-items:center;gap:6px;margin:14px 0 4px;font-size:12px;font-weight:700;color:var(--mut)}
+.steps i{flex:1;height:2px;background:var(--line);border-radius:2px}
+.steps .d{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-style:normal}
+.steps .on .d{background:var(--em);border-color:var(--em);color:var(--gold2)}
+.steps .done .d{background:var(--gold);border-color:var(--gold);color:#2A2112}
+.steps em{font-style:normal}.steps>span{display:flex;align-items:center;gap:6px}
+.drop{display:block;cursor:pointer;border:1.5px dashed color-mix(in srgb,var(--gold) 70%,var(--line));border-radius:var(--r);background:var(--card);padding:28px 16px;text-align:center;position:relative}
+.drop.hov{background:var(--soft)}
+.drop .ic{width:64px;height:64px;margin:0 auto 12px;border-radius:50%;background:var(--soft);display:grid;place-items:center}
+.prev{position:relative;border-radius:var(--r);overflow:hidden;background:var(--soft);aspect-ratio:1}
+.prev img{width:100%;height:100%;object-fit:contain}
+.x{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-size:18px}
+.toggle{display:inline-flex;background:var(--soft);border-radius:99px;padding:3px}
+.toggle button{padding:6px 14px;border-radius:99px;font-size:13px;font-weight:700;color:var(--mut)}
+.toggle .on{background:var(--em);color:#F4EBD6}
+.dd{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dd figure{margin:0}
+.dd .im{aspect-ratio:1;border-radius:14px;overflow:hidden;border:2px solid}
+.dd figcaption{font-size:12px;margin-top:6px;color:var(--mut)}
+.pick{position:relative;border-radius:16px;overflow:hidden;aspect-ratio:3/4;border:2px solid transparent;width:100%}
+.pick.on{border-color:var(--gold)}
+.pick.on::after{content:"✓";position:absolute;top:8px;right:8px;width:26px;height:26px;border-radius:50%;background:var(--gold);color:#2A2112;font-weight:800;display:grid;place-items:center;font-size:14px}
+.pick small{position:absolute;left:8px;bottom:6px;color:#fff;font-weight:700;font-size:12px;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 0}
+.chips button{flex:none;height:36px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-size:13px;font-weight:600}
+.chips .on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+select{appearance:none;height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-size:16px;width:100%}
+input[type=text],input[type=tel],input[type=email],textarea{width:100%;height:50px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-size:16px}
+textarea{height:96px;padding:12px 14px;resize:none}
+.bar{position:sticky;bottom:84px;z-index:15;padding:12px 16px;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line)}
+.stage{position:relative;aspect-ratio:3/4;border-radius:var(--r);overflow:hidden}
+.hrow{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding:2px 0 4px;margin:0 -18px;padding-left:18px;padding-right:18px}
+.hrow::-webkit-scrollbar{display:none}
+.hrow .scn{flex:none;width:104px}
+.lt,.gr{flex:none;width:104px;text-align:left;border:1.5px solid var(--line);border-radius:14px;padding:8px;background:var(--card);font-size:12px;line-height:1.25}
+.lt.on,.gr.on{border-color:var(--gold);box-shadow:0 0 0 2px rgba(201,162,90,.25)}
+.lt b,.gr b{display:block;margin-top:6px;font-size:12.5px}.lt .mut{font-size:11px}
+.lt .lsw{display:block;position:relative;height:64px;border-radius:9px;overflow:hidden}.lt .lsw img{width:100%;height:100%;object-fit:cover;object-position:center 30%}.lt .lsw i{position:absolute;inset:0}
+.gr .gi{display:block;height:64px;border-radius:9px;overflow:hidden}.gr .gi img{width:100%;height:100%;object-fit:cover;object-position:center 30%}
+.enh{border:1.5px solid var(--line);border-radius:16px;padding:12px;background:var(--card)}.enh.on{border-color:var(--gold);background:linear-gradient(135deg,rgba(201,162,90,.12),transparent 60%),var(--card)}
+.enhh{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;padding:0;color:inherit}
+.aic{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#E6C98E,#A9812F);color:#2A2112;font-size:18px;flex:none}
+.tg{width:44px;height:26px;border-radius:99px;background:var(--line);position:relative;flex:none;transition:.2s}.tg i{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}.tg.on{background:var(--gold)}.tg.on i{left:21px}
+.scn.auto{background:linear-gradient(160deg,#173F37,#0B231F);display:grid;place-items:center}.scn.auto .aic{width:44px;height:44px;font-size:22px}
+.ratios button{display:flex;align-items:center;gap:6px}.ratios i{display:inline-block;height:14px;border:1.5px solid currentColor;border-radius:3px}
+.stage.cine::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.stage img.piece,.gimg img.piece{position:absolute;object-fit:contain;filter:drop-shadow(0 14px 18px rgba(0,0,0,.35))}
+.gen{text-align:center;padding:60px 24px}
+.orb{width:110px;height:110px;margin:0 auto 22px;border-radius:50%;background:conic-gradient(var(--gold),var(--em2),var(--gold));animation:spin 2.4s linear infinite;display:grid;place-items:center}
+.orb div{width:94px;height:94px;border-radius:50%;background:var(--bg);display:grid;place-items:center}
+@keyframes spin{to{transform:rotate(360deg)}}
+.orb div svg{animation:spin 2.4s linear infinite reverse}
+.prog{height:6px;border-radius:6px;background:var(--soft);overflow:hidden;margin:18px auto 0;max-width:260px}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--em2));transition:width .4s}
+.act{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.act .btn{font-size:14px;padding:0 10px}
+/* pricing */
+.plan{padding:18px;position:relative}
+.plan.best{border:2px solid var(--gold)}
+.plan .price{font-family:var(--serif);font-size:38px;font-weight:400;line-height:1}
+.ribbon{position:absolute;top:14px;right:14px;background:var(--gold);color:#2A2112;font-size:12px;font-weight:800;padding:4px 10px;border-radius:99px}
+.plan ul{margin:12px 0 16px;padding:0;list-style:none;font-size:14px}
+.plan li{padding:4px 0 4px 22px;position:relative}
+.plan li::before{content:"";position:absolute;left:2px;top:11px;width:10px;height:10px;transform:rotate(45deg);background:var(--gold)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:10px 4px;border-bottom:1px solid var(--line);text-align:left}
+td.r,th.r{text-align:right;white-space:nowrap}
+/* tab bar */
+.tabs{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;z-index:30;display:grid;grid-template-columns:repeat(5,1fr);background:var(--card);border-top:1px solid var(--line);padding:8px 6px calc(10px + env(safe-area-inset-bottom))}
+.tabs button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:700;color:var(--mut);min-height:52px;justify-content:center}
+.tabs button.on{color:var(--ink)}
+.tabs .fab{width:54px;height:54px;border-radius:18px;margin:-26px auto 0;background:linear-gradient(135deg,var(--em2),var(--em));color:var(--gold2);display:grid;place-items:center;box-shadow:var(--sh)}
+.tabs svg{width:22px;height:22px}
+/* sheet / modal */
+.scrim{position:fixed;inset:0;background:rgba(5,15,13,.55);z-index:50;display:none;align-items:flex-end;justify-content:center}
+.scrim.open{display:flex}
+.sheet{background:var(--bg);width:100%;max-width:480px;max-height:90vh;overflow:auto;border-radius:26px 26px 0 0;padding:10px 18px calc(22px + env(safe-area-inset-bottom));animation:up .28s ease}
+.sheet .grab{width:44px;height:5px;border-radius:5px;background:var(--line);margin:0 auto 14px}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.opt{display:flex;align-items:center;gap:12px;width:100%;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--card);text-align:left;margin-top:10px}
+.opt.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.opt b{flex:1}.effrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}.effrow .opt{align-items:flex-start;min-height:72px}
+.who{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:18px 8px;border:1px solid var(--line);border-radius:18px;background:var(--card);font-size:14px;font-weight:700;width:100%;min-height:128px}
+.who.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold);background:color-mix(in srgb,var(--gold) 8%,var(--card))}
+.who svg{width:40px;height:40px;color:var(--em2)}
+:root[data-theme=dark] .who svg{color:var(--gold2)}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:14px;cursor:pointer}
+.check input{width:20px;height:20px;accent-color:var(--em);margin-top:2px;flex:none}
+.toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%) translateY(20px);background:#0F1C19;color:#F4EBD6;padding:12px 18px;border-radius:14px;font-size:14px;font-weight:600;z-index:80;opacity:0;transition:.25s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.gimg{aspect-ratio:3/4;border-radius:14px;overflow:hidden;position:relative;width:100%}
+.gimg small{position:absolute;left:6px;bottom:6px;font-size:11px;background:rgba(0,0,0,.5);color:#fff;padding:2px 8px;border-radius:99px}
+.empty{text-align:center;padding:40px 20px}
+.note{font-size:12px;color:var(--mut);text-align:center;margin-top:10px}
+.hide{display:none!important}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:12px}
+.dots i{width:7px;height:7px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--gold);width:20px;border-radius:4px}
+.pill{display:inline-block;padding:3px 10px;border-radius:99px;background:var(--soft);font-size:12px;font-weight:700}
+.bp{background:linear-gradient(rgba(201,163,92,.14) 1px,transparent 1px) 0 0/22px 22px,linear-gradient(90deg,rgba(201,163,92,.14) 1px,transparent 1px) 0 0/22px 22px,linear-gradient(160deg,#0F3D35,#071C18);color:#EFE6D2}
+.cadhero{border-radius:var(--r);padding:18px;position:relative;overflow:hidden}
+.cadhero h2{color:#FFF6E4}.cadhero p{color:#BFD3CC}
+.views{display:grid;grid-template-columns:1.4fr 1fr;grid-template-rows:1fr 1fr;gap:10px;height:260px}
+.vslot{position:relative;border-radius:16px;border:1.5px dashed rgba(201,163,92,.6);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:13px;font-weight:700;overflow:hidden;cursor:pointer;color:#EFE6D2}
+.vslot.main{grid-row:1/3}
+.vslot img{position:absolute;inset:8%;width:84%;height:84%;object-fit:contain;filter:grayscale(1) contrast(1.15) brightness(1.15)}
+.vslot .tg{position:absolute;left:8px;top:8px;background:rgba(0,0,0,.45);padding:2px 8px;border-radius:99px;font-size:11px}
+.sw{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding:4px 2px}
+.sw button{flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;font-weight:700;width:72px}
+.sw i{width:52px;height:52px;border-radius:50%;border:3px solid var(--bg);box-shadow:0 0 0 1.5px var(--line)}
+.sw .on i{box-shadow:0 0 0 2.5px var(--gold)}
+.cmp{position:relative;aspect-ratio:3/4;border-radius:var(--r);overflow:hidden}
+.cmp .l{position:absolute;inset:0;z-index:2}
+.cmp .l img{position:absolute;left:18%;top:18%;width:64%;height:64%;object-fit:contain;filter:grayscale(1) contrast(1.15) brightness(1.15)}
+.cmp .hd{position:absolute;top:0;bottom:0;width:3px;background:var(--gold);z-index:3;transform:translateX(-50%)}
+.cmp .hd::after{content:"⇆";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:36px;height:36px;border-radius:50%;background:var(--gold);color:#2A2112;display:grid;place-items:center;font-weight:800}
+.cmp .tl{position:absolute;bottom:10px;z-index:4;font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;background:rgba(0,0,0,.55);color:#fff}
+input[type=range]{width:100%;accent-color:var(--gold)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* step 3 panels */
+.s3tab{padding:5px;border-radius:16px}.s3tab button{min-height:48px;font-size:15px;border-radius:12px}
+.s3tab button.on{background:var(--em);color:#F4EBD6}
+.brand .bsw{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.brand .bsw button{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);padding:0;cursor:pointer}
+.brand .bsw button.on{outline:2px solid var(--gold);outline-offset:2px}
+.brand .bpick{display:flex;gap:10px;align-items:center}
+.brand input[type=color]{width:52px;height:48px;border:1px solid var(--line);border-radius:12px;padding:3px;background:var(--card);cursor:pointer;flex:none}
+.brand .hex{flex:1;min-width:0;font-family:ui-monospace,Menlo,monospace;text-transform:uppercase;letter-spacing:.04em}
+.brand .hex.bad{border-color:#C0392B}
+.brand .bclr{flex:none}
+.brand .chips{margin-top:12px;flex-wrap:wrap}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.ptl{font-weight:700;font-size:15px;margin:0 0 12px}.ptl span{display:block;font-weight:500;font-size:12.5px;color:var(--mut);margin-top:2px}
+.panel .hrow{margin:0 -16px;padding:2px 16px 4px}
+.panel .chips.ratios{flex-wrap:wrap}
+/* ---------- responsive: tablet and desktop ---------- */
+.tiles{display:grid;gap:14px}.plans{display:grid;gap:14px}
+@media(min-width:760px){
+ .app{max-width:none;box-shadow:none}
+ body{background:var(--bg)}
+ #view>section,#view>div{max-width:760px;margin-inline:auto}
+ #view>section.hero{max-width:none}
+ .top{padding:14px 28px}
+ h1{font-size:44px}
+ .grid3{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+ .grid2{gap:16px}
+ .hscroll>*{flex-basis:46%}
+ .tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.tiles .tile{display:flex;flex-direction:column}.tiles .tile .body{flex:1}
+ .plans{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .tabs{max-width:560px;border:1px solid var(--line);border-bottom:0;border-radius:22px 22px 0 0}
+ .scrim{align-items:center;padding:24px}
+ .sheet{max-width:560px;border-radius:26px;max-height:88vh;padding-bottom:24px}
+ .prev,.stage{max-width:520px;margin-inline:auto;width:100%}
+ .hrow{margin:0;padding-left:0;padding-right:0}
+ .toast{bottom:120px}
+ footer>*{max-width:760px;margin-inline:auto}
+ .hero{padding:44px 28px}
+ .heroart{max-width:520px;margin:18px auto 8px}
+}
+@media(min-width:1100px){
+ body:has(#tabs:not(.hide)) .app{padding-left:248px;padding-bottom:40px}
+ .tabs{left:0;top:0;bottom:0;transform:none;width:248px;max-width:none;border:0;border-right:1px solid var(--line);border-radius:0;display:flex;flex-direction:column;gap:4px;padding:22px 16px}
+ .tabs button{flex-direction:row;justify-content:flex-start;gap:14px;padding:0 16px;font-size:15px;min-height:50px;border-radius:14px;width:100%}
+ .tabs button:hover{background:var(--soft)}
+ .tabs button.on{background:var(--soft);color:var(--ink)}
+ .tabs button[data-go=create]{order:-1;margin-bottom:14px;padding:0}
+ .tabs .fab{width:100%;height:52px;margin:0;border-radius:14px;display:flex;gap:10px;justify-content:center;font-size:15px}
+ .tabs .fab::after{content:"New photoshoot";font-weight:700;color:var(--gold2)}
+ .bar{bottom:0}
+ .toast{bottom:40px}
+ #view>section,#view>div{max-width:1120px;padding-left:32px;padding-right:32px}
+ body[data-r^=studio] #view>section,body[data-r^=studio] #view>div,body[data-r=login] #view>section,body[data-r=onboarding] #view>section{max-width:820px}
+ .grid3{grid-template-columns:repeat(5,minmax(0,1fr))}
+ body[data-r^=studio] .grid3{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .grid2{grid-template-columns:repeat(4,minmax(0,1fr))}
+ body[data-r^=studio] .grid2,body[data-r=login] .grid2,body[data-r=onboarding] .grid2,.sheet .grid2{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .plans{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .hscroll{overflow:visible;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ .hscroll>*{flex:none}
+ .hero{display:grid;grid-template-columns:1.05fr 1fr;column-gap:64px;align-content:center;min-height:calc(100vh - 66px);padding:64px max(40px,calc((100% - 1180px)/2))}
+ .hero>*{grid-column:1}
+ .hero h1{font-size:64px}
+ .hero .heroart{grid-column:2;grid-row:1/span 6;align-self:center;width:100%;max-width:560px;margin:0}
+ .hero .row .btn{width:auto;padding:0 34px}
+ .hero .stats{max-width:460px}
+ footer{padding:40px}
+ footer>*{max-width:1120px}
+}
+
+@media(min-width:1100px){
+ body[data-r^=studio] #view>section:has(>.stage){max-width:1120px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:44px;align-items:start}
+ body[data-r^=studio] #view>section:has(>.stage)>*{grid-column:2;margin-top:14px}
+ body[data-r^=studio] #view>section:has(>.stage)>.seg:first-child,body[data-r^=studio] #view>section:has(>.stage)>.steps,body[data-r^=studio] #view>section:has(>.stage)>.steps+*{grid-column:1/-1}
+ body[data-r^=studio] #view>section:has(>.stage)>.seg:first-child{max-width:520px}
+ body[data-r^=studio] #view>section>.stage{grid-column:1;grid-row:4/span 60;position:sticky;top:84px;max-width:none;margin-top:14px}
+ body[data-r^=studio] #view:has(>section>.stage)>.bar{max-width:1120px}
+}
+
+/* desktop: show every option, no hidden side-scroll */
+@media(min-width:760px){
+ .panel .hrow{flex-wrap:wrap;overflow:visible;margin:0;padding:2px 0 4px}
+ .panel .chips{flex-wrap:wrap;overflow:visible}
+}
+.hrow,.chips{cursor:grab}.hrow.drag,.chips.drag{cursor:grabbing;scroll-snap-type:none}
+.thb{width:36px;padding:0;justify-content:center;flex:none}
+.top .btn{white-space:nowrap;flex:none}
+@media(max-width:420px){.top{gap:6px;padding:12px}.top .logo{font-size:19px}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header class="top" id="top"></header>
+  <main id="view"></main>
+</div>
+<nav class="tabs hide" id="tabs" aria-label="Main">
+  <button data-go="dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg>Home</button>
+  <button data-go="gallery"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></svg>Gallery</button>
+  <button data-go="create" aria-label="Create"><span class="fab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l3 5-3 13-3-13z"/><path d="M6 8h12"/></svg></span></button>
+  <button data-go="pricing"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M9.5 10.5h4a1.5 1.5 0 010 3h-3"/></svg>Credits</button>
+  <button data-go="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Profile</button>
+</nav>
+<div class="scrim" id="scrim"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="/pv1-bridge.js"></script>
+<script>
+{
+/* ---------- state ---------- */
+const S={user:null,role:null,credits:0,effort:'Low',effortAsked:false,guideSeen:false,mode:'model',cat:null,step:1,upload:null,pick:null,lib:'library',filter:'All',ratio:'3:4',res:'2K',scene:null,ref:null,refUse:{},brief:'',enh:false,enhBg:'Auto',eo:{skin:1,light:1,sparkle:1,shadow:1,dust:1},light:'softbox',grade:'natural',frame:'portrait',own:null,ownMode:'place',result:null,gallery:[],tx:[],shopify:false,theme:null,brand:null,brandUse:'accent'};
+const $=s=>document.querySelector(s);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inr=n=>'₹'+n.toLocaleString('en-IN');
+const RATE=10;
+const COST={'1K':5,'2K':7,'4K':12};
+const HI=2,FIXA=5,FIXH=8,FREE=10;
+const cost=()=>COST[S.res]+(S.effort==='High'?HI:0)+(S.enh&&S.mode!=='cad'?2:0);
+
+/* ---------- drawn art ---------- */
+const BG={
+ marble:'radial-gradient(120% 70% at 20% 10%,#fff 0,#F1ECE4 45%,#DCD3C5 100%),#EEE',
+ velvet:'radial-gradient(90% 70% at 50% 35%,#2C7364 0,#0F3D35 55%,#062019 100%)',
+ silk:'linear-gradient(135deg,#F6E3D3 0,#E9C7B4 40%,#F7E7DA 60%,#D9AE98 100%)',
+ blush:'radial-gradient(100% 80% at 30% 20%,#FBE4E6 0,#F1C3C8 60%,#D99AA3 100%)',
+ sand:'linear-gradient(160deg,#F2E6CF,#D8C29B)',
+ noir:'radial-gradient(90% 70% at 50% 30%,#3A3A3F 0,#141416 100%)',
+ gold:'radial-gradient(100% 80% at 30% 20%,#FFF0C2 0,#E2B85C 45%,#9A7428 100%)',
+ pearl:'linear-gradient(180deg,#FFFFFF,#ECEAE6)',
+ terracotta:'linear-gradient(160deg,#E7B597,#B86B4B)',
+ garden:'radial-gradient(90% 70% at 40% 20%,#E5F0DC 0,#A9C59A 60%,#5F7F55 100%)'
+};
+const G=`<defs><linearGradient id="au" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF0C4"/><stop offset=".45" stop-color="#D9AE5B"/><stop offset="1" stop-color="#8E6A26"/></linearGradient><radialGradient id="dm" cx=".35" cy=".3"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#DDEFF5"/><stop offset="1" stop-color="#8FB7C4"/></radialGradient><radialGradient id="em" cx=".35" cy=".3"><stop offset="0" stop-color="#B9F2D8"/><stop offset=".5" stop-color="#1F9C6E"/><stop offset="1" stop-color="#0A4A33"/></radialGradient><radialGradient id="rb" cx=".35" cy=".3"><stop offset="0" stop-color="#FFC9D2"/><stop offset=".5" stop-color="#C2304A"/><stop offset="1" stop-color="#6A0F22"/></radialGradient></defs>`;
+const J={
+ ring:`<svg viewBox="0 0 200 160" width="100%" height="100%">${G}<ellipse cx="100" cy="140" rx="60" ry="8" fill="rgba(0,0,0,.18)"/><ellipse cx="100" cy="100" rx="54" ry="38" fill="none" stroke="url(#au)" stroke-width="11"/><path d="M84 62l16-22 16 22-16 14z" fill="url(#dm)" stroke="#fff" stroke-width="1.5"/><path d="M84 62h32M100 40v36" stroke="rgba(255,255,255,.7)" stroke-width="1"/><circle cx="76" cy="66" r="4" fill="url(#dm)"/><circle cx="124" cy="66" r="4" fill="url(#dm)"/></svg>`,
+ earring:`<svg viewBox="0 0 200 160" width="100%" height="100%">${G}<g transform="translate(62 0)"><circle cx="0" cy="22" r="7" fill="url(#au)"/><path d="M0 29v14" stroke="url(#au)" stroke-width="3"/><circle cx="0" cy="58" r="15" fill="none" stroke="url(#au)" stroke-width="5"/><circle cx="0" cy="58" r="7" fill="url(#em)"/><path d="M0 73c-14 18-14 40 0 54 14-14 14-36 0-54z" fill="url(#rb)" stroke="url(#au)" stroke-width="3"/></g><g transform="translate(138 0)"><circle cx="0" cy="22" r="7" fill="url(#au)"/><path d="M0 29v14" stroke="url(#au)" stroke-width="3"/><circle cx="0" cy="58" r="15" fill="none" stroke="url(#au)" stroke-width="5"/><circle cx="0" cy="58" r="7" fill="url(#em)"/><path d="M0 73c-14 18-14 40 0 54 14-14 14-36 0-54z" fill="url(#rb)" stroke="url(#au)" stroke-width="3"/></g></svg>`,
+ necklace:`<svg viewBox="0 0 200 160" width="100%" height="100%">${G}<path d="M30 20c10 70 50 92 70 92s60-22 70-92" fill="none" stroke="url(#au)" stroke-width="4" stroke-dasharray="2 4" stroke-linecap="round"/><path d="M30 20c10 70 50 92 70 92s60-22 70-92" fill="none" stroke="url(#au)" stroke-width="1.5"/>${[0.2,0.35,0.5,0.65,0.8].map((t,i)=>{const x=30+140*t,y=20+92*Math.sin(Math.PI*t)*0.98;return `<circle cx="${x}" cy="${y}" r="${i==2?0:5}" fill="url(#dm)"/>`}).join('')}<path d="M100 112l-12 6 12 30 12-30z" fill="url(#em)" stroke="url(#au)" stroke-width="3"/><circle cx="100" cy="114" r="5" fill="url(#au)"/></svg>`,
+ bracelet:`<svg viewBox="0 0 200 160" width="100%" height="100%">${G}<ellipse cx="100" cy="138" rx="70" ry="9" fill="rgba(0,0,0,.15)"/><ellipse cx="100" cy="90" rx="70" ry="36" fill="none" stroke="url(#au)" stroke-width="8"/>${Array.from({length:9},(_,i)=>{const a=Math.PI*(0.1+0.8*i/8);return `<circle cx="${100-70*Math.cos(a)}" cy="${90+36*Math.sin(a)}" r="6" fill="url(#${i%2?'rb':'dm'})"/>`}).join('')}</svg>`,
+ bangle:`<svg viewBox="0 0 200 160" width="100%" height="100%">${G}<ellipse cx="100" cy="140" rx="74" ry="9" fill="rgba(0,0,0,.15)"/>${[0,14,28].map(o=>`<ellipse cx="${86+o}" cy="${86-o/3}" rx="56" ry="44" fill="none" stroke="url(#au)" stroke-width="9"/>`).join('')}<ellipse cx="114" cy="76" rx="56" ry="44" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2" stroke-dasharray="1 7"/></svg>`,
+ pendant:`<svg viewBox="0 0 200 160" width="100%" height="100%">${G}<path d="M60 8c8 40 24 58 40 62M140 8c-8 40-24 58-40 62" stroke="url(#au)" stroke-width="2" fill="none"/><circle cx="100" cy="74" r="6" fill="none" stroke="url(#au)" stroke-width="3"/><path d="M100 80l-26 24 26 46 26-46z" fill="url(#dm)" stroke="url(#au)" stroke-width="3"/><path d="M74 104h52M100 80v70" stroke="rgba(255,255,255,.6)"/></svg>`,
+ watch:`<svg viewBox="0 0 200 160" width="100%" height="100%">${G}<rect x="80" y="4" width="40" height="40" rx="6" fill="url(#au)"/><rect x="80" y="116" width="40" height="40" rx="6" fill="url(#au)"/><circle cx="100" cy="80" r="42" fill="url(#au)"/><circle cx="100" cy="80" r="34" fill="#FBF8F1"/><path d="M100 80V56M100 80l16 8" stroke="#2A2112" stroke-width="3" stroke-linecap="round"/>${Array.from({length:12},(_,i)=>{const a=i*Math.PI/6;return `<circle cx="${100+28*Math.sin(a)}" cy="${80-28*Math.cos(a)}" r="${i%3?1.5:3}" fill="#C9A35C"/>`}).join('')}</svg>`
+};
+const ph=(n,pos='center')=>`<img class="ph" src="img/${n}.jpg" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:${pos}">`;
+const MPH=['m0','m1','m2','m3','m4','m5','m6','m7','m8'];
+const CPH={necklace:['necklace1','necklace2','necklace3'],earring:['earring1','earring2','earring3','earring4'],ring:['ring1','ring2','ring3','ring4'],bracelet:['bracelet1','bracelet2','bracelet3','bracelet4'],bangle:['bracelet2','bracelet1','bracelet3'],pendant:['necklace3','necklace1','necklace2'],watch:['bracelet1','bracelet3']};
+const PCATPH={necklace:'b_choker',earring:'s_drops',ring:'s_emerald',bracelet:'c_bracelet',bangle:'c_bangle',pendant:'b_teal',watch:null};
+const CATPH={necklace:'necklace2',earring:'earring1',ring:'ring3',bracelet:'bracelet2',bangle:'bracelet1',pendant:'necklace3',watch:'bracelet3'};
+const art=(bg,j,pad='14%')=>`<div style="position:absolute;inset:0;background:${BG[bg]}"></div><div style="position:absolute;inset:${pad}">${J[j]}</div>`;
+const SK=['#F1C9A5','#D9A47E','#B97E5A','#8D5A3D','#E8B796','#C68C66'];
+const HR=['#1B1310','#2B1C14','#4A2E1E','#0E0B0A','#5B3A24','#231712'];
+const model=(i,bg)=>{const s=SK[i%6],h=HR[(i+2)%6];return `<svg viewBox="0 0 120 160" width="100%" height="100%" preserveAspectRatio="xMidYMid slice"><rect width="120" height="160" fill="none"/><path d="M8 160c4-30 22-44 52-46 30 2 48 16 52 46z" fill="${['#F3EDE2','#7A1F2B','#0F3D35','#E8D8C4','#2B2B35','#C79A5A'][i%6]}"/><path d="M50 96h20v22c-6 4-14 4-20 0z" fill="${s}"/><path d="M38 62c0-20 10-32 22-32s22 12 22 32c0 18-10 34-22 34S38 80 38 62z" fill="${s}"/><path d="M36 64c-2-26 10-40 24-40s28 10 26 38c-4-12-8-18-12-22-10 6-24 8-34 6-2 6-3 12-4 18z" fill="${h}"/>${i%2?`<circle cx="60" cy="24" r="10" fill="${h}"/>`:`<path d="M84 60c4 20 2 44-6 54 2-20 0-36-2-46z" fill="${h}"/>`}<circle cx="39" cy="72" r="2.5" fill="#E2B85C"/><circle cx="81" cy="72" r="2.5" fill="#E2B85C"/><path d="M48 120c4 8 20 8 24 0" fill="none" stroke="#E2B85C" stroke-width="1.6"/></svg>`};
+const MODELS=[['Aanya','Bridal'],['Meera','Editorial'],['Zara','Minimal'],['Ishita','Festive'],['Kavya','Studio'],['Riya','Minimal'],['Naina','Festive'],['Tara','Editorial'],['Sana','Studio']].map(([n,t],i)=>({id:'m'+i,name:n,tag:t,bg:['silk','noir','pearl','blush','sand','garden','gold','velvet','terracotta'][i]}));
+const INSP=[['Maroon velvet','Luxe','velvet','p_velvet'],['Window shadow','Luxe','marble','p_shadow'],['Noir silk','Dramatic','noir','p_noir'],['Cocoa studio','Dramatic','terracotta','s_choc'],['Sunlit beige','Nature','sand','b_bangle'],['Teal haze','Colour','garden','b_teal'],['Mint fade','Colour','garden','b_mint'],['Cream seamless','Plain','pearl','s_emerald'],['Soft grey','Plain','marble','s_pearl'],['Ivory floor','Plain','blush','s_rose'],['Sage tabletop','Nature','garden','c_bracelet'],['Emerald marble','Luxe','noir','c_kada'],['Cocoa shadow','Dramatic','terracotta','c_bangle2']].map(([n,t,b,f],i)=>({id:'i'+i,name:n,tag:t,bg:b,ph:f}));
+const SCENES=[['Studio noir','Studio','ring1','Seamless black, single key light'],['Ivory atelier','Studio','necklace3','Pleated ivory, clean editorial'],['Rose garden','Outdoor','ring2','Palace garden, late afternoon'],['Open meadow','Outdoor','earring2','Wide sky, natural haze'],['Evening gala','City','necklace2','Navy gown, red-carpet glow'],['Rooftop lounge','City','ring4','City skyline, warm dusk'],['Café window','City','bracelet1','Street-side café, soft daylight'],['Tropical shade','Nature','earring4','Dappled light through leaves'],['Monsoon green','Nature','bracelet3','Wet leaves, cool shade'],['Royal maroon','Heritage','earring3','Deep wine backdrop, silk drape'],['Blush haveli','Heritage','bracelet4','Saree, warm heritage interior'],['Bridal florals','Bridal','necklace1','Peonies, soft pastel set']].map(([n,t,f,d],i)=>({id:'s'+i,name:n,tag:t,ph:f,d}));
+const LIGHTS={softbox:['Studio softbox','Even, flattering','contrast(1.06) brightness(1.03)','radial-gradient(circle at 50% 28%,rgba(255,255,255,.28),transparent 55%)','screen'],daylight:['Soft daylight','Window light','brightness(1.07) contrast(.96)','linear-gradient(115deg,rgba(255,255,255,.32),transparent 55%)','screen'],golden:['Golden hour','Warm sun flare','sepia(.22) saturate(1.2) brightness(1.03)','radial-gradient(circle at 88% 12%,rgba(255,176,70,.65),rgba(255,140,40,.15) 35%,transparent 65%)','screen'],rim:['Rim light','Glowing edges','contrast(1.16) brightness(.9)','linear-gradient(90deg,rgba(255,236,210,.5),transparent 22%,transparent 78%,rgba(255,236,210,.5))','screen'],candle:['Candle glow','Festive, intimate','sepia(.35) saturate(1.3) brightness(.88)','radial-gradient(circle at 25% 85%,rgba(255,138,40,.55),transparent 60%)','screen'],lowkey:['Low-key drama','Deep shadows','contrast(1.28) brightness(.78)','radial-gradient(circle at 50% 38%,transparent 28%,rgba(0,0,0,.65) 85%)','multiply'],neon:['Night city','Cool + magenta','saturate(1.2) contrast(1.1)','linear-gradient(160deg,rgba(80,120,255,.35),transparent 45%,rgba(255,60,160,.3))','screen']};
+const GRADES={natural:['Natural','none'],cinema:['Cinematic','contrast(1.14) saturate(1.08) brightness(.97)'],warm:['Warm film','sepia(.2) saturate(1.15) contrast(1.04)'],cool:['Cool editorial','hue-rotate(-10deg) saturate(.88) brightness(1.04)'],matte:['Matte','contrast(.84) brightness(1.08) saturate(.85)'],rich:['Rich jewel','contrast(1.2) saturate(1.3)'],mono:['Black & white','grayscale(1) contrast(1.12)']};
+const ENH=2,BGSTYLE={model:['Auto','Studio','Outdoor','City','Nature','Heritage','Bridal'],product:['Auto','Studio','Lifestyle','Nature','Luxe']};
+const EOPTS={model:[['skin','Skin retouch'],['light','Match light to scene'],['dof','Depth of field'],['sparkle','Stone sparkle']],product:[['shadow','Shadow and reflection'],['sparkle','Stone sparkle'],['dust','Dust cleanup'],['polish','Metal polish']]};
+const autoScene=o=>{const m=o.pick&&MODELS.find(x=>x.id===o.pick.id);const want=o.enh&&o.enhBg&&o.enhBg!=='Auto'?o.enhBg:({Bridal:'Bridal',Editorial:'City',Minimal:'Studio',Festive:'Heritage',Studio:'Studio',Outdoor:'Outdoor'})[m?m.tag:'Studio'];const l=SCENES.filter(x=>x.tag===want);return l.length?l[(m?+m.id.slice(1):0)%l.length]:SCENES[0]};
+const REFUSE={model:[['pose','Pose'],['styling','Outfit and styling'],['env','Environment'],['light','Lighting'],['mood','Colour mood']],product:[['bg','Background'],['props','Props'],['angle','Camera angle'],['light','Lighting'],['mood','Colour mood']]};
+const BRIEFS={model:['Bride on a palace terrace at sunset','Close-up, soft bokeh, pastel lehenga','Rainy Mumbai street, moody night lights','Minimal white studio, sharp shadows'],product:['On a marble slab with rose petals','Floating on still water, soft reflections','Velvet box, single spotlight','Diwali diyas in the background, warm bokeh']};
+function briefCard(kind){const L=REFUSE[kind],u=S.refUse;
+ return `<div class="card brief" style="padding:14px"><div class="row" style="align-items:flex-start"><span class="aic">✎</span><div style="flex:1"><b style="display:block">Your reference and brief</b><span class="sm mut">Optional. Use our options, your own reference, or both.</span></div></div>
+ ${S.ref?`<div class="row" style="margin-top:12px"><img src="${S.ref}" alt="Your reference" style="width:64px;height:80px;border-radius:12px;object-fit:cover"><div style="flex:1"><b>Reference added</b><p class="sm mut">${kind==='model'?'We combine its model look and setting with your jewellery.':'We match its style for your piece.'}</p></div><button class="link sm" id="refrm">Remove</button></div>
+ <p class="label" style="margin-top:12px">Copy from my reference</p><div class="chips" style="flex-wrap:wrap">${L.map(([k,t])=>`<button class="${u[k]?'on':''}" data-ru="${k}">${u[k]?'✓ ':''}${t}</button>`).join('')}</div>`
+ :`<label class="drop" style="margin-top:12px;padding:16px"><b>+ Add a reference photo</b><p class="mut sm">${kind==='model'?'A model shoot you like. We copy the pose, styling and environment.':'A product shot you like. We copy the background, props and angle.'}</p><input type="file" accept="image/*" id="ref" class="hide"></label>`}
+ <label class="label" for="brief" style="margin-top:12px;display:block">Describe your shoot</label>
+ <textarea id="brief" maxlength="400" placeholder="${kind==='model'?'e.g. Bride on a palace terrace at sunset, red lehenga, hair in a bun':'e.g. On white marble with rose petals, soft morning light'}">${esc(S.brief||'')}</textarea>
+ <div class="chips" style="margin-top:8px">${BRIEFS[kind].map(b=>`<button data-bs="${esc(b)}">+ ${b}</button>`).join('')}</div>
+ <p class="sm mut" style="margin-top:6px">Your words take priority over the options below. Included in the price.</p></div>`}
+const FRAMES={close:['Close-up',1.45],portrait:['Portrait',1.12],half:['Half body',1]};
+const lookCss=o=>{const L=LIGHTS[o.light||'softbox'],G=GRADES[o.grade||'natural'];return {f:[L[2],G[1]].filter(x=>x&&x!=='none').join(' '),ov:`<div style="position:absolute;inset:0;pointer-events:none;background:${L[3]};mix-blend-mode:${L[4]}"></div>${o.grade==='cinema'?'<div style="position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 90px rgba(0,0,0,.55)"></div>':''}`}};
+
+const BRANDSW=['#B8860B','#7A1F2B','#0F4C3A','#1E3A8A','#C2185B','#111111','#F4EBD6'];
+const BUSE={accent:['Accents and props','Ribbons, flowers, box and props in your colour'],bg:['Background','Backdrop and set tinted to your colour'],light:['Light tint','A soft glow of your colour in the light']};
+const okHex=h=>/^#?[0-9a-f]{6}$/i.test(h||'');const normHex=h=>('#'+h.replace('#','')).toUpperCase();
+function brandOv(o){const h=o.brand;if(!h)return '';const u=o.brandUse||'accent';
+ const bg=u==='bg'?`radial-gradient(ellipse at 50% 48%,transparent 30%,${h} 95%)`:u==='light'?`radial-gradient(circle at 82% 14%,${h},transparent 62%)`:`linear-gradient(160deg,${h}66,transparent 40%,transparent 62%,${h}80)`;
+ const bl=u==='bg'?'color':u==='light'?'screen':'soft-light',op=u==='bg'?.7:u==='light'?.6:.85;
+ return `<div class="brandov" style="position:absolute;inset:0;pointer-events:none;background:${bg};mix-blend-mode:${bl};opacity:${op}"></div>`}
+function brandPanel(){const h=S.brand,u=S.brandUse||'accent';
+ return `<div class="panel brand"><p class="ptl">Brand colour<span>${h?'Your colour '+h+' will be used in the final photos':'Optional: match the photos to your brand'}</span></p>
+ <div class="bsw">${BRANDSW.map(c=>`<button class="${h===c?'on':''}" data-bsw="${c}" style="background:${c}" aria-label="${c}"></button>`).join('')}</div>
+ <div class="bpick"><input type="color" id="bcol" value="${h||'#B8860B'}" aria-label="Pick brand colour"><input class="hex" id="bhex" maxlength="7" placeholder="#HEX code" value="${h||''}" aria-label="Hex code">${h?'<button class="btn ghost bclr" data-bsw="none">Clear</button>':''}</div>
+ ${h?`<div class="chips">${Object.entries(BUSE).map(([k,[t]])=>`<button class="${u===k?'on':''}" data-buse="${k}">${t}</button>`).join('')}</div><p class="sm mut" style="margin-top:8px">${BUSE[u][1]}.</p>`:''}</div>`}
+const CATS=[['Necklaces','necklace','marble'],['Earrings','earring','blush'],['Rings','ring','velvet'],['Bracelets','bracelet','silk'],['Bangles','bangle','sand'],['Pendants','pendant','pearl'],['Watches','watch','noir']];
+const METALS=[['Yellow gold','linear-gradient(135deg,#FFF0C4,#D9AE5B,#8E6A26)','none'],['Rose gold','linear-gradient(135deg,#FFE1D6,#D99A84,#9A5A48)','sepia(.35) hue-rotate(-25deg) saturate(1.3)'],['White gold','linear-gradient(135deg,#FFFFFF,#DADCE0,#9EA3AA)','grayscale(1) brightness(1.12)'],['Silver','linear-gradient(135deg,#F5F6F7,#C3C7CC,#7E848B)','grayscale(1)'],['Platinum','linear-gradient(135deg,#EEF0F3,#B3B9C1,#6E7681)','grayscale(1) contrast(1.15)']];
+const STONES=['Diamond','Ruby','Emerald','Sapphire','Pearl','Polki','No stones'];
+const FINISH=['High polish','Matte','Brushed','Hammered'];
+const mfilter=n=>(METALS.find(m=>m[0]===n)||METALS[0])[2];
+const icon={
+ brand:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 6h16l6 8-14 10-14-10z"/><circle cx="24" cy="32" r="12"/></svg>',
+ store:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 18l4-10h28l4 10M6 18h36v24H6zM18 42V28h12v14"/></svg>',
+ factory:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 42V22l12 8v-8l12 8v-8l12 8V8h4v34z"/></svg>',
+ cam:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="14" width="40" height="26" rx="4"/><circle cx="24" cy="27" r="8"/><path d="M16 14l3-6h10l3 6"/></svg>',
+ star:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2"><path d="M24 4l6 13 14 2-10 10 2 14-12-7-12 7 2-14L4 19l14-2z"/></svg>',
+ more:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2"><circle cx="24" cy="24" r="18"/><circle cx="16" cy="24" r="2" fill="currentColor"/><circle cx="24" cy="24" r="2" fill="currentColor"/><circle cx="32" cy="24" r="2" fill="currentColor"/></svg>',
+ gem:'<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 4h12l4 5-10 11L2 9z"/><path d="M2 9h20M9 4l3 16 3-16"/></svg>',
+ up:'<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>'
+};
+const logo=`<span class="logo"><svg width="28" height="28" viewBox="0 0 32 32"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E6C98E"/><stop offset="1" stop-color="#A9812F"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="#0F3D35"/><path d="M9 12h14l-7 12z" fill="url(#lg)"/><path d="M9 12l3-4h8l3 4" fill="none" stroke="url(#lg)" stroke-width="1.6"/></svg>Prototype <b>v1</b></span>`;
+
+/* ---------- helpers ---------- */
+const toast=(m)=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2400)};
+const openSheet=(html)=>{$('#sheet').innerHTML='<div class="grab"></div>'+html;$('#scrim').classList.add('open')};
+const closeSheet=()=>$('#scrim').classList.remove('open');
+$('#scrim').addEventListener('click',e=>{if(e.target.id==='scrim')closeSheet()});
+const go=(r)=>{if(location.hash==='#'+r)render();else location.hash=r};
+const goRep=(r)=>{if(location.hash==='#'+r)render();else location.replace('#'+r)};
+const STEPH=()=>S.mode==='cad'?{1:'studio',2:'studio-material',3:'studio-scene',4:'studio-result'}:{1:'studio',2:'studio-pick',3:'studio-look',4:'studio-result'};
+const setStep=n=>go(STEPH()[n]);
+const ROOTS=['home','dashboard'];
+const STACK=[];
+const goBack=()=>{if(STACK.length>1)history.back();else go(S.user?'dashboard':'home')};
+const catName=()=>S.cat?S.cat[0]:'Jewellery';
+const single=()=>catName().replace(/s$/,'').toLowerCase();
+
+/* ---------- top bar ---------- */
+const themeBtn=()=>{const dk=isDark();return `<button class="chip thb" id="thtog" aria-label="Switch to ${dk?'light':'dark'} theme" title="${dk?'Light':'Dark'} theme">${dk?'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>':'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 14.5A8 8 0 119.5 4a6.5 6.5 0 0010.5 10.5z"/></svg>'}</button>`};
+function isDark(){const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches}
+function setTheme(t){S.theme=t;try{localStorage.setItem('pv1theme',t)}catch(e){}if(t==='System')document.documentElement.removeAttribute('data-theme');else document.documentElement.dataset.theme=t.toLowerCase()}
+(()=>{let t=null;try{t=localStorage.getItem('pv1theme')}catch(e){}if(t)setTheme(t)})();
+function topbar(r){
+ const t=$('#top');
+ const bk=!ROOTS.includes(r)&&r!=='onboarding'?`<button class="av" style="background:var(--card);color:var(--ink);border:1px solid var(--line);font-size:20px" data-back aria-label="Back">←</button>`:'';
+ if(!S.user){t.innerHTML=`${bk}<button data-go="home" aria-label="Home">${logo}</button><span class="sp"></span>${themeBtn()}${r==='pricing'?'':'<button class="chip" data-go="pricing">Pricing</button>'}<button class="btn pri" style="min-height:38px;padding:0 16px;font-size:14px" data-go="login">Sign in</button>`;return}
+ t.innerHTML=`${bk}<button data-go="dashboard" aria-label="Home">${logo}</button><span class="sp"></span>${themeBtn()}<button class="chip" data-go="pricing" aria-label="Credits"><span class="coin"></span><span id="cr">${S.credits}</span></button><button class="av" data-go="profile" aria-label="Profile">${esc(S.user.name[0])}</button>`;
+}
+
+/* ---------- views ---------- */
+const V={};
+V.home=()=>`
+<section class="hero">
+ <p class="sm" style="color:var(--gold2);font-weight:700;margin:0">AI photoshoots for Indian jewellers</p>
+ <h1 style="margin-top:8px">Your jewellery, <i>photographed</i> like a campaign.</h1>
+ <p>Upload one phone photo. Get model shots and catalogue images in 4K, with every stone and setting kept exactly as it is.</p>
+ <div class="heroart">
+  <div style="position:absolute;left:6%;top:4%;width:52%;aspect-ratio:3/4;border-radius:22px;overflow:hidden;transform:rotate(-5deg);box-shadow:0 20px 40px rgba(0,0,0,.4);background:${BG.silk}">${ph('necklace1','center 30%')}</div>
+  <div style="position:absolute;right:6%;top:16%;width:46%;aspect-ratio:1;border-radius:22px;overflow:hidden;transform:rotate(4deg);box-shadow:0 20px 40px rgba(0,0,0,.4)">${ph('earring1')}</div>
+  <span class="pill" style="position:absolute;right:10%;bottom:6%;background:var(--gold);color:#2A2112">4K · 3840 × 5120</span>
+ </div>
+ <div class="row" style="margin-top:6px"><button class="btn gld full" data-go="login">Start free, 10 credits on us</button></div>
+ <div class="stats"><div><b>~60s</b>per photo</div><div><b>4K</b>print ready</div><div><b>${inr(RATE)}</b>per credit</div></div>
+</section>
+<section class="pad stack">
+ <h2>How it works</h2>
+ <div class="card">
+  <div class="step"><span class="n">1</span><div><b>Upload a clear photo</b><p class="mut sm">Shot on any phone, in good light, one piece per photo.</p></div></div>
+  <div class="step" style="border-top:1px solid var(--line)"><span class="n">2</span><div><b>Pick a model, scene and light</b><p class="mut sm">Our models or your own. Garden, haveli, studio noir, golden hour, cinematic filters and more.</p></div></div>
+  <div class="step" style="border-top:1px solid var(--line)"><span class="n">3</span><div><b>Download and sell</b><p class="mut sm">Upscale to 4K, send to your Shopify store or share on WhatsApp.</p></div></div>
+ </div>
+</section>
+<section class="pad stack">
+ <h2>From phone photo to catalogue</h2>
+ <div class="hscroll">
+  ${[['p_velvet_b','p_velvet'],['p_shadow_b','p_shadow'],['p_noir_b','p_noir']].map(([a,b])=>`<div class="grid2" style="gap:8px"><div class="ba">${ph(a)}<span class="tag" style="left:8px">Before</span></div><div class="ba">${ph(b)}<span class="tag" style="left:8px;background:var(--gold);color:#2A2112">After</span></div></div>`).join('')}
+ </div>
+ <p class="note">Real phone photos in, studio shots out.</p>
+</section>
+<section class="pad stack">
+ <h2>Built for jewellers</h2>
+ <div class="grid2">
+  ${[['Design kept exact','No new stones, no changed settings.'],['Cinematic scenes','Garden, haveli, studio noir, golden hour and film filters.'],['Your own model','Upload your model and keep their setting or move them to a new scene.'],['Shopify ready','Send images to your store in one tap.'],['Human touch-up','Our retouch team fixes anything AI misses.'],['Pay per photo','From 5 credits (₹50) a photo. No subscription.']].map(([a,b])=>`<div class="card" style="padding:14px"><span style="color:var(--gold)">${icon.gem}</span><b style="display:block;margin-top:6px">${a}</b><p class="mut sm">${b}</p></div>`).join('')}
+ </div>
+</section>
+<section class="pad stack">
+ <div class="row"><h2>Simple pricing</h2><span class="sp"></span><button class="link" data-go="pricing">See packs</button></div>
+ <div class="card" style="padding:18px;background:linear-gradient(150deg,#0F3D35,#08221E);color:#F4EBD6;border:0">
+  <p class="sm" style="color:var(--gold2);font-weight:700">Pay as you go</p>
+  <p class="serif" style="font-size:36px;font-weight:500;line-height:1.1">${inr(RATE)} <span style="font-size:20px">per credit</span></p>
+  <p style="color:#CFE0DA;font-size:15px;margin-top:6px">Photos from 5 credits (${inr(5*RATE)}) at 1K, 7 at 2K, 12 at 4K. Scenes, lighting and filters are included. Credits never expire.</p>
+ </div>
+</section>
+<section class="pad">
+ <h2 style="margin-bottom:6px">Questions</h2>
+ ${FAQ.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('')}
+</section>
+<footer>
+ ${logo.replace('4K','<span style="color:#fff">4K</span>')}
+ <p style="margin:10px 0 18px">AI photography for jewellers. Made in India.</p>
+ <div class="grid2"><div><a href="#pricing">Pricing</a><a href="#login">Sign in</a><a href="#home" data-faq>FAQ</a></div><div><a href="#home" data-t="Terms open in the full version">Terms</a><a href="#home" data-t="Privacy policy opens in the full version">Privacy</a><a href="#home" data-t="Support: hello@prototype.example">Contact</a></div></div>
+ <p class="sm" style="margin-top:18px;color:#7F978F">© 2026 Prototype v1.</p>
+</footer>`;
+const FAQ=[['Will the AI change my design?','No. The piece in your photo is kept as it is. If something looks off, use Fix it with AI, or send it to our retouch team.'],['What photo should I upload?','A sharp, well lit phone photo of one piece on a plain surface. Avoid screenshots, packaging and blurry shots.'],['How much does one photo cost?','1K uses 8 credits, 2K uses 12 and 4K uses 18. High effort adds 4 credits. One credit is ₹10.'],['Can I use the images commercially?','Yes. Every image you create is yours to use on your website, marketplaces, social media and print.'],['Do credits expire?','No. Credits stay in your wallet until you use them.']];
+
+V.login=()=>`
+<section class="pad" style="padding-top:36px">
+ <div style="height:200px;border-radius:24px;overflow:hidden;position:relative">${ph('ring2','center 35%')}</div>
+ <h1 style="margin-top:22px">Welcome to Prototype v1</h1>
+ <p class="mut" style="margin-top:8px">Sign in to start your first photoshoot. New accounts get 10 free credits, enough for your first two 1K photos.</p>
+ <div class="stack" style="margin-top:22px">
+  <button class="btn ghost full" id="g"><svg width="20" height="20" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.7-.4-4z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.3 0-9.7-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C41 35.3 44 30 44 24c0-1.3-.1-2.7-.4-4z"/></svg>Continue with Google</button>
+  <div class="row mut sm"><i style="flex:1;height:1px;background:var(--line)"></i>or<i style="flex:1;height:1px;background:var(--line)"></i></div>
+  <label class="label" for="ph">Mobile number</label>
+  <div class="row"><span class="chip" style="height:50px">+91</span><input id="ph" type="tel" inputmode="numeric" maxlength="10" placeholder="98765 43210"></div>
+  <button class="btn pri full" id="otp">Send OTP</button>
+ </div>
+ <p class="note">By continuing you agree to the Terms of Service and Privacy Policy.</p>
+</section>`;
+
+V.onboarding=()=>`
+<section class="pad">
+ <p class="label">Step 1 of 1</p>
+ <h1 style="margin-top:6px">What best describes you?</h1>
+ <p class="mut" style="margin-top:8px">We'll tailor models, sets and tips to your business.</p>
+ <div class="grid2" style="margin-top:20px" id="roles">
+  ${[['Jewellery brand','brand'],['Retail showroom','store'],['Manufacturer','factory'],['Photographer','cam'],['Content creator','star'],['Other','more']].map(([n,i])=>`<button class="who ${S.role===n?'on':''}" data-role="${n}">${icon[i]}${n}</button>`).join('')}
+ </div>
+ <label class="check" style="margin-top:20px"><input type="checkbox" id="tos"> I agree to the Terms of Service and allow Prototype v1 to process my uploads.</label>
+ <button class="btn pri full" style="margin-top:16px" id="cont" disabled>Continue</button>
+</section>`;
+
+V.dashboard=()=>`
+<section class="pad">
+ <p class="mut">Namaste, ${esc(S.user.name.split(' ')[0])}</p>
+ <h1 style="margin-top:4px">What shall we <i>create</i> today?</h1>
+ <div class="card row" style="margin-top:16px;padding:14px;background:linear-gradient(135deg,#0F3D35,#164F44);color:#F4EBD6;border:0">
+  <span class="coin" style="width:34px;height:34px"></span>
+  <div style="flex:1"><b style="font-size:18px">${S.credits} credits</b><p class="sm" style="color:#CFE0DA">About ${Math.floor(S.credits/7)} photo${Math.floor(S.credits/7)===1?'':'s'} at 2K</p></div>
+  <button class="btn gld" style="min-height:40px;font-size:14px" data-go="pricing">Top up</button>
+ </div>
+</section>
+<section class="pad stack" style="padding-top:0">
+ <h3>Photography</h3>
+ <div class="tiles">${[['model','Model shot','Your jewellery worn by a model.','silk',null,1],['product','Product shot','Clean catalogue images for listings.','marble','ring'],['cad','Product shot from CAD','Turn CAD renders into real photos.','blush','pendant']].map(([k,t,d,b,j,m])=>`<button class="tile" data-mode="${k}"><div class="art">${k==='product'?ph('p_velvet'):k==='cad'?ph('s_emerald'):j?art(b,j,'12%'):`<div style="position:absolute;inset:0;background:${BG[b]}"></div>${ph('necklace1','center 38%')}`}${k==='cad'?'<span class="badge">New</span>':''}</div><div class="body"><h3>${t}</h3><p class="mut sm">${d}</p><span class="go">Start →</span></div></button>`).join('')}</div>
+ <h3 style="margin-top:22px">Large projects</h3>
+ <button class="tile" id="dfy"><div class="body row" style="gap:14px"><span style="width:56px;height:56px;border-radius:16px;background:var(--soft);display:grid;place-items:center;color:var(--gold);flex:none">${icon.gem}</span><div style="flex:1"><h3>Done for you</h3><p class="mut sm">100+ pieces or a full campaign? Our team shoots it for you.</p><span class="go">Talk to us →</span></div></div></button>
+</section>
+<section class="pad stack" style="padding-top:0">
+ <div class="row"><h3>Recent</h3><span class="sp"></span><button class="link" data-go="gallery">View all</button></div>
+ ${S.gallery.length?`<div class="grid3">${S.gallery.slice(0,3).map(g=>thumb(g)).join('')}</div>`:`<div class="card empty"><p class="mut">Your photoshoots will appear here.</p></div>`}
+</section>`;
+
+V.categories=()=>`
+<section class="pad">
+ <button class="link sm" data-back>← Back</button>
+ <h1 style="margin-top:8px">${S.mode==='model'?'Model shot':S.mode==='cad'?'Product shot from CAD':'Product shot'}</h1>
+ <p class="mut" style="margin-top:6px">Choose what you're photographing.</p>
+ <div class="grid2" style="margin-top:18px">
+  ${CATS.map((c,i)=>`<button class="cat" data-cat="${i}">${S.mode==='model'?ph(CATPH[c[1]]):PCATPH[c[1]]?ph(PCATPH[c[1]],'center'):art('noir','watch','18%')}<span>${c[0]}</span></button>`).join('')}
+ </div>
+</section>`;
+
+V.studio=()=>{
+ if(S.mode==='cad')return cadStudio();
+ const steps=[['Upload',1],[S.mode==='model'?'Model':'Set',2],[S.mode==='model'?'Scene':'Look',3],['Result',4]];
+ const head=`<div class="seg" role="tablist">${[['model','Model shot'],['product','Product shot']].map(([k,t])=>`<button class="${(S.mode==='cad'?'product':S.mode)===k?'on':''}" data-seg="${k}">${t}</button>`).join('')}</div>
+ <div class="steps">${steps.map(([t,n],i)=>`${i?'<i></i>':''}<span class="${S.step===n?'on':S.step>n?'done':''}"><em class="d">${S.step>n?'✓':n}</em>${t}</span>`).join('')}</div>`;
+ if(S.step===1)return `<section class="pad stack">${head}
+  <div class="row" style="align-items:flex-end"><div style="flex:1"><p class="label">Step 1</p><h2>Upload your ${single()}</h2></div>
+</div>
+  <p class="mut sm">${S.mode==='model'?`A clear photo of your ${single()}, on a plain surface or worn.`:S.mode==='cad'?'Upload a CAD render (PNG or JPG) of your piece.':`A high quality photo of your ${single()}.`}</p>
+  ${S.upload?`<div class="prev"><img src="${S.upload}" alt="Your upload"><button class="x" id="rm" aria-label="Remove">×</button></div>`:`<label class="drop" id="drop"><div class="ic" style="color:var(--gold)">${icon.up}</div><b class="serif" style="font-size:22px">Add your ${single()} photo</b><p class="mut sm" style="margin:4px 0 14px">Tap to choose from your gallery or drag it here</p><span class="btn ghost">Choose photo</span><input type="file" accept="image/*" id="file" class="hide"></label>
+  <button class="btn ghost full" id="sample">Use a sample photo</button>`}
+  <div class="card" style="padding:16px"><div class="row"><b style="flex:1">Better photo, better result</b><button class="link sm" id="guide">Photo guide</button></div>
+   <div class="dd" style="margin-top:12px">
+    <figure><div class="im" style="border-color:var(--ok);position:relative">${ph('p_noir_b')}</div><figcaption><b style="color:var(--ok)">Do</b> bright, sharp, plain</figcaption></figure>
+    <figure><div class="im" style="border-color:var(--rose);position:relative;filter:brightness(.55) blur(1.2px)">${ph('p_velvet_b')}</div><figcaption><b style="color:var(--rose)">Don't</b> dark, dusty or blurry</figcaption></figure>
+   </div>
+   <p class="sm mut" style="margin-top:12px">Tip: daylight near a window and one piece per photo give the best results.</p></div>
+ </section>
+ <div class="bar"><button class="btn pri full" id="next" ${S.upload?'':'disabled'}>Next: choose ${S.mode==='model'?'a model':'a set'} →</button></div>`;
+ const sizeQ=`<div class="grid2"><div><label class="label" for="ratio">Size</label><select id="ratio">${['3:4','1:1','4:5','9:16','16:9'].map(r=>`<option ${S.ratio===r?'selected':''}>${r}</option>`).join('')}</select></div>
+  <div><label class="label" for="res">Quality</label><select id="res">${['1K','2K','4K'].map(r=>`<option ${S.res===r?'selected':''}>${r}</option>`).join('')}</select></div></div>
+  <p class="label">Effort</p><div class="effrow">${[['Low','Standard','Fast · included'],['High','High effort','Best detail · +2 credits']].map(([k,a,b])=>`<button class="opt ${S.effort===k?'on':''}" data-eff="${k}" style="margin:0"><span><b style="display:block">${a}</b><span class="mut sm">${b}</span></span></button>`).join('')}</div>
+  <p class="sm mut">${S.res} uses ${COST[S.res]} credits${S.effort==='High'?' + 2 for high effort':''}. Scene, light and filters are included · total ${cost()} credits (${inr(cost()*RATE)})</p>`;
+ if(S.step===2){
+  const isM=S.mode==='model',list=isM?MODELS:INSP,tags=['All',...new Set(list.map(x=>x.tag))];
+  const shown=list.filter(x=>S.filter==='All'||x.tag===S.filter),own=S.pick&&S.pick.id==='own';
+  return `<section class="pad stack">${head}
+  <div><p class="label">Step 2</p><h2>${isM?'Who wears it?':'Choose a set'}</h2><p class="mut sm" style="margin-top:4px">${isM?'Pick a model from our library, or bring your own model photo.':'Pick a real studio set, or upload your own inspiration.'}</p></div>
+  <div class="stage" style="aspect-ratio:${S.ratio.replace(':','/')}">${preview()}</div>
+  <div class="seg">${[['library',isM?'Model library':'Our sets'],['mine',isM?'Your own model':'My inspiration']].map(([k,t])=>`<button class="${S.lib===k?'on':''}" data-lib="${k}">${t}</button>`).join('')}</div>
+  ${S.lib==='mine'?`${own||(!isM&&S.pick&&S.pick.bg==='custom')?`<div class="card row" style="padding:12px"><img src="${S.own||''}" alt="" style="width:56px;height:56px;border-radius:12px;object-fit:cover"><div style="flex:1"><b>${isM?'Your model is ready':'Your inspiration is ready'}</b><p class="sm mut">Tap below to change it.</p></div></div>`:''}
+  <label class="drop"><div class="ic" style="color:var(--gold)">${icon.up}</div><b>${isM?'Upload a photo of your model':'Upload your inspiration'}</b><p class="mut sm">${isM?'A clear, well lit photo. Face and neck or hands visible. Use a photo you have rights to.':'Any set or mood photo you like. Use a photo you have rights to.'}</p><input type="file" accept="image/*" id="own" class="hide"></label>
+  ${isM&&own?`<p class="label">Where should we shoot?</p><div class="effrow">${[['keep','Keep their setting','Use the background in your photo'],['place','Place in a new scene','Pick a scene and lighting next']].map(([k,a,b])=>`<button class="opt ${S.ownMode===k?'on':''}" data-own="${k}" style="margin:0"><span><b style="display:block">${a}</b><span class="mut sm">${b}</span></span></button>`).join('')}</div>`:''}`
+  :`<div class="chips">${tags.map(t=>`<button class="${S.filter===t?'on':''}" data-f="${t}">${t}</button>`).join('')}</div>
+  <div class="grid3">${shown.map(x=>`<button class="pick ${S.pick&&S.pick.id===x.id?'on':''}" data-pick="${x.id}" style="background:${BG[x.bg]}">${isM?ph(MPH[+x.id.slice(1)],'center 30%'):ph(x.ph)}<small>${x.name}</small></button>`).join('')}</div>`}
+ </section>
+ <div class="bar row"><button class="btn ghost" id="back">←</button><button class="btn pri full" id="next2" ${S.pick?'':'disabled'}>Next: ${isM?'scene and light':'light and look'} →</button></div>`;}
+ if(S.step===3){
+  const isM=S.mode==='model',keep=isM&&S.pick&&S.pick.id==='own'&&S.ownMode==='keep';
+  const stags=['All',...new Set(SCENES.map(x=>x.tag))],sc=SCENES.filter(x=>(S.sfilter||'All')==='All'||x.tag===S.sfilter);
+  const base=isM?(S.pick.id==='own'?S.own:`img/${MPH[+S.pick.id.slice(1)]}.jpg`):(S.pick.bg==='custom'?S.own:`img/${S.pick.ph}.jpg`);
+  return `<section class="pad stack">${head}
+  <div><p class="label">Step 3</p><h2>${isM?'Scene, light and look':'Light and look'}</h2><p class="mut sm" style="margin-top:4px">${isM?'Direct the shoot like a film set. Everything here is included in the price.':'Set the mood of your catalogue shot. Included in the price.'}</p></div>
+  <div class="stage cine" style="aspect-ratio:${S.ratio.replace(':','/')}">${preview()}</div>
+  <div class="seg s3tab">${[['manual','Manual setup'],['brief','Reference and brief']].map(([k,t])=>`<button class="${(S.s3||'manual')===k?'on':''}" data-s3="${k}">${t}</button>`).join('')}</div>
+  <p class="sm mut">${(S.s3||'manual')==='manual'?'Choose the scene, light, filter, camera and size yourself.':'Add a reference photo or describe the shoot in your own words. Your words take priority over manual settings.'}</p>
+  ${(S.s3||'manual')==='manual'?`
+  <div class="panel"><p class="ptl">Frame<span>Pick the shape for where the photo will be used</span></p><div class="chips ratios">${[['3:4','Portrait'],['4:5','Instagram'],['1:1','Square'],['9:16','Story'],['16:9','Banner']].map(([r,t])=>`<button class="${S.ratio===r?'on':''}" data-ratio="${r}"><i style="aspect-ratio:${r.replace(':','/')}"></i>${r} · ${t}</button>`).join('')}</div></div>
+  ${isM?(keep?`<div class="card" style="padding:14px"><b>Keeping your model's setting</b><p class="sm mut" style="margin-top:4px">We'll shoot in the background from your photo. Change lighting and filters below.</p></div>`:`<div class="panel"><p class="ptl">Scene<span>${S.scene?S.scene.d:'Auto: AI picks the best scene for your model'}</span></p>
+  <div class="chips">${stags.map(t=>`<button class="${(S.sfilter||'All')===t?'on':''}" data-sf="${t}">${t}</button>`).join('')}</div>
+  <div class="hrow"><button class="pick scn auto ${S.scene?'':'on'}" data-scene="auto"><span class="aic">✦</span><small>Auto · AI picks</small></button>${sc.map(x=>`<button class="pick scn ${S.scene&&S.scene.id===x.id?'on':''}" data-scene="${x.id}">${ph(x.ph,'center 30%')}<small>${x.name}</small></button>`).join('')}</div></div>`):''}
+  <div class="panel"><p class="ptl">Lighting<span>How the light falls on the piece</span></p><div class="hrow">${Object.entries(LIGHTS).map(([k,L])=>`<button class="lt ${S.light===k?'on':''}" data-light="${k}"><span class="lsw"><img src="${base}" alt="" style="filter:${L[2]}"><i style="background:${L[3]};mix-blend-mode:${L[4]}"></i></span><b>${L[0]}</b><span class="mut">${L[1]}</span></button>`).join('')}</div></div>
+  <div class="panel"><p class="ptl">Filter<span>The colour mood of the final photo</span></p><div class="hrow">${Object.entries(GRADES).map(([k,G])=>`<button class="gr ${S.grade===k?'on':''}" data-grade="${k}"><span class="gi"><img src="${base}" alt="" style="filter:${G[1]}"></span><b>${G[0]}</b></button>`).join('')}</div></div>
+  ${isM?`<div class="panel"><p class="ptl">Camera<span>How close the shot is</span></p><div class="seg">${Object.entries(FRAMES).map(([k,F])=>`<button class="${S.frame===k?'on':''}" data-frame="${k}">${F[0]}</button>`).join('')}</div></div>`:''}
+  ${brandPanel()}
+  <div class="panel"><p class="ptl">Size and quality<span>Resolution, effort and total cost</span></p>${sizeQ}</div>
+  `:`
+  ${briefCard(isM?'model':'product')}
+  ${brandPanel()}
+  <div class="panel"><p class="ptl">Size and quality<span>Resolution, effort and total cost</span></p>${sizeQ}</div>
+  `}
+ </section>
+ <div class="bar row"><button class="btn ghost" id="back">←</button><button class="btn gld full" id="gen">Generate photoshoot · <span class="coin" style="width:14px;height:14px"></span>${cost()}</button></div>`;}
+ if(S.step==='gen')return `<section class="gen"><div class="orb"><div style="color:var(--gold)">${icon.gem}</div></div><h2>Creating your photoshoot</h2><p class="mut" id="gmsg" style="margin-top:8px">Reading your ${single()}…</p><div class="prog"><i id="gbar"></i></div><p class="note">Usually under a minute. You can keep creating, we'll let you know.</p><button class="btn ghost" style="margin-top:16px" id="keep">Keep creating →</button></section>`;
+ const r=S.result;
+ return `<section class="pad stack">${head}
+  <div class="row"><h2 style="flex:1">Your result</h2><span class="pill">${r.res} · ${r.mode==='model'?(r.scene&&r.ownMode!=='keep'||r.scene&&r.pick.id!=='own'?(r.ref&&r.refUse&&r.refUse.env?'Your reference':(r.auto?'AI picked · ':'')+r.scene.name):'Model shot'):'Product shot'}</span></div>
+  <div class="stage" style="aspect-ratio:${r.ratio.replace(':','/')}">${preview(r)}</div>
+  <div class="row sm mut"><span style="flex:1">${dims(r)}</span><button class="chip" id="ups">⤢ Upscale</button></div>
+  ${r.brief||r.ref?`<div class="card row" style="padding:12px;align-items:flex-start">${r.ref?`<img src="${r.ref}" alt="" style="width:44px;height:56px;border-radius:10px;object-fit:cover">`:''}<div style="flex:1"><b class="sm">Made from your brief</b><p class="sm mut">${r.brief?esc(r.brief):'Matched to your reference'}</p></div></div>`:''}
+  <p class="sm mut">${r.mode==='model'?(r.pick.id==='own'?'Your model':r.pick.name)+' · ':''}${LIGHTS[r.light||'softbox'][0]} · ${GRADES[r.grade||'natural'][0]} filter</p>
+  <p class="label">Ship it</p>
+  <div class="act"><button class="btn ghost" id="dl">Download</button><button class="btn ghost" id="shop">${S.shopify?'Send to Shopify':'Export to Shopify'}</button><button class="btn ghost" id="wa">Share on WhatsApp</button><button class="btn ghost" id="var">More like this · ${cost()}</button></div>
+  <p class="label">Start over</p>
+  <button class="btn pri full" id="new">New photoshoot</button>
+  <p class="label">Repair it</p>
+  <div class="act"><button class="btn ghost" id="fixh">Fix with human · 8</button><button class="btn ghost" id="fixa">Fix with AI · 5</button></div>
+ </section>`;
+};
+
+function cadStudio(){
+ const out=S.cadOut||'product',isM=out==='model';
+ const st=[['CAD',1],['Material',2],['Scene',3],['Photo',4]];
+ const head=`<div class="cadhero bp"><p class="sm" style="color:var(--gold2);font-weight:700">CAD to photo</p><h2 style="margin-top:4px">Turn your CAD into a real photo</h2><p class="sm" style="margin-top:6px">No sample piece needed. Shoot it before it's made.</p></div>
+ <div class="steps">${st.map(([t,n],i)=>`${i?'<i></i>':''}<span class="${S.step===n?'on':S.step>n?'done':''}"><em class="d">${S.step>n?'✓':n}</em>${t}</span>`).join('')}</div>`;
+ const V3=S.cadViews||{};
+ if(S.step===1)return `<section class="pad stack">${head}
+  <div><p class="label">Step 1</p><h2>Upload your CAD renders</h2><p class="mut sm" style="margin-top:4px">Front view is required. Side and top views help the AI get the depth right.</p></div>
+  <div class="views bp" style="padding:10px;border-radius:var(--r)">${['Front','Side','Top'].map((v,i)=>`<label class="vslot ${i?'':'main'}">${V3[v]?`<img src="${V3[v]}" alt="${v} view"><span class="tg">${v}</span>`:`<span style="color:var(--gold2)">${icon.up}</span>${v} view${i?' · optional':''}`}<input type="file" accept="image/*" class="hide" data-view="${v}"></label>`).join('')}</div>
+  <div class="row"><button class="btn ghost" style="flex:1" id="cadsample">Use sample CAD</button>${V3.Front?'<button class="btn ghost" id="cadclear">Clear</button>':''}</div>
+  <div class="card" style="padding:14px"><b>Works with</b><p class="mut sm" style="margin-top:4px">Renders from Rhino, Matrix, MatrixGold, ZBrush and KeyShot. PNG or JPG, plain background, at least 1000 px.</p></div>
+ </section>
+ <div class="bar"><button class="btn pri full" id="cadnext" ${V3.Front?'':'disabled'}>Next: choose material →</button></div>`;
+ if(S.step===2)return `<section class="pad stack">${head}
+  <div><p class="label">Step 2</p><h2>Material &amp; stones</h2><p class="mut sm" style="margin-top:4px">Tell us what the finished piece is made of.</p></div>
+  <div class="cmp bp" style="aspect-ratio:16/10"><img src="${S.upload}" alt="" style="position:absolute;left:20%;top:10%;width:60%;height:80%;object-fit:contain;filter:${mfilter(S.metal)}"></div>
+  <p class="label">Metal</p><div class="sw">${METALS.map(([n,g])=>`<button class="${S.metal===n?'on':''}" data-metal="${n}"><i style="background:${g}"></i>${n}</button>`).join('')}</div>
+  <p class="label">Main stone</p><div class="chips" style="flex-wrap:wrap">${STONES.map(t=>`<button class="${S.stone===t?'on':''}" data-stone="${t}">${t}</button>`).join('')}</div>
+  <p class="label">Finish</p><div class="chips" style="flex-wrap:wrap">${FINISH.map(t=>`<button class="${S.finish===t?'on':''}" data-finish="${t}">${t}</button>`).join('')}</div>
+  <label class="label" for="cnote">Notes for the AI (optional)</label><textarea id="cnote" placeholder="e.g. 18k gold, VVS diamonds, milgrain edge">${esc(S.cnote||'')}</textarea>
+ </section>
+ <div class="bar row"><button class="btn ghost" id="cadback">←</button><button class="btn pri full" id="cadnext2">Next: choose scene →</button></div>`;
+ if(S.step===3){
+  const list=isM?MODELS:INSP,tags=['All',...new Set(list.map(x=>x.tag))],shown=list.filter(x=>S.filter==='All'||x.tag===S.filter);
+  return `<section class="pad stack">${head}
+  <div><p class="label">Step 3</p><h2>Choose a scene</h2></div>
+  <div class="seg">${[['product','On a set'],['model','On a model']].map(([k,t])=>`<button class="${out===k?'on':''}" data-cout="${k}">${t}</button>`).join('')}</div>
+  <div class="stage" style="aspect-ratio:${S.ratio.replace(':','/')}">${preview()}</div>
+  <div class="seg s3tab">${[['manual','Manual setup'],['brief','Reference and brief']].map(([k,t])=>`<button class="${(S.s3||'manual')===k?'on':''}" data-s3="${k}">${t}</button>`).join('')}</div>
+  <p class="sm mut">${(S.s3||'manual')==='manual'?'Choose the scene, light, filter, camera and size yourself.':'Add a reference photo or describe the shoot in your own words. Your words take priority over manual settings.'}</p>
+  ${(S.s3||'manual')==='manual'?`
+  <div class="chips">${tags.map(t=>`<button class="${S.filter===t?'on':''}" data-f="${t}">${t}</button>`).join('')}</div>
+  <div class="grid3">${shown.map(x=>`<button class="pick ${S.pick&&S.pick.id===x.id?'on':''}" data-pick="${x.id}" style="background:${BG[x.bg]}">${isM?ph(MPH[+x.id.slice(1)],'center 30%'):ph(x.ph)}<small>${x.name}</small></button>`).join('')}</div>
+  ${brandPanel()}
+  <div class="panel"><p class="ptl">Size and quality<span>Resolution, effort and total cost</span></p><div class="grid2"><div><label class="label" for="ratio">Size</label><select id="ratio">${['3:4','1:1','4:5','9:16','16:9'].map(r=>`<option ${S.ratio===r?'selected':''}>${r}</option>`).join('')}</select></div>
+  <div><label class="label" for="res">Quality</label><select id="res">${['1K','2K','4K'].map(r=>`<option ${S.res===r?'selected':''}>${r}</option>`).join('')}</select></div></div>
+  <p class="label">Effort</p><div class="effrow">${[['Low','Standard','Fast · included'],['High','High effort','Best detail · +2 credits']].map(([k,a,b])=>`<button class="opt ${S.effort===k?'on':''}" data-eff="${k}" style="margin:0"><span><b style="display:block">${a}</b><span class="mut sm">${b}</span></span></button>`).join('')}</div></div>
+  `:`
+  ${briefCard(isM?'model':'product')}
+  ${brandPanel()}
+  <div class="panel"><p class="ptl">Size and quality<span>Resolution, effort and total cost</span></p><div class="grid2"><div><label class="label" for="ratio">Size</label><select id="ratio">${['3:4','1:1','4:5','9:16','16:9'].map(r=>`<option ${S.ratio===r?'selected':''}>${r}</option>`).join('')}</select></div>
+  <div><label class="label" for="res">Quality</label><select id="res">${['1K','2K','4K'].map(r=>`<option ${S.res===r?'selected':''}>${r}</option>`).join('')}</select></div></div>
+  <p class="label">Effort</p><div class="effrow">${[['Low','Standard','Fast · included'],['High','High effort','Best detail · +2 credits']].map(([k,a,b])=>`<button class="opt ${S.effort===k?'on':''}" data-eff="${k}" style="margin:0"><span><b style="display:block">${a}</b><span class="mut sm">${b}</span></span></button>`).join('')}</div></div>
+  `}
+  <p class="sm mut">${S.metal} · ${S.stone} · ${S.finish} · total ${cost()} credits (${inr(cost()*RATE)})</p>
+ </section>
+ <div class="bar row"><button class="btn ghost" id="cadback2">←</button><button class="btn gld full" id="gen" ${S.pick?'':'disabled'}>Render photo · <span class="coin" style="width:14px;height:14px"></span>${cost()}</button></div>`;}
+ if(S.step==='gen')return `<section class="gen"><div class="orb"><div style="color:var(--gold)">${icon.gem}</div></div><h2>Turning CAD into a photo</h2><p class="mut" id="gmsg" style="margin-top:8px">Reading your CAD…</p><div class="prog"><i id="gbar"></i></div><p class="note">Usually under a minute.</p><button class="btn ghost" style="margin-top:16px" id="keep">Keep creating →</button></section>`;
+ const r=S.result,pos=S.cmp??50;
+ return `<section class="pad stack">
+  <div class="row"><h2 style="flex:1">CAD to photo</h2><span class="pill">${r.res} · ${r.out==='model'?'On model':'On set'}</span></div>
+  <div class="cmp" style="aspect-ratio:${r.ratio.replace(':','/')}"><div style="position:absolute;inset:0">${preview(r)}</div>
+   <div class="l bp" style="clip-path:inset(0 ${100-pos}% 0 0)"><img src="${r.upload}" alt=""></div><div class="hd" style="left:${pos}%"></div>
+   <span class="tl" style="left:10px">CAD</span><span class="tl" style="right:10px;background:var(--gold);color:#2A2112">Photo</span></div>
+  <input type="range" min="0" max="100" value="${pos}" id="cmpr" aria-label="Compare CAD and photo">
+  <div class="row sm mut"><span style="flex:1">${r.metal} · ${r.stone} · ${dims(r)}</span><button class="chip" id="ups">⤢ Upscale</button></div>
+  <p class="label">Try another material</p>
+  <div class="sw">${METALS.map(([n,g])=>`<button class="${r.metal===n?'on':''}" data-remetal="${n}"><i style="background:${g}"></i>${n}</button>`).join('')}</div>
+  <p class="note" style="text-align:left;margin-top:0">Each new material is a new render and uses ${cost()} credits.</p>
+  <div class="act"><button class="btn ghost" id="dl">Download</button><button class="btn ghost" id="shop">${S.shopify?'Send to Shopify':'Export to Shopify'}</button><button class="btn ghost" id="wa">Share on WhatsApp</button><button class="btn ghost" id="fixa">Fix with AI · 5</button></div>
+  <button class="btn pri full" id="cadnew">New CAD render</button>
+ </section>`;
+}
+
+function preview(r){
+ if(r&&r.output)return `<img src="${r.output}" alt="Your photoshoot" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`;
+ if((r&&r.mode==='cad')||(!r&&S.mode==='cad'))return previewCad(r);
+ const o=r||{mode:S.mode,pick:S.pick,upload:S.upload,scene:S.scene,enh:S.enh,enhBg:S.enhBg,light:S.light,grade:S.grade,frame:S.frame,own:S.own,ownMode:S.ownMode,brand:S.brand,brandUse:S.brandUse};
+ const isM=o.mode==='model',step=r?4:S.step;
+ if(!o.pick)return `<div style="position:absolute;inset:0;background:var(--soft);display:grid;place-items:center;text-align:center;padding:20px" class="mut sm">Select a ${isM?'model':'set'} to preview</div>`;
+ const own=o.pick.id==='own'||o.pick.bg==='custom',keep=own&&o.ownMode==='keep';
+ const pimg=f=>f&&f.startsWith('data:')?f:`img/${f}.jpg`;
+ const mphoto=own?o.own:pimg(MPH[+o.pick.id.slice(1)]);
+ const inset=(src,pos,round)=>src?`<img src="${src}" alt="" style="position:absolute;${pos};width:24%;aspect-ratio:1;object-fit:cover;border-radius:${round?'50%':'10px'};border:2px solid #fff;box-shadow:0 6px 16px rgba(0,0,0,.35)">`:'';
+ let src,pos='center 30%',zoom=1,extra='',look=step>=3;
+ if(isM){
+  if(step===4){
+   if(keep)src=o.own;
+   else if(o.ref&&o.refUse&&o.refUse.env)src=o.ref;
+   else{const c=((CATS.find(x=>x[0]===r.cat)||CATS[0])[1]),l=CPH[c]||CPH.necklace,mi=own?3:+o.pick.id.slice(1);src=o.scene?pimg(o.scene.ph):pimg(l[mi%l.length])}
+   zoom=FRAMES[o.frame||'portrait'][1];
+  }else if(step===3&&!keep&&o.scene){src=pimg(o.scene.ph);zoom=FRAMES[o.frame||'portrait'][1];extra=inset(mphoto,'left:8px;top:8px',1)+inset(o.upload,'right:8px;bottom:8px')+`<span class="pill" style="position:absolute;left:8px;bottom:8px;background:rgba(0,0,0,.55);color:#fff">${o.scene.name} · ${LIGHTS[o.light][0]}</span>`}
+  else{src=mphoto;if(step===3)zoom=FRAMES[o.frame||'portrait'][1];extra=inset(o.upload,'right:8px;bottom:8px')+(step===3&&!keep?`<span class="pill" style="position:absolute;left:8px;bottom:8px;background:rgba(0,0,0,.6);color:#fff">✦ Auto scene${o.enh&&o.enhBg!=='Auto'?' · '+o.enhBg:''}</span>`:'')}
+ }else{
+  src=own?o.own:pimg(o.pick.ph);pos='center';
+  if(step!==4)extra=inset(o.upload,'right:8px;bottom:8px');
+ }
+ const L=look?lookCss(o):{f:'',ov:''};
+ if(look&&o.enh){L.f=(L.f+' contrast(1.05) saturate(1.08)').trim();L.ov+=`<div style="position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 62% 58%,rgba(255,255,255,.22),transparent 18%)"></div>`+(step===4?'<span class="pill" style="position:absolute;right:8px;top:8px;background:linear-gradient(135deg,#E6C98E,#A9812F);color:#2A2112">✦ AI enhanced</span>':'')}
+ const [rw,rh]=((r&&r.ratio)||S.ratio).split(':').map(Number),ar=rw/rh,wide=ar>1.05,tall=ar<.7;
+ const fpos=isM?(wide?'50% 38%':tall?'50% 22%':pos):'center',fz=isM?(wide?Math.max(1,zoom*.9):tall?zoom*1.06:zoom):zoom;
+ const main=`<img src="${src}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:${fpos};transform:scale(${fz});transform-origin:50% ${wide?'40%':'30%'};transition:transform .35s,object-position .35s">`;
+ const tag=step>=2&&(wide||tall)&&!(step===3&&extra.includes('pill'))?`<span class="pill" style="position:absolute;left:8px;top:8px;background:rgba(0,0,0,.55);color:#fff">✦ Reframed for ${rw}:${rh}</span>`:'';
+ return `<div style="position:absolute;inset:0;overflow:hidden;${L.f?'filter:'+L.f:''}">${main}</div>${L.ov}${look?brandOv(o):''}${extra}${step===4?'':tag}${step===4&&o.brand?`<span class="pill" style="position:absolute;left:8px;top:8px;background:rgba(0,0,0,.55);color:#fff"><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${o.brand};margin-right:6px;vertical-align:-1px"></i>${o.brand}</span>`:''}`;
+}
+function previewCad(r){const bo=(r?r.brand:(S.step>=3&&S.brand))?brandOv(r||{brand:S.brand,brandUse:S.brandUse}):'';return previewCad0(r)+bo}
+function previewCad0(r){
+ const o0=r||{mode:S.mode,pick:S.pick,upload:S.upload,out:S.cadOut,metal:S.metal};const o=o0.mode==='cad'?{...o0,mode:o0.out||'product'}:o0;const mf=o0.mode==='cad'?';filter:'+mfilter(o0.metal)+' drop-shadow(0 14px 18px rgba(0,0,0,.35))':'';
+ if(!o.pick)return `<div style="position:absolute;inset:0;background:var(--soft);display:grid;place-items:center;text-align:center;padding:20px" class="mut sm">Select a ${o.mode==='model'?'model':'set'} to preview</div>`;
+ const bg=BG[o.pick.bg]||BG.marble;
+ const piece=o.upload?`<img class="piece" src="${o.upload}" alt="" style="${o.mode==='model'?'left:34%;top:54%;width:32%;height:24%;mix-blend-mode:multiply':'left:18%;top:18%;width:64%;height:64%'}${mf}">`:'';
+ if(o.mode==='model'){if(o.pick.bg==='custom')return `<div style="position:absolute;inset:0;background:${bg}"></div>${piece}`;
+  const mi=+o.pick.id.slice(1);
+  if(r){const c=((CATS.find(x=>x[0]===r.cat)||CATS[0])[1]),l=CPH[c]||CPH.necklace;return ph(l[mi%l.length],'center 30%')}
+  return ph(MPH[mi],'center 30%')+(o.upload?`<img src="${o.upload}" alt="Your piece" style="position:absolute;right:8px;bottom:8px;width:26%;aspect-ratio:1;object-fit:cover;border-radius:10px;border:2px solid #fff;box-shadow:0 6px 16px rgba(0,0,0,.35)">`:'');}
+ return `<div style="position:absolute;inset:0;background:${bg}"></div>${piece}`;
+}
+const dims=r=>{const b={'1K':1024,'2K':1792,'4K':3584}[r.res]*(r.up||1);const [w,h]=r.ratio.split(':').map(Number);return `${b} × ${Math.round(b*h/w)} px`};
+const thumb=g=>`<button class="gimg" data-open="${g.id}">${preview(g)}<small>${g.res}</small></button>`;
+
+V.gallery=()=>`<section class="pad stack"><h1>Gallery</h1>
+ <div class="chips">${['All','Model shot','Product shot','From CAD'].map(t=>`<button class="${(S.gf||'All')===t?'on':''}" data-gf="${t}">${t}</button>`).join('')}</div>
+ ${S.gallery.length?`<div class="grid3">${S.gallery.filter(g=>!S.gf||S.gf==='All'||({'Model shot':'model','Product shot':'product','From CAD':'cad'})[S.gf]===g.mode).map(thumb).join('')}</div>`:`<div class="card empty"><div style="height:140px;position:relative;border-radius:16px;overflow:hidden;margin-bottom:16px">${ph('earring4')}</div><h3>No photoshoots yet</h3><p class="mut sm" style="margin:6px 0 16px">Your images will be saved here.</p><button class="btn pri" data-go="create">Create your first</button></div>`}
+</section>`;
+
+const PACKS=[['Trial',25,0,'Try it out'],['Starter',100,0,'For a small catalogue'],['Studio',300,0,'Most jewellers pick this',1],['Pro',800,0,'For growing brands'],['Business',2000,0,'For large catalogues']];
+V.pricing=()=>`<section class="pad stack">
+ ${S.user?'':'<button class="link sm" data-back>← Back</button>'}
+ <h1>Credits &amp; pricing</h1>
+ <p class="mut">One credit is ${inr(RATE)}. Credits never expire.</p>
+ <div class="plans">${PACKS.map(([n,c,b,d,best])=>`<div class="card plan ${best?'best':''}">${best?'<span class="ribbon">Popular</span>':''}<p class="label">${n}</p><p class="price" style="margin-top:6px">${inr(c*RATE)}</p><p style="margin-top:6px"><b>${c+b} credits</b>${b?` <span class="pill" style="color:var(--ok)">+${b} bonus</span>`:''}</p><ul><li>Up to ${Math.floor((c+b)/COST['4K'])} photos at 4K</li><li>${d}</li>${c>=300?'<li>Priority generation</li>':''}${c>=800?'<li>Free human touch-ups on 5 images</li>':''}</ul><button class="btn ${best?'gld':'pri'} full" data-buy="${n}">Buy ${c+b} credits</button></div>`).join('')}</div>
+ <div class="card plan custom"><p class="label">Custom</p><p style="margin-top:4px" class="sm mut">For bulk catalogues. Enter the amount you want to spend, from ${inr(CMIN*RATE)}.</p>
+  <div class="row" style="margin-top:12px;gap:8px"><button class="btn ghost" data-cstep="-500" aria-label="Less" style="min-width:48px">−</button><div style="position:relative;flex:1"><span style="position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:20px;font-weight:700;color:var(--mut)">₹</span><input id="cc" type="number" inputmode="numeric" min="${CMIN*RATE}" max="${CMAX*RATE}" step="5000" value="${(S.custom||CMIN)*RATE}" aria-label="Amount in rupees" style="text-align:center;font-size:20px;font-weight:700;width:100%"></div><button class="btn ghost" data-cstep="500" aria-label="More" style="min-width:48px">+</button></div>
+  <div class="chips" style="margin-top:10px">${[5000,10000,25000,50000].map(v=>`<button data-cset="${v}">${inr(v*RATE)}</button>`).join('')}</div>
+  <p class="sm mut" style="margin-top:6px;text-align:center">Minimum ₹50,000 · steps of ₹5,000</p><p class="price" style="margin-top:12px" id="cprice">${inr((S.custom||CMIN)*RATE)}</p>
+  <p style="margin-top:4px"><b id="ctotal">${(S.custom||CMIN)+cbonus(S.custom||CMIN)} credits</b></p>
+  <ul><li id="cphotos">Up to ${Math.floor(((S.custom||CMIN)+cbonus(S.custom||CMIN))/COST['4K'])} photos at 4K</li><li>Priority generation and free human touch-ups on 20 images</li></ul>
+  <button class="btn gld full" data-buy="Custom" id="cbuy">Buy ${(S.custom||CMIN)+cbonus(S.custom||CMIN)} credits</button>
+  <p class="sm mut" style="margin-top:10px;text-align:center">Need more than ${inr(CMAX*RATE)} or a team plan? <button class="link sm" id="csales">Talk to us</button></p></div>
+ <div class="card" style="padding:16px"><h3>What things cost</h3>
+  <table style="margin-top:8px"><tr><th>Action</th><th class="r">Credits</th><th class="r">Price</th></tr>
+  ${[['Photo at 1K',5],['Photo at 2K',7],['Photo at 4K',12],['High effort (extra)',2],['Scene, lighting, filters',0],['Upscale x2',3],['Fix with AI',5],['Fix with human',8]].map(([a,c])=>`<tr><td>${a}</td><td class="r">${c}</td><td class="r">${inr(c*RATE)}</td></tr>`).join('')}
+  </table><p class="note">Placeholder prices for the prototype. Final rates to be confirmed.</p></div>
+ <div class="card" style="padding:16px;background:var(--soft)"><h3>Need 500+ images?</h3><p class="mut sm" style="margin:6px 0 12px">Get custom rates and a dedicated team.</p><button class="btn ghost full" id="dfy">Talk to sales</button></div>
+</section>`;
+
+V.profile=()=>`<section class="pad stack">
+ <div class="row"><span class="av" style="width:60px;height:60px;font-size:22px">${esc(S.user.name[0])}</span><div><h2>${esc(S.user.name)}</h2><p class="mut sm">${esc(S.user.email)} · ${esc(S.role||'Member')}</p></div></div>
+ <div class="card row" style="padding:14px"><span class="coin" style="width:30px;height:30px"></span><b style="flex:1">${S.credits} credits</b><button class="btn gld" style="min-height:40px" data-go="pricing">Top up</button></div>
+ <div class="card">${[['brandset','Brand details','Name, logo, watermark'],['effortset','Default effort',S.effort],['shopset','Shopify',S.shopify?'Connected':'Not connected'],['txset','Purchase history',S.tx.length+' payments'],['themeset','Appearance',S.theme||'System'],['helpset','Help & support','Chat, WhatsApp, email']].map(([k,a,b],i)=>`<button class="opt" style="border:0;border-radius:0;margin:0;${i?'border-top:1px solid var(--line)':''}" data-set="${k}"><b>${a}</b><span class="mut sm">${esc(b)}</span><span class="mut">›</span></button>`).join('')}</div>
+ <button class="btn ghost full" id="out" style="color:var(--rose)">Sign out</button>
+ <p class="note">Prototype v1</p>
+</section>`;
+
+/* ---------- sheets ---------- */
+const GUIDE=[
+ ['Your photo in. Campaign shot out.','Six quick tips for the best results.',null],
+ ['One piece per photo','Shoot a single piece, or a matching pair of earrings, filling most of the frame.',['necklace','marble','One piece, centred','bracelet','sand','Many pieces, cluttered']],
+ ['Light changes everything','Daylight near a window gives true metal and stone colour.',['earring','pearl','Bright light. Sharp result.','earring','noir','Dim light. Dull result.']],
+ ['Blur changes your design','A blurry photo makes the AI guess, and guesses change details.',['ring','marble','Clear photo. Correct design.','ring','marble','Blurry photo. Wrong design.']],
+ ['Avoid these inputs','No screenshots, text overlays, packaging or bundles of pieces.',['pendant','velvet','Clean original photo','pendant','gold','Screenshot or packet']],
+ ['You are ready','Good photos in, great photos out.',null]];
+function guide(i){
+ const [t,d,c]=GUIDE[i];
+ const box=(j,b,cap,ok)=>`<figure style="margin:0"><div class="im" style="border:2px solid ${ok?'var(--ok)':'var(--rose)'};aspect-ratio:1;border-radius:14px;overflow:hidden;position:relative;${ok?'':i===3?'filter:blur(2.5px)':i===2?'filter:brightness(.45)':''}">${art(b,j,'14%')}${!ok&&i===4?'<span style="position:absolute;inset:auto 8px 8px;background:rgba(0,0,0,.6);color:#fff;font-size:11px;padding:4px 6px;border-radius:6px">Flat 30% off · Order now</span>':''}</div><figcaption class="sm" style="margin-top:6px"><b style="color:${ok?'var(--ok)':'var(--rose)'}">${ok?'✓':'✕'}</b> ${cap}</figcaption></figure>`;
+ openSheet(`<p class="sm mut" style="text-align:right">${i+1} / ${GUIDE.length}</p>
+ <div style="min-height:300px;display:flex;flex-direction:column;justify-content:center">
+ ${i===0?`<div style="height:150px;position:relative;border-radius:18px;overflow:hidden;margin-bottom:16px">${ph('p_velvet')}</div>`:''}
+ <h2 style="text-align:center">${t}</h2><p class="mut" style="text-align:center;margin:8px 0 16px">${d}</p>
+ ${c?`<div class="grid2">${box(c[0],c[1],c[2],1)}${box(c[3],c[4],c[5],0)}</div>`:''}
+ ${i===5?`<label class="check" style="justify-content:center"><input type="checkbox" id="gok"> I understand bad photos give bad results.</label>`:''}
+ </div>
+ <div class="dots">${GUIDE.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div>
+ <div class="row" style="margin-top:16px">${i?`<button class="btn ghost" data-gd="${i-1}">Back</button>`:'<span class="sp"></span>'}<button class="btn pri" style="flex:1" ${i===5?'id="gdone" disabled':`data-gd="${i+1}"`}>${i===0?'Show me':i===5?"Let's go":'Next'}</button></div>`);
+}
+function effortSheet(){openSheet(`<h2>Low or high effort?</h2><p class="mut" style="margin:8px 0 14px">High effort tries harder for a better image. It takes longer and uses 2 more credits.</p>
+ ${['Low','High'].map(e=>`<button class="opt ${S.effort===e?'on':''}" data-effs="${e}"><b>${e} effort</b><span class="mut sm">${e==='Low'?'Fast, standard credits':'+2 credits, best detail'}</span></button>`).join('')}
+ <p class="sm mut" style="margin-top:12px">You can change this any time in the studio.</p>
+ <label class="check" style="margin-top:12px"><input type="checkbox" checked id="dsa"> Don't show this again</label>
+ <button class="btn pri full" style="margin-top:14px" id="effok">Continue</button>`)}
+const CMIN=5000,CMAX=200000;
+const cbonus=c=>0;
+const getPack=name=>name==='Custom'?['Custom',S.custom||CMIN,cbonus(S.custom||CMIN)]:PACKS.find(x=>x[0]===name);
+function buySheet(name){const p=getPack(name);const amt=p[1]*RATE,gst=Math.round(amt*.18);
+ openSheet(`<h2>Checkout</h2><div class="card" style="padding:14px;margin-top:12px"><div class="row"><b style="flex:1">${p[0]} pack</b><span>${p[1]+p[2]} credits</span></div>
+ <table style="margin-top:8px"><tr><td>Price</td><td class="r">${inr(amt)}</td></tr><tr><td>GST 18%</td><td class="r">${inr(gst)}</td></tr><tr><td><b>Total</b></td><td class="r"><b>${inr(amt+gst)}</b></td></tr></table></div>
+ <p class="label" style="margin-top:14px">Pay with</p>
+ ${['UPI','Card','Net banking'].map((m,i)=>`<button class="opt ${i?'':'on'}" data-pm="${m}"><b>${m}</b><span class="mut sm">${['GPay, PhonePe, Paytm','Visa, Mastercard, RuPay','All major banks'][i]}</span></button>`).join('')}
+ <input type="text" placeholder="Coupon code" style="margin-top:12px" id="cpn">
+ <button class="btn gld full" style="margin-top:14px" data-pay="${p[0]}">Pay ${inr(amt+gst)}</button><p class="note">Secure payment by Razorpay.</p>`)}
+function dfySheet(){openSheet(`<h2>Done for you</h2><p class="mut" style="margin:8px 0 14px">For large catalogues and campaigns, our creative team plans and delivers the whole shoot.</p>
+ <button class="opt" id="call"><span style="color:var(--gold)">${icon.gem}</span><b>Call our AI concierge</b><span class="mut sm">Instant</span></button>
+ <p class="label" style="margin-top:16px">Or request a callback</p>
+ <div class="stack" style="margin-top:8px"><input type="text" placeholder="Brand name" id="bn"><input type="tel" placeholder="WhatsApp number" id="wn"><select id="qty"><option>50 to 200 pieces</option><option>200 to 1,000 pieces</option><option>1,000+ pieces</option></select><textarea placeholder="Tell us about the campaign (optional)"></textarea><button class="btn pri full" id="cb">Request callback</button></div>`)}
+function callSheet(){openSheet(`<div style="text-align:center;padding:20px 0"><div class="orb" style="width:120px;height:120px"><div style="width:104px;height:104px;color:var(--gold)">${icon.gem}</div></div><h2>Concierge</h2><p class="mut" id="ct">Connecting…</p>
+ <div class="card" style="padding:14px;margin-top:18px;text-align:left" id="cl"><p class="sm mut">Live transcript will appear here.</p></div>
+ <button class="btn full" style="margin-top:18px;background:var(--rose);color:#fff" id="hang">End call</button></div>`);
+ const lines=['Namaste! I can help plan a large shoot. How many pieces do you have?','Got it. Do you want model shots, product shots or both?','Perfect. I will send a quote on WhatsApp within the hour.'];let k=0;
+ setTimeout(()=>{const c=$('#ct');if(c)c.textContent='00:0'+(k+1)+' · Connected'},1200);
+ callSheet.t=setInterval(()=>{const c=$('#cl');if(!c||k>=lines.length){clearInterval(callSheet.t);return}if(!k)c.innerHTML='';c.insertAdjacentHTML('beforeend',`<p class="sm" style="margin-top:6px"><b style="color:var(--gold)">Concierge:</b> ${lines[k++]}</p>`)},1800)}
+function upSheet(){const r=S.result;openSheet(`<h2>Upscale</h2><p class="mut" style="margin:6px 0 10px">Pick a size. Upscaling starts right away.</p>
+ ${[[2,3],[3,8],[4,15],[5,25],[6,30]].map(([x,c])=>{const b={'1K':1024,'2K':1792,'4K':3584}[r.res]*x;const [w,h]=r.ratio.split(':').map(Number);return `<button class="opt" data-up="${x}" data-c="${c}"><b>×${x}</b><span class="mut sm">${b} × ${Math.round(b*h/w)}</span><span class="row sm"><span class="coin" style="width:12px;height:12px"></span>${c}</span></button>`}).join('')}`)}
+function fixAI(){openSheet(`<h2>Fix with AI</h2><p class="mut" style="margin:6px 0 12px">Describe what to change. The jewellery stays the same.</p>
+ <div class="chips" style="flex-wrap:wrap">${['Warmer light','Change background','Remove reflection','Closer crop','Softer shadows'].map(t=>`<button data-sug="${t}">${t}</button>`).join('')}</div>
+ <textarea id="fx" style="margin-top:12px" placeholder="e.g. make the background a deep maroon velvet"></textarea><button class="btn gld full" style="margin-top:12px" id="fxgo">Fix it · 5 credits</button>`)}
+function fixHuman(){openSheet(`<h2>Fix with human</h2><p class="mut" style="margin:6px 0 12px">Our retouch team corrects stones, metal colour and details. Delivered within 24 hours.</p>
+ <textarea placeholder="What should our team fix?"></textarea><button class="btn pri full" style="margin-top:12px" id="fhgo">Send to retouch · 8 credits</button>`)}
+function shopSheet(){openSheet(S.shopify?`<h2>Send to Shopify</h2><p class="mut" style="margin:6px 0 12px">Choose the product this image belongs to.</p>${['Kundan bridal set','Rose gold drop earrings','Solitaire ring 1ct'].map((p,i)=>`<button class="opt ${i?'':'on'}" data-sp><b>${p}</b><span class="mut sm">Live</span></button>`).join('')}<button class="btn pri full" style="margin-top:14px" id="spgo">Add image to product</button>`:`<h2>Connect Shopify</h2><p class="mut" style="margin:6px 0 12px">Link your store once, then send images to products in one tap.</p><input type="text" placeholder="yourstore.myshopify.com" id="sd"><button class="btn pri full" style="margin-top:12px" id="spc">Connect store</button>`)}
+function lowSheet(){openSheet(`<h2>Not enough credits</h2><p class="mut" style="margin:6px 0 14px">This photoshoot needs ${cost()} credits. You have ${S.credits}.</p><button class="btn gld full" id="tp">Top up credits</button>${S.res!=='1K'&&S.credits>=COST['1K']?`<button class="btn ghost full" style="margin-top:10px" id="lowres">Switch to 1K (${COST['1K']} credits)</button>`:''}`)}
+function setSheet(k){
+ if(k==='themeset')return openSheet(`<h2>Appearance</h2>${['System','Light','Dark'].map(t=>`<button class="opt ${(S.theme||'System')===t?'on':''}" data-th="${t}"><b>${t}</b></button>`).join('')}`);
+ if(k==='effortset')return effortSheet();
+ if(k==='shopset')return shopSheet();
+ if(k==='txset')return openSheet(`<h2>Purchase history</h2>${S.tx.length?`<table style="margin-top:10px">${S.tx.map(t=>`<tr><td>${t.d}<br><span class="sm mut">${t.n} · ${t.c} credits</span></td><td class="r">${inr(t.a)}</td></tr>`).join('')}</table>`:'<p class="mut" style="margin-top:10px">No purchases yet.</p>'}`);
+ if(k==='brandset')return openSheet(`<h2>Brand details</h2><div class="stack" style="margin-top:12px"><input type="text" value="${esc(S.brand||'')}" placeholder="Brand name" id="bnm"><label class="drop" style="padding:18px"><b>Upload logo</b><p class="mut sm">Used for watermarks</p><input type="file" class="hide" accept="image/*"></label><label class="check"><input type="checkbox"> Add my watermark to downloads</label><button class="btn pri full" id="bsave">Save</button></div>`);
+ openSheet(`<h2>Help &amp; support</h2><p class="mut" style="margin:6px 0 12px">We usually reply within 2 hours, Monday to Saturday.</p><button class="opt" data-t="Chat opens in the full version"><b>Chat with us</b></button><button class="opt" data-t="WhatsApp support: +91 90000 00000 (sample)"><b>WhatsApp</b></button><button class="opt" data-t="Email: hello@prototype.example"><b>Email</b></button>`);
+}
+
+
+/* ---------- generate ---------- */
+function generate(){
+ if(S.credits<cost())return lowSheet();
+ const real=window.PV1?PV1.start():null;if(!real)S.credits-=cost();S.step='gen';render();
+ const msgs=S.mode==='cad'?['Reading your CAD…','Building the 3D shape…','Applying '+S.metal+'…','Setting '+S.stone.toLowerCase()+'…','Lighting the scene…','Almost there…']:[`Reading your ${single()}…`,'Locking stones and settings…',S.mode==='model'?'Placing jewellery on model…':'Building the set…',S.mode==='model'&&S.scene&&!(S.pick&&S.pick.id==='own'&&S.ownMode==='keep')?'Moving to '+S.scene.name+'…':'Setting up '+LIGHTS[S.light][0].toLowerCase()+'…','Colour grading: '+GRADES[S.grade][0].toLowerCase()+'…',...(S.brand?['Matching brand colour '+S.brand+'…']:[]),'Refining the details…','Almost there…'];
+ if(S.brief||S.ref)msgs.splice(2,0,S.ref?'Studying your reference…':'Reading your brief…');
+ let p=0;clearInterval(generate.t);
+ generate.t=setInterval(()=>{p+=1;const b=$('#gbar'),m=$('#gmsg');if(b)b.style.width=(real?Math.min(real.done?100:95,p*100/(12+p*.6)):Math.min(100,p*100/12))+'%';if(m)m.textContent=msgs[Math.min(msgs.length-1,Math.floor(p/(real?4:2)))];
+  if(real&&real.error){clearInterval(generate.t);return PV1.failed(real)}
+  if(p>=12&&(!real||real.done)){clearInterval(generate.t);const r={id:'g'+Date.now(),mode:S.mode,out:S.cadOut||'product',metal:S.metal,stone:S.stone,pick:S.pick,upload:S.upload,res:S.res,ratio:S.ratio,up:1,cat:catName(),ref:S.ref,refUse:{...S.refUse},brief:S.brief,scene:S.scene||(S.mode==='model'&&!(S.pick&&S.pick.id==='own'&&S.ownMode==='keep')?autoScene(S):null),auto:!S.scene,enh:S.enh,enhBg:S.enhBg,light:S.light,grade:S.grade,frame:S.frame,own:S.own,ownMode:S.ownMode,brand:S.brand,brandUse:S.brandUse,...(real?{id:real.jobId,output:real.output}:{})};S.result=r;S.gallery.unshift(r);
+   const fin=4;if(location.hash.startsWith('#studio')&&S.step==='gen'){S.step=fin;setStep(fin)}else{toast('Your photoshoot is ready in Gallery')}}},450);
+}
+
+/* ---------- render & routing ---------- */
+const NEED_AUTH=['dashboard','categories','studio','gallery','profile','onboarding'];
+function render(){
+ let r=(location.hash||'#home').slice(1);
+ closeSheet();
+ const h='#'+r;if(STACK[STACK.length-2]===h)STACK.pop();else if(STACK[STACK.length-1]!==h)STACK.push(h);
+ if(r==='create'){r=S.user?'dashboard':'login'}
+ if(r.startsWith('studio')){const m=STEPH();let n=+Object.keys(m).find(k=>m[k]===r)||1;const last=4;
+  if(n===last&&!S.result)n=1;
+  if(S.step==='gen'&&n===last-1){}else S.step=n;
+  if(S.mode==='cad'&&n>1&&!(S.cadViews||{}).Front)S.step=1;
+  if(S.mode!=='cad'&&n>1&&n<last&&!S.upload)S.step=1;
+  else if(S.mode!=='cad'&&n===3&&!S.pick)S.step=2;
+  r='studio'}
+ if(!V[r])r='home';
+ if(NEED_AUTH.includes(r)&&!S.user)r='login';
+ if(S.user&&!S.role&&r!=='onboarding')r='onboarding';
+ if(r==='studio'&&!S.cat&&S.mode!=='cad')r='dashboard';
+ topbar(r);
+ const same=render.h===location.hash,y=window.scrollY,hx=[...document.querySelectorAll('#view .hrow,#view .chips')].map(e=>e.scrollLeft);render.h=location.hash;
+ document.body.dataset.r=r;
+ $('#view').innerHTML=V[r]();
+ $('#tabs').classList.toggle('hide',!S.user||r==='onboarding');
+ document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.go===r||(r==='categories'||r==='studio')&&b.dataset.go==='create'));
+ if(same){window.scrollTo(0,y);document.querySelectorAll('#view .hrow,#view .chips').forEach((e,i)=>{if(hx[i])e.scrollLeft=hx[i]})}else window.scrollTo(0,0);
+ after(r);
+}
+function after(r){
+ {const k=r+':'+S.step;if(r==='studio'&&S.mode!=='cad'&&S.step===1&&S.lastK!==k)setTimeout(()=>{if(S.step===1&&document.body.dataset.r==='studio')guide(0)},300);S.lastK=k}
+ const rf=$('#ref');if(rf)rf.onchange=e=>readFile(e.target.files[0],u=>{S.ref=u;S.refUse=S.mode==='model'||S.mode==='cad'&&S.cadOut==='model'?{pose:1,styling:1,env:1}:{bg:1,props:1,angle:1};render();toast('Reference added')});
+ const cc=$('#cc');if(cc)cc.oninput=()=>{const v=Math.min(CMAX,Math.max(0,Math.floor((+cc.value||0)/RATE))),b=cbonus(v);$('#cbuy').disabled=v<CMIN;$('#cprice').textContent=inr(v*RATE);$('#ctotal').textContent=(v+b)+' credits';$('#cphotos').textContent='Up to '+Math.floor((v+b)/COST['4K'])+' photos at 4K';$('#cbuy').textContent='Buy '+(v+b)+' credits'};
+ const bf=$('#brief');if(bf)bf.oninput=()=>{S.brief=bf.value};
+ const bc=$('#bcol'),bh=$('#bhex');if(bc){const live=h=>{S.brand=h;bh.value=h;bh.classList.remove('bad');const st=$('.stage');if(st){const ov=st.querySelector('.brandov'),n=brandOv(S);if(ov)ov.outerHTML=n;else st.insertAdjacentHTML('beforeend',n)}};bc.oninput=()=>live(normHex(bc.value));bc.onchange=()=>{S.brand=normHex(bc.value);render()};
+  bh.oninput=()=>{const v=bh.value.trim();if(okHex(v)){bc.value=normHex(v).toLowerCase();live(normHex(v))}else bh.classList.toggle('bad',v.length>0)};bh.onchange=()=>{const v=bh.value.trim();if(okHex(v)){S.brand=normHex(v);render()}else if(!v){S.brand=null;render()}}}
+ const f=$('#file');if(f){f.onchange=e=>readFile(e.target.files[0],u=>{S.upload=u;render()})}
+ const d=$('#drop');if(d){d.ondragover=e=>{e.preventDefault();d.classList.add('hov')};d.ondragleave=()=>d.classList.remove('hov');d.ondrop=e=>{e.preventDefault();readFile(e.dataTransfer.files[0],u=>{S.upload=u;render()})}}
+ const o=$('#own');if(o)o.onchange=e=>readFile(e.target.files[0],u=>{S.own=u;BG.custom=`url(${u}) center/cover`;S.pick=S.mode==='model'||S.mode==='cad'&&S.cadOut==='model'?{id:'own',bg:'custom',name:'Your model'}:{id:'ownset',bg:'custom',name:'Your inspiration'};render();toast(S.mode==='model'?'Your model is selected':'Your inspiration is selected')});
+ document.querySelectorAll('[data-view]').forEach(i=>i.onchange=e=>readFile(e.target.files[0],u=>{S.cadViews[i.dataset.view]=u;if(i.dataset.view==='Front')S.upload=u;render()}));
+ const cr=$('#cmpr');if(cr)cr.oninput=()=>{S.cmp=+cr.value;$('.cmp .l').style.clipPath=`inset(0 ${100-S.cmp}% 0 0)`;$('.cmp .hd').style.left=S.cmp+'%'};
+ const ph=$('#ph');if(ph)ph.oninput=()=>ph.value=ph.value.replace(/\D/g,'');
+ const tos=$('#tos');if(tos)tos.onchange=chk;
+ ['ratio','res'].forEach(k=>{const s=$('#'+k);if(s)s.onchange=()=>{S[k]=s.value;render();if(k==='ratio'){const st=$('.stage');if(st)st.scrollIntoView({behavior:'smooth',block:'center'})}}});
+}
+const chk=()=>{const c=$('#cont');if(c)c.disabled=!(S.role&&$('#tos').checked)};
+function readFile(file,cb){if(!file||!file.type.startsWith('image/'))return toast('Please choose an image file');const fr=new FileReader();fr.onload=()=>cb(fr.result);fr.readAsDataURL(file)}
+const SAMPLE={necklace:'b_choker',earring:'s_drops',ring:'u_ring',bracelet:'c_bracelet',bangle:'c_bangle',pendant:'u_pendant',watch:'u_ring'};
+function cadImg(){const c=document.createElement('canvas');c.width=c.height=600;const x=c.getContext('2d');const img=new Image();return new Promise(res=>{img.onload=()=>{x.drawImage(img,60,90,480,384);res(c.toDataURL('image/png'))};img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(J[(S.cat&&S.cat[1])||'ring'].replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ').replace('width="100%" height="100%"','width="200" height="160"'))})}
+function sampleImg(){return Promise.resolve('img/'+(SAMPLE[(S.cat&&S.cat[1])||'ring']||'u_ring')+'.jpg')}
+function login(name,email){S.user={name,email};S.credits=FREE;toast('Signed in. '+FREE+' free credits added');goRep(S.role?'dashboard':'onboarding')}
+
+/* ---------- events ---------- */
+document.addEventListener('click',async e=>{
+ const t=e.target.closest('button,a,[data-go]');if(!t)return;const d=t.dataset;if(window.PV1&&PV1.click(t,d,e))return;
+ if(d.t){e.preventDefault();return toast(d.t)}
+ if(d.back!==undefined){closeSheet();return goBack()}
+ if(d.go){closeSheet();if(d.go==='create'&&S.user){S.mode=S.mode==='cad'?'product':S.mode}return go(d.go)}
+ if(t.id==='g')return openSheet(`<h3 style="text-align:center">Choose an account</h3><p class="mut sm" style="text-align:center;margin:4px 0 10px">to continue to Prototype v1</p>${[['Uday','uday@example.com'],['Add another account','']].map(([n,m],i)=>`<button class="opt" data-acc="${n}|${m}"><span class="av" style="width:32px;height:32px">${i?'+':n[0]}</span><b>${n}</b><span class="mut sm">${m}</span></button>`).join('')}<p class="note">Sign in with your Google account.</p>`);
+ if(d.acc){closeSheet();const [n,m]=d.acc.split('|');return login(m?n:'Guest Jeweller',m||'guest@example.com')}
+ if(t.id==='otp'){const v=$('#ph').value;if(v.length!==10)return toast('Enter a 10 digit mobile number');return openSheet(`<h2>Enter OTP</h2><p class="mut" style="margin:6px 0 14px">Sent to +91 ${v.slice(0,5)} ${v.slice(5)}. Use any 4 digits.</p><input type="tel" maxlength="4" inputmode="numeric" id="code" placeholder="••••" style="font-size:24px;letter-spacing:12px;text-align:center"><button class="btn pri full" style="margin-top:14px" id="vf">Verify</button><button class="link sm" style="margin-top:12px;display:block;width:100%" data-t="OTP resent">Resend OTP in 30s</button>`)}
+ if(t.id==='vf'){if(($('#code').value||'').length<4)return toast('Enter the 4 digit code');closeSheet();return login('Jeweller','+91 phone user')}
+ if(d.role){S.role=d.role;document.querySelectorAll('.who').forEach(b=>b.classList.toggle('on',b===t));return chk()}
+ if(t.id==='cont'){toast('Welcome to Prototype v1');return goRep('dashboard')}
+ if(d.effs){S.effort=d.effs;document.querySelectorAll('[data-effs]').forEach(b=>b.classList.toggle('on',b===t));return}
+ if(t.id==='effok'){closeSheet();if(location.hash==='#profile')render();return toast('Effort set to '+S.effort)}
+ if(d.mode){S.mode=d.mode;S.cat=null;if(d.mode==='cad'){S.step=1;S.ref=null;S.refUse={};S.brief='';S.cadViews={};S.metal='Yellow gold';S.stone='Diamond';S.finish='High polish';S.cadOut='product';S.upload=null;S.pick=null;S.lib='library';S.filter='All';return go('studio')}return go('categories')}
+ if(d.cat){S.cat=CATS[+d.cat];S.step=1;S.ref=null;S.refUse={};S.brief='';S.cadViews={};S.metal='Yellow gold';S.stone='Diamond';S.finish='High polish';S.cadOut='product';S.upload=null;S.pick=null;S.lib='library';S.filter='All';return go('studio')}
+ if(d.seg){const wasRes=S.step===4;S.ref=null;S.refUse={};S.brief='';S.mode=d.seg;S.pick=null;S.filter='All';if(wasRes)return setStep(1);return render()}
+ if(d.eff){S.effort=d.eff;return render()}
+ if(t.id==='guide')return guide(0);
+ if(d.gd)return guide(+d.gd);
+ if(t.id==='gdone'){closeSheet();return toast('Great, add your photo')}
+ if(t.id==='cadsample'){const u=await cadImg();S.cadViews={Front:u,Side:u};S.upload=u;return render()}
+ if(t.id==='cadclear'){S.cadViews={};S.upload=null;return render()}
+ if(t.id==='cadnext')return setStep(2);
+ if(t.id==='cadnext2'){S.cnote=($('#cnote')||{}).value||'';S.pick=null;S.filter='All';return setStep(3)}
+ if(t.id==='cadback')return goBack();
+ if(t.id==='cadback2')return goBack();
+ if(d.metal){S.metal=d.metal;return render()}
+ if(d.stone){S.stone=d.stone;return render()}
+ if(d.finish){S.finish=d.finish;return render()}
+ if(d.cout){S.cadOut=d.cout;S.pick=null;S.filter='All';return render()}
+ if(d.remetal){if(d.remetal===S.result.metal)return;S.metal=d.remetal;return generate()}
+ if(t.id==='cadnew'){S.cadViews={};S.upload=null;S.pick=null;S.result=null;return setStep(1)}
+ if(t.id==='sample'){S.upload=await sampleImg();return render()}
+ if(t.id==='rm'){S.upload=null;return render()}
+ if(t.id==='next')return setStep(2);
+ if(t.id==='next2')return setStep(3);
+ if(d.ru){S.refUse[d.ru]=S.refUse[d.ru]?0:1;return render()}
+ if(d.bs){S.brief=(S.brief?S.brief.replace(/[ ,.]+$/,'')+'. ':'')+d.bs;return render()}
+ if(t.id==='refrm'){S.ref=null;S.refUse={};return render()}
+ if(d.enh!==undefined){S.enh=!S.enh;return render()}
+ if(d.ebg){S.enhBg=d.ebg;return render()}
+ if(d.eo){S.eo[d.eo]=S.eo[d.eo]?0:1;return render()}
+ if(d.scene){S.scene=d.scene==='auto'?null:SCENES.find(x=>x.id===d.scene);return render()}
+ if(d.sf){S.sfilter=d.sf;return render()}
+ if(d.ratio){S.ratio=d.ratio;return render()}
+ if(d.bsw){S.brand=d.bsw==='none'?null:d.bsw;return render()}
+ if(d.buse){S.brandUse=d.buse;return render()}
+ if(d.light){S.light=d.light;return render()}
+ if(d.grade){S.grade=d.grade;return render()}
+ if(d.s3){S.s3=d.s3;return render()}if(d.frame){S.frame=d.frame;return render()}
+ if(d.own){S.ownMode=d.own;return render()}
+ if(t.id==='back')return goBack();
+ if(d.lib){S.lib=d.lib;return render()}
+ if(d.f){S.filter=d.f;return render()}
+ if(d.pick){const l=(S.mode==='model'||S.mode==='cad'&&S.cadOut==='model')?MODELS:INSP;S.pick=l.find(x=>x.id===d.pick);return render()}
+ if(t.id==='gen'||t.id==='var')return generate();
+ if(t.id==='keep'){S.cat=null;return go('dashboard')}
+ if(t.id==='new'){S.upload=null;S.pick=null;S.result=null;return setStep(1)}
+ if(t.id==='ups')return upSheet();
+ if(d.up){const c=+d.c;if(S.credits<c){closeSheet();return lowSheet()}S.credits-=c;S.result.up=+d.up;closeSheet();toast('Upscaled ×'+d.up+'. '+c+' credits used');return render()}
+ if(t.id==='dl')return toast('Download started: prototype_'+single()+'_'+S.result.res+'.jpg (prototype)');
+ if(t.id==='wa')return toast('WhatsApp share opens in the full version');
+ if(t.id==='shop')return shopSheet();
+ if(t.id==='spc'){if(!$('#sd').value.trim())return toast('Enter your store address');S.shopify=true;closeSheet();toast('Shopify store connected');return render()}
+ if(d.sp!==undefined){document.querySelectorAll('[data-sp]').forEach(b=>b.classList.toggle('on',b===t));return}
+ if(t.id==='spgo'){closeSheet();return toast('Image added to your Shopify product')}
+ if(t.id==='fixa')return fixAI();
+ if(d.sug){const x=$('#fx');x.value=(x.value?x.value+', ':'')+d.sug.toLowerCase();return}
+ if(t.id==='fxgo'){if(S.credits<FIXA){closeSheet();return toast('Not enough credits. Top up first')}S.credits-=FIXA;closeSheet();toast('AI fix applied. '+FIXA+' credits used');return render()}
+ if(t.id==='fixh')return fixHuman();
+ if(t.id==='fhgo'){if(S.credits<FIXH){closeSheet();return toast('Not enough credits. Top up first')}S.credits-=FIXH;closeSheet();toast('Sent to our retouch team. Ready within 24 hours');return render()}
+ if(t.id==='dfy')return dfySheet();
+ if(t.id==='call')return callSheet();
+ if(t.id==='hang'){clearInterval(callSheet.t);closeSheet();return toast('Call ended. Summary sent to WhatsApp')}
+ if(t.id==='cb'){if(!$('#bn').value.trim()||$('#wn').value.replace(/\D/g,'').length<10)return toast('Add your brand name and a 10 digit number');closeSheet();return toast('Thanks! Our team will call you within 2 hours')}
+ if(d.cstep||d.cset){S.custom=Math.min(CMAX,Math.max(CMIN,d.cset?+d.cset:(S.custom||CMIN)+(+d.cstep)));return render()}
+ if(t.id==='csales')return toast('Thanks. Our team will call you within one working day');
+ if(d.buy){if(!S.user)return go('login');if(d.buy==='Custom'){const v=Math.floor(+(($('#cc')||{}).value||0)/RATE);if(!v||v<CMIN)return toast('Minimum custom pack is '+inr(CMIN*RATE));S.custom=Math.min(CMAX,v)}return buySheet(d.buy)}
+ if(d.pm){document.querySelectorAll('[data-pm]').forEach(b=>b.classList.toggle('on',b===t));return}
+ if(d.pay){const p=getPack(d.pay);t.disabled=true;t.textContent='Processing…';return setTimeout(()=>{S.credits+=p[1]+p[2];S.tx.unshift({d:new Date().toLocaleDateString('en-IN'),n:p[0],c:p[1]+p[2],a:Math.round(p[1]*RATE*1.18)});openSheet(`<div style="text-align:center;padding:20px 0"><div style="width:80px;height:80px;border-radius:50%;background:var(--ok);color:#fff;font-size:40px;display:grid;place-items:center;margin:0 auto 16px">✓</div><h2>Payment successful</h2><p class="mut" style="margin:8px 0 18px">${p[1]+p[2]} credits added. Balance: ${S.credits} credits.</p><button class="btn pri full" ${S.cat?'data-back':'data-go="dashboard"'}>${S.cat?'Back to studio':'Start creating'}</button></div>`);topbar(location.hash.slice(1))},1400)}
+ if(t.id==='tp'){closeSheet();return go('pricing')}
+ if(t.id==='lowres'){S.res='1K';closeSheet();return render()}
+ if(d.open){S.result=S.gallery.find(g=>g.id===d.open);S.mode=S.result.mode;S.pick=S.result.pick;S.upload=S.result.upload;S.res=S.result.res;S.ratio=S.result.ratio;S.cat=S.cat||CATS[0];S.cadOut=S.result.out;S.metal=S.result.metal;S.stone=S.result.stone;return setStep(4)}
+ if(d.gf){S.gf=d.gf;return render()}
+ if(d.set)return setSheet(d.set);
+ if(d.th){setTheme(d.th);closeSheet();return render()}if(t.id==='thtog'){setTheme(isDark()?'Light':'Dark');return render()}
+ if(t.id==='bsave'){S.brand=$('#bnm').value;closeSheet();return toast('Brand details saved')}
+ if(t.id==='out'){S.user=null;S.role=null;S.gallery=[];S.effortAsked=false;S.guideSeen=false;toast('Signed out');STACK.length=0;return goRep('home')}
+});
+document.addEventListener('change',e=>{if(e.target.id==='gok'){const b=$('#gdone');if(b)b.disabled=!e.target.checked}});
+addEventListener('hashchange',render);
+addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+window.PV1APP={S,render,go,goRep,toast,openSheet,closeSheet,setStep,getPack,catName,autoScene,cost,inr,MPH,STACK:typeof STACK!=='undefined'?STACK:[]};
+window.PV1&&PV1.boot?PV1.boot():render();
+}
+
+/* mouse: wheel and drag scroll sideways on option rows */
+document.addEventListener('wheel',e=>{const r=e.target.closest&&e.target.closest('.hrow,.chips,.hscroll');if(!r||r.scrollWidth<=r.clientWidth+2||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;const max=r.scrollWidth-r.clientWidth;if((e.deltaY<0&&r.scrollLeft<=0)||(e.deltaY>0&&r.scrollLeft>=max-1))return;r.scrollLeft+=e.deltaY;e.preventDefault()},{passive:false});
+(()=>{let r=null,x0=0,s0=0,moved=false;document.addEventListener('mousedown',e=>{const t=e.target.closest&&e.target.closest('.hrow,.chips,.hscroll');if(!t||t.scrollWidth<=t.clientWidth+2)return;r=t;x0=e.clientX;s0=t.scrollLeft;moved=false});document.addEventListener('mousemove',e=>{if(!r)return;const dx=e.clientX-x0;if(Math.abs(dx)>5){moved=true;r.classList.add('drag')}if(moved){r.scrollLeft=s0-dx;e.preventDefault()}});document.addEventListener('mouseup',()=>{if(r){r.classList.remove('drag');if(moved){const k=ev=>{ev.stopPropagation();ev.preventDefault()};document.addEventListener('click',k,{capture:true,once:true});setTimeout(()=>document.removeEventListener('click',k,{capture:true}),50)}}r=null})})();
+</script>
+</body>
+</html>
