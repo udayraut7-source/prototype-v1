@@ -318,6 +318,205 @@ input[type=range]{width:100%;accent-color:var(--gold)}
 .thb{width:36px;padding:0;justify-content:center;flex:none}
 .top .btn{white-space:nowrap;flex:none}
 @media(max-width:420px){.top{gap:6px;padding:12px}.top .logo{font-size:19px}}
+
+/* =====================================================================
+   MAISON LAYER: the same emerald, champagne, Marcellus and Manrope,
+   finished like a jeweller's private salon. Gold hairlines, velvet depth,
+   foil accents, quiet motion. Everything below refines what is above.
+   ===================================================================== */
+:root{
+ --foil:linear-gradient(135deg,#F8EAC4 0%,#E6C98E 24%,#C9A35C 50%,#9C7A35 74%,#E3C688 100%);
+ --foild:linear-gradient(120deg,#A98336 0%,#C9A35C 40%,#8E6A26 75%,#B8904A 100%);
+ --hair:color-mix(in srgb,var(--gold) 34%,var(--line));
+ --hair2:color-mix(in srgb,var(--gold) 60%,transparent);
+ --ease:cubic-bezier(.22,.8,.24,1);
+ --lift:0 1px 2px rgba(15,61,53,.05),0 14px 34px -20px rgba(15,61,53,.38);
+ --lift2:0 2px 4px rgba(15,61,53,.06),0 26px 50px -24px rgba(15,61,53,.5);
+ --lattice:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23E6C98E' stroke-width='.6'%3E%3Cpath d='M28 0L56 28 28 56 0 28z'/%3E%3Cpath d='M28 14l14 14-14 14-14-14z'/%3E%3Ccircle cx='28' cy='28' r='1.6'/%3E%3C/g%3E%3C/svg%3E");
+ --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+:root[data-theme=dark]{--lift:0 14px 34px -18px rgba(0,0,0,.7);--lift2:0 26px 50px -22px rgba(0,0,0,.8)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--lift:0 14px 34px -18px rgba(0,0,0,.7);--lift2:0 26px 50px -22px rgba(0,0,0,.8)}}
+
+/* paper grain over everything, never in the way */
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:200;background:var(--grain);opacity:.05;mix-blend-mode:multiply}
+:root[data-theme=dark] body::after{mix-blend-mode:screen;opacity:.035}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) body::after{mix-blend-mode:screen;opacity:.035}}
+::selection{background:color-mix(in srgb,var(--gold) 40%,transparent)}
+
+/* type */
+h1{letter-spacing:-.012em}h2{letter-spacing:-.008em}
+h1 i,h2 i{background:var(--foild);-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.06em}
+.hero h1 i,.vel h1 i,.vel h2 i{background:var(--foil);-webkit-background-clip:text;background-clip:text}
+.eyebrow{display:flex;align-items:center;gap:10px;margin:0;font-size:11px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;color:var(--gold2)}
+.eyebrow::before{content:"";width:22px;height:1px;background:currentColor;opacity:.8}
+.eyebrow.dk{color:color-mix(in srgb,var(--gold) 82%,var(--ink))}
+.label{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:color-mix(in srgb,var(--mut) 85%,var(--gold))}
+.sec{display:flex;align-items:center;gap:12px}
+.sec::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--hair2),transparent)}
+.price{background:var(--foild);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* top bar: frosted, gold hairline */
+.top{border-bottom:0;background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:blur(16px) saturate(1.2)}
+.top::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,transparent,var(--hair2) 30%,var(--hair2) 70%,transparent)}
+.logo b{background:var(--foild);-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo svg{filter:drop-shadow(0 4px 8px rgba(15,61,53,.35))}
+.chip{border-color:var(--hair);box-shadow:var(--lift);transition:border-color .3s var(--ease),transform .2s var(--ease)}
+.chip:hover{border-color:var(--gold)}
+.coin{box-shadow:inset 0 -2px 3px rgba(110,80,25,.45),inset 0 1px 1px rgba(255,255,255,.8),0 2px 6px -1px rgba(156,122,53,.6)}
+.av{box-shadow:0 0 0 2px var(--bg),0 0 0 3px var(--hair2)}
+
+/* buttons */
+.btn{position:relative;overflow:hidden;isolation:isolate;letter-spacing:.015em;transition:transform .2s var(--ease),box-shadow .35s var(--ease),background-color .3s}
+.btn:active{transform:scale(.975)}
+.pri{background:linear-gradient(180deg,#1A4E44 0%,#0F3D35 55%,#0B2F29 100%);color:#F6EBD2;box-shadow:inset 0 0 0 1px rgba(230,201,142,.32),inset 0 1px 0 rgba(255,255,255,.08),0 12px 26px -14px rgba(8,34,30,.8)}
+.pri:hover{background:linear-gradient(180deg,#21594D,#124439 55%,#0D352E);box-shadow:inset 0 0 0 1px rgba(230,201,142,.55),0 16px 30px -14px rgba(8,34,30,.85)}
+.gld{background:var(--foil);background-size:160% 100%;background-position:0 0;color:#241A0B;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -1px 0 rgba(120,88,30,.35),0 12px 26px -14px rgba(156,122,53,.85);transition:background-position .6s var(--ease),transform .2s var(--ease),box-shadow .35s}
+.gld:hover{background-position:100% 0}
+.gld::after,.pri::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.5) 48%,transparent 66%);transform:translateX(-130%);transition:transform .9s var(--ease)}
+.pri::after{background:linear-gradient(105deg,transparent 30%,rgba(230,201,142,.22) 48%,transparent 66%)}
+.gld:hover::after,.pri:hover::after{transform:translateX(130%)}
+.gld>*,.pri>*{position:relative}
+.ghost{border-color:var(--hair);box-shadow:var(--lift)}
+.ghost:hover{border-color:var(--gold)}
+.link{background:var(--foild);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:.02em}
+
+/* surfaces */
+.card,.panel,.tile,.dscard,.opt,.who,.enh,.lt,.gr,.drop{border-color:var(--hair)}
+.card,.panel,.tile{box-shadow:var(--lift)}
+.panel{border-radius:22px;padding:18px}
+.ptl{display:flex;flex-wrap:wrap;align-items:center;column-gap:10px}
+.ptl::before{content:"";width:7px;height:7px;transform:rotate(45deg);background:var(--foil);flex:none}
+.ptl span{flex-basis:100%;padding-left:17px}
+.vel{position:relative;isolation:isolate;border:0!important;background:radial-gradient(120% 120% at 85% 0%,#246657 0,transparent 55%),linear-gradient(150deg,#0F3D35,#08221E)!important;box-shadow:inset 0 0 0 1px rgba(230,201,142,.28),var(--lift2)}
+.vel::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--lattice) 0 0/44px 44px;opacity:.09;border-radius:inherit;-webkit-mask:linear-gradient(110deg,transparent 20%,#000 75%);mask:linear-gradient(110deg,transparent 20%,#000 75%)}
+.vel .sm{color:#CFE0DA}
+
+/* hero: velvet with gold lattice */
+.hero{isolation:isolate;background:radial-gradient(70% 60% at 78% 18%,rgba(201,163,92,.16) 0,transparent 60%),radial-gradient(120% 80% at 80% 10%,#2A6B5D 0,transparent 60%),linear-gradient(160deg,#0F3D35,#061A16)}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--lattice) 0 0/56px 56px;opacity:.07;-webkit-mask:radial-gradient(90% 80% at 70% 30%,#000,transparent 75%);mask:radial-gradient(90% 80% at 70% 30%,#000,transparent 75%)}
+.hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:.6}
+.hero h1{text-shadow:0 2px 30px rgba(0,0,0,.25)}
+.heroart>div::after{content:"";position:absolute;inset:8px;border:1px solid rgba(230,201,142,.55);border-radius:15px;pointer-events:none}
+.heroart .pill{background:var(--foil)!important;box-shadow:0 8px 20px -8px rgba(0,0,0,.6);letter-spacing:.06em}
+.stats div{border-color:rgba(230,201,142,.22);background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));backdrop-filter:blur(4px)}
+.stats b{background:var(--foil);-webkit-background-clip:text;background-clip:text;color:transparent}
+.step .n{background:transparent;border:1px solid var(--hair2);color:var(--gold);border-radius:50%}
+.ba{box-shadow:var(--lift)}
+.ba .tag{backdrop-filter:blur(6px);letter-spacing:.08em;text-transform:uppercase;font-size:10.5px}
+summary{font-family:var(--serif);font-weight:400;font-size:18px}
+footer{position:relative;background:radial-gradient(80% 120% at 50% 0,#0F3D35,#061A16)}
+footer::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:.6}
+
+/* tiles: framed like a showcase */
+.tile{border-radius:24px;transition:transform .5s var(--ease),box-shadow .5s var(--ease),border-color .4s}
+.tile .art{overflow:hidden;margin:8px 8px 0;border-radius:18px}
+.tile .art>*{transition:transform 1.4s var(--ease)}
+.tile .art::after{content:"";position:absolute;inset:8px;border:1px solid rgba(255,255,255,.45);border-radius:12px;pointer-events:none;z-index:2}
+.tile:hover{transform:translateY(-3px);box-shadow:var(--lift2);border-color:color-mix(in srgb,var(--gold) 60%,var(--line))}
+.tile:hover .art>*{transform:scale(1.045)}
+.tile .body{padding:16px 16px 18px}
+.tile h3{font-size:24px}
+.tile .go{font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;color:color-mix(in srgb,var(--gold) 70%,var(--em))}
+.tile .go::after{content:"";width:18px;height:1px;background:currentColor;transition:width .4s var(--ease)}
+.tile:hover .go::after{width:34px}
+.badge{background:var(--foil);color:#241A0B;letter-spacing:.1em;text-transform:uppercase;font-size:10.5px;top:16px;left:16px}
+.cat{box-shadow:var(--lift);transition:transform .5s var(--ease)}
+.cat::after{content:"";position:absolute;inset:7px;border:1px solid rgba(255,255,255,.4);border-radius:14px;pointer-events:none}
+.cat:hover{transform:translateY(-3px)}
+.dscard{transition:transform .4s var(--ease),border-color .3s,box-shadow .4s}
+.dscard:hover{border-color:var(--gold);box-shadow:var(--lift)}
+.dsi,.drop .ic{background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--gold) 22%,var(--card)),var(--soft));color:var(--gold);box-shadow:inset 0 0 0 1px var(--hair)}
+.soonb{background:transparent;border-color:var(--hair2);color:color-mix(in srgb,var(--gold) 80%,var(--ink));letter-spacing:.12em;text-transform:uppercase;font-size:9.5px}
+
+/* selections: gold rings and silk glow */
+.chips button,.chipb{border-color:var(--hair);transition:background .25s,color .25s,border-color .25s}
+.chips button:hover,.chipb:hover{border-color:var(--gold)}
+.chips .on,.chipb.on{background:linear-gradient(180deg,#17493F,#0F3D35);color:#F1DDAE;border-color:#0F3D35;box-shadow:inset 0 0 0 1px rgba(230,201,142,.35)}
+.seg{background:color-mix(in srgb,var(--soft) 80%,transparent);box-shadow:inset 0 0 0 1px var(--hair)}
+.seg button.on{box-shadow:0 0 0 1px var(--hair2),var(--lift)}
+.s3tab button.on{background:linear-gradient(180deg,#17493F,#0F3D35);color:#F1DDAE}
+.pick{transition:transform .35s var(--ease),box-shadow .35s}
+.pick:hover{transform:translateY(-2px)}
+.pick.on{border-color:transparent;box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--gold),var(--lift2)}
+.pick.on::after,.ribbon{background:var(--foil);box-shadow:0 4px 10px -3px rgba(0,0,0,.4)}
+.opt.on,.who.on,.dscard.on,.lt.on,.gr.on,.enh.on{border-color:var(--gold);background:linear-gradient(135deg,color-mix(in srgb,var(--gold) 13%,transparent),transparent 62%),var(--card);box-shadow:0 0 0 1px var(--gold),var(--lift)}
+.who{transition:transform .35s var(--ease),border-color .3s}.who:hover{transform:translateY(-2px);border-color:var(--gold)}
+.who svg{color:var(--gold)}
+.aic{background:var(--foil);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 6px 14px -6px rgba(156,122,53,.7)}
+.tg.on{background:var(--foil)}
+.sw .on i{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--gold)}
+.steps .on .d{box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 30%,transparent)}
+.steps .done .d{background:var(--foil);border-color:transparent}
+.steps i{background:linear-gradient(90deg,var(--hair2),var(--line))}
+.drop{border-color:var(--hair2);background:radial-gradient(80% 90% at 50% 0,color-mix(in srgb,var(--gold) 8%,transparent),transparent 70%),var(--card);transition:background .3s,border-color .3s}
+.drop:hover{border-color:var(--gold)}
+.prev,.stage{box-shadow:var(--lift2)}
+.stage::before{content:"";position:absolute;inset:10px;z-index:3;border:1px solid rgba(255,255,255,.35);border-radius:14px;pointer-events:none}
+
+/* fields */
+select,input[type=text],input[type=tel],input[type=email],input[type=number],textarea{border-color:var(--hair);transition:border-color .25s,box-shadow .25s}
+select:focus,input:focus,textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 22%,transparent)}
+.check input{accent-color:var(--gold)}
+
+/* pricing */
+.plan.best{border:1.5px solid transparent;background:linear-gradient(var(--card),var(--card)) padding-box,var(--foil) border-box;box-shadow:var(--lift2)}
+.plan .price{font-size:44px}
+.plan li::before{background:var(--foil)}
+td,th{border-bottom-color:var(--hair)}
+th{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);font-weight:700}
+
+/* tab bar: emerald velvet with a gold clasp */
+.tabs{background:linear-gradient(180deg,#123F37,#09251F);border-top:0;color:#EFE6D2;box-shadow:0 -12px 30px -16px rgba(8,34,30,.6)}
+.tabs::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:.7}
+.tabs button{color:rgba(239,230,210,.55);transition:color .3s}
+.tabs button:hover{color:#EFE6D2}
+.tabs button.on{color:#F1DDAE;position:relative}
+.tabs button.on:not([data-go=create])::after{content:"";position:absolute;top:0;left:50%;width:5px;height:5px;transform:translateX(-50%) rotate(45deg);background:var(--foil)}
+.tabs .fab{background:var(--foil);color:#0F3D35;box-shadow:0 0 0 4px #0F3D35,0 0 0 5px rgba(230,201,142,.45),0 14px 28px -10px rgba(0,0,0,.6)}
+
+/* sheets and toast */
+.scrim{background:rgba(4,14,12,.5);backdrop-filter:blur(6px)}
+.sheet{border:1px solid var(--hair);border-bottom:0;box-shadow:0 -24px 60px -24px rgba(0,0,0,.5);animation:up .45s var(--ease)}
+.sheet .grab{background:var(--foil);width:40px;height:4px;opacity:.85}
+.toast{background:linear-gradient(180deg,#123F37,#0A2B25);color:#F1DDAE;box-shadow:inset 0 0 0 1px rgba(230,201,142,.35),0 18px 40px -16px rgba(0,0,0,.6);letter-spacing:.01em}
+.orb{background:conic-gradient(from 0deg,#F8EAC4,#C9A35C,#0F3D35,#1C5A4D,#C9A35C,#F8EAC4);box-shadow:0 0 50px -10px rgba(201,163,92,.6)}
+.prog i{background:var(--foil)}
+.empty{background:radial-gradient(70% 90% at 50% 0,color-mix(in srgb,var(--gold) 7%,transparent),transparent 70%),var(--card)}
+.empty::before{content:"";display:block;width:9px;height:9px;margin:0 auto 12px;transform:rotate(45deg);background:var(--foil)}
+.pill{border:1px solid var(--hair)}
+.dots i.on{background:var(--foil)}
+
+/* desktop: velvet sidebar, gold-lined content */
+@media(min-width:760px){
+ .tabs{border:0;box-shadow:0 -12px 30px -16px rgba(8,34,30,.6)}
+}
+@media(min-width:1100px){
+ .tabs{background:radial-gradient(120% 40% at 0 0,#1F5A4D,transparent 60%),linear-gradient(180deg,#0F3D35,#061A16);box-shadow:none}
+ .tabs::before{left:auto;right:0;top:0;bottom:0;width:1px;height:auto;background:linear-gradient(180deg,transparent,var(--gold),transparent)}
+ .tabs::after{content:"";position:absolute;inset:0;pointer-events:none;background:var(--lattice) 0 0/48px 48px;opacity:.05}
+ .tabs button{position:relative;z-index:1}
+ .tabs button:hover{background:rgba(230,201,142,.07)}
+ .tabs button.on{background:linear-gradient(90deg,rgba(230,201,142,.16),rgba(230,201,142,.03));color:#F6E7C2;box-shadow:inset 0 0 0 1px rgba(230,201,142,.2)}
+ .tabs button.on:not([data-go=create])::after{left:0;top:50%;bottom:auto;width:3px;height:22px;transform:translateY(-50%);border-radius:0 3px 3px 0}
+ .tabs .fab{box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 14px 28px -12px rgba(0,0,0,.7)}
+ .tabs .fab::after{color:#0F3D35}
+ .tile .art{margin:10px 10px 0}
+}
+
+/* entrance: content rises in on navigation only */
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes sheen{from{background-position:-200% 0}to{background-position:200% 0}}
+body.enter #view>*{animation:rise .7s var(--ease) both}
+body.enter #view>*:nth-child(2){animation-delay:.08s}
+body.enter #view>*:nth-child(3){animation-delay:.16s}
+body.enter #view>*:nth-child(n+4){animation-delay:.22s}
+body.enter #view .tiles>*,body.enter #view .grid2>*,body.enter #view .dhome>*,body.enter #view .plans>*{animation:rise .7s var(--ease) both}
+body.enter #view .tiles>*:nth-child(2),body.enter #view .grid2>*:nth-child(2),body.enter #view .dhome>*:nth-child(2),body.enter #view .plans>*:nth-child(2){animation-delay:.1s}
+body.enter #view .tiles>*:nth-child(3),body.enter #view .grid2>*:nth-child(3),body.enter #view .dhome>*:nth-child(3),body.enter #view .plans>*:nth-child(3){animation-delay:.18s}
+body.enter #view .tiles>*:nth-child(n+4),body.enter #view .grid2>*:nth-child(n+4),body.enter #view .dhome>*:nth-child(n+4),body.enter #view .plans>*:nth-child(n+4){animation-delay:.24s}
+body.enter .hero h1 i{background-size:200% 100%;animation:sheen 3.2s var(--ease) .4s 1 both}
+@media(prefers-reduced-motion:reduce){body.enter #view *{animation:none!important}.tile:hover,.pick:hover,.who:hover,.cat:hover{transform:none}}
 </style>
 </head>
 <body>
@@ -462,7 +661,7 @@ function topbar(r){
 const V={};
 V.home=()=>`
 <section class="hero">
- <p class="sm" style="color:var(--gold2);font-weight:700;margin:0">AI photoshoots for Indian jewellers</p>
+ <p class="eyebrow">AI photoshoots for Indian jewellers</p>
  <h1 style="margin-top:8px">Your jewellery, <i>photographed</i> like a campaign.</h1>
  <p>Upload one phone photo. Get model shots and catalogue images in 4K, with every stone and setting kept exactly as it is.</p>
  <div class="heroart">
@@ -474,7 +673,8 @@ V.home=()=>`
  <div class="stats"><div><b>~60s</b>per photo</div><div><b>4K</b>print ready</div><div><b>${inr(RATE)}</b>per credit</div></div>
 </section>
 <section class="pad stack">
- <h2>How it works</h2>
+ <p class="eyebrow dk">The process</p>
+ <h2 style="margin-top:6px">How it works</h2>
  <div class="card">
   <div class="step"><span class="n">1</span><div><b>Upload a clear photo</b><p class="mut sm">Shot on any phone, in good light, one piece per photo.</p></div></div>
   <div class="step" style="border-top:1px solid var(--line)"><span class="n">2</span><div><b>Pick a model, scene and light</b><p class="mut sm">Our models or your own. Garden, haveli, studio noir, golden hour, cinematic filters and more.</p></div></div>
@@ -482,28 +682,31 @@ V.home=()=>`
  </div>
 </section>
 <section class="pad stack">
- <h2>From phone photo to catalogue</h2>
+ <p class="eyebrow dk">The transformation</p>
+ <h2 style="margin-top:6px">From phone photo to catalogue</h2>
  <div class="hscroll">
   ${[['p_velvet_b','p_velvet'],['p_shadow_b','p_shadow'],['p_noir_b','p_noir']].map(([a,b])=>`<div class="grid2" style="gap:8px"><div class="ba">${ph(a)}<span class="tag" style="left:8px">Before</span></div><div class="ba">${ph(b)}<span class="tag" style="left:8px;background:var(--gold);color:#2A2112">After</span></div></div>`).join('')}
  </div>
  <p class="note">Real phone photos in, studio shots out.</p>
 </section>
 <section class="pad stack">
- <h2>Built for jewellers</h2>
+ <p class="eyebrow dk">The atelier</p>
+ <h2 style="margin-top:6px">Built for jewellers</h2>
  <div class="grid2">
   ${[['Design kept exact','No new stones, no changed settings.'],['Cinematic scenes','Garden, haveli, studio noir, golden hour and film filters.'],['Your own model','Upload your model and keep their setting or move them to a new scene.'],['Shopify ready','Send images to your store in one tap.'],['Human touch-up','Our retouch team fixes anything AI misses.'],['Pay per photo','From 7 credits (₹70) a photo. No subscription.']].map(([a,b])=>`<div class="card" style="padding:14px"><span style="color:var(--gold)">${icon.gem}</span><b style="display:block;margin-top:6px">${a}</b><p class="mut sm">${b}</p></div>`).join('')}
  </div>
 </section>
 <section class="pad stack">
  <div class="row"><h2>Simple pricing</h2><span class="sp"></span><button class="link" data-go="pricing">See packs</button></div>
- <div class="card" style="padding:18px;background:linear-gradient(150deg,#0F3D35,#08221E);color:#F4EBD6;border:0">
+ <div class="card vel" style="padding:18px;color:#F4EBD6">
   <p class="sm" style="color:var(--gold2);font-weight:700">Pay as you go</p>
   <p class="serif" style="font-size:36px;font-weight:500;line-height:1.1">${inr(RATE)} <span style="font-size:20px">per credit</span></p>
   <p style="color:#CFE0DA;font-size:15px;margin-top:6px">Photos from ${COST['1K']} credits (${inr(COST['1K']*RATE)}) at 1K, ${COST['2K']} at 2K, ${COST['4K']} at 4K. Scenes, lighting and filters are included. Credits never expire.</p>
  </div>
 </section>
 <section class="pad">
- <h2 style="margin-bottom:6px">Questions</h2>
+ <p class="eyebrow dk">Concierge</p>
+ <h2 style="margin:6px 0 6px">Questions</h2>
  ${FAQ.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('')}
 </section>
 <footer>
@@ -543,21 +746,21 @@ V.onboarding=()=>`
 
 V.dashboard=()=>`
 <section class="pad">
- <p class="mut">Namaste, ${esc(S.user.name.split(' ')[0])}</p>
+ <p class="eyebrow dk">Namaste, ${esc(S.user.name.split(' ')[0])}</p>
  <h1 style="margin-top:4px">What shall we <i>create</i> today?</h1>
- <div class="card row" style="margin-top:16px;padding:14px;background:linear-gradient(135deg,#0F3D35,#164F44);color:#F4EBD6;border:0">
+ <div class="card row vel" style="margin-top:16px;padding:14px;color:#F4EBD6">
   <span class="coin" style="width:34px;height:34px"></span>
   <div style="flex:1"><b style="font-size:18px">${S.credits} credits</b><p class="sm" style="color:#CFE0DA">About ${Math.floor(S.credits/COST['2K'])} photo${Math.floor(S.credits/COST['2K'])===1?'':'s'} at 2K</p></div>
   <button class="btn gld" style="min-height:40px;font-size:14px" data-go="pricing">Top up</button>
  </div>
 </section>
 <section class="pad stack" style="padding-top:0">
- <h3>Photography</h3>
+ <h3 class="sec">Photography</h3>
  <div class="tiles">${[['model','Model shot','Your jewellery worn by a model.','silk',null,1],['product','Product shot','Clean catalogue images for listings.','marble','ring'],['cad','Product shot from CAD','Turn CAD renders into real photos.','blush','pendant']].map(([k,t,d,b,j,m])=>`<button class="tile" data-mode="${k}"><div class="art">${k==='product'?ph('p_velvet'):k==='cad'?ph('s_emerald'):j?art(b,j,'12%'):`<div style="position:absolute;inset:0;background:${BG[b]}"></div>${ph('necklace1','center 38%')}`}${k==='cad'?'<span class="badge">New</span>':''}</div><div class="body"><h3>${t}</h3><p class="mut sm">${d}</p><span class="go">Start →</span></div></button>`).join('')}</div>
- <h3 style="margin-top:22px">Design new jewellery${DESIGN_SOON?' <span class="soonb">Coming soon</span>':''}</h3>
+ <h3 class="sec" style="margin-top:22px">Design new jewellery${DESIGN_SOON?' <span class="soonb">Coming soon</span>':''}</h3>
  <p class="mut sm" style="margin-top:4px;margin-bottom:12px">Turn any idea into a CAD design, then photograph it before it's made.</p>
  <div class="dhome ${DESIGN_SOON?'soon':''}">${Object.entries(DSRC).map(([k,[t,s]])=>`<button class="dscard" ${DESIGN_SOON?`data-t="${t} design is coming soon"`:`data-dsrc="${k}" data-dsgo="1"`}><span class="dsi">${dsIcon(k)}</span><b>${t}</b><span class="sm mut">${s}</span></button>`).join('')}</div>
- <h3 style="margin-top:22px">Large projects</h3>
+ <h3 class="sec" style="margin-top:22px">Large projects</h3>
  <button class="tile" id="dfy"><div class="body row" style="gap:14px"><span style="width:56px;height:56px;border-radius:16px;background:var(--soft);display:grid;place-items:center;color:var(--gold);flex:none">${icon.gem}</span><div style="flex:1"><h3>Done for you</h3><p class="mut sm">100+ pieces or a full campaign? Our team shoots it for you.</p><span class="go">Talk to us →</span></div></div></button>
 </section>
 <section class="pad stack" style="padding-top:0">
@@ -796,7 +999,7 @@ V.pricing=()=>`<section class="pad stack">
 
 V.profile=()=>`<section class="pad stack">
  <div class="row"><span class="av" style="width:60px;height:60px;font-size:22px">${esc(S.user.name[0])}</span><div><h2>${esc(S.user.name)}</h2><p class="mut sm">${esc(S.user.email)} · ${esc(S.role||'Member')}</p></div></div>
- <div class="card row" style="padding:14px"><span class="coin" style="width:30px;height:30px"></span><b style="flex:1">${S.credits} credits</b><button class="btn gld" style="min-height:40px" data-go="pricing">Top up</button></div>
+ <div class="card row vel" style="padding:14px;color:#F4EBD6"><span class="coin" style="width:30px;height:30px"></span><b style="flex:1">${S.credits} credits</b><button class="btn gld" style="min-height:40px" data-go="pricing">Top up</button></div>
  <div class="card">${[['designs','My designs',DESIGN_SOON?'Coming soon':(readyDesigns().length?readyDesigns().length+' saved · ':'')+'Sketch, nature, doodle or AI prompt to CAD'],['models','Brand models and sets',((readyModels().length+readySets().length)?(readyModels().length+readySets().length)+' saved · ':'')+'Models and product sets in your brand style'],['brandset','Brand details','Name, logo, watermark'],['effortset','Default effort',S.effort],['shopset','Shopify',S.shopify?'Connected':'Not connected'],['txset','Purchase history',S.tx.length+' payments'],['themeset','Appearance',S.theme||'System'],['helpset','Help & support','Chat, WhatsApp, email']].map(([k,a,b],i)=>`<button class="opt" style="border:0;border-radius:0;margin:0;${i?'border-top:1px solid var(--line)':''}" data-set="${k}"><b>${a}</b><span class="mut sm">${esc(b)}</span><span class="mut">›</span></button>`).join('')}</div>
  <button class="btn ghost full" id="out" style="color:var(--rose)">Sign out</button>
  <p class="note">Prototype v1</p>
@@ -1114,7 +1317,7 @@ function render(){
  if(r==='studio'&&!S.cat&&S.mode!=='cad')r='dashboard';
  topbar(r);
  const same=render.h===location.hash,y=window.scrollY,hx=[...document.querySelectorAll('#view .hrow,#view .chips')].map(e=>e.scrollLeft);render.h=location.hash;
- document.body.dataset.r=r;
+ document.body.dataset.r=r;document.body.classList.toggle('enter',!same);
  $('#view').innerHTML=V[r]();
  $('#tabs').classList.toggle('hide',!S.user||r==='onboarding');
  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.go===r||(r==='categories'||r==='studio')&&b.dataset.go==='create'));
