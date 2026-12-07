@@ -14,6 +14,8 @@ sign-in, credits, AI photo generation, gallery and Razorpay payments.
 | Gallery | Real saved photos, kept between visits |
 | Buy credits | Razorpay Checkout. Credits added once, after the payment signature is checked. A webhook is the backup |
 | Brand colour, brief, reference, lighting, filter, camera, size | All turned into one instruction for the AI (`lib/prompt.ts`) |
+| Quality check | Every photo is checked by a second AI against the real piece (design, stones, metal, scale, angle, floating pieces, fake reflections, extra jewellery, hands). Failed photos are retried with the inspector's notes, up to 3 tries (`lib/qa.ts`, `lib/pipeline.ts`) |
+| Real-pixel product shots | Your real piece is cut out of your photo (fal.ai BiRefNet) and placed exactly where the AI drew it, so stones are never redrawn. Used only when the AI kept the same viewing angle (`lib/composite.ts`) |
 | Upscale, AI fix, human retouch | Show "Coming soon" for now (next milestone) |
 
 ## Run it on your computer (no accounts needed)

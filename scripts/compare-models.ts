@@ -5,12 +5,16 @@
  *   npm run compare -- test-photos/*                       (plain product shot)
  *   npm run compare -- --preset cinematic test-photos/*    (on a real model + cinematic product scene)
  *   npm run compare -- --providers gemini,fal test-photos/*
+ *   npm run compare -- --qa off test-photos/*              (raw AI, no quality check or retries)
+ *
+ * With a GEMINI_API_KEY every shot is quality-checked and retried (up to 3 tries).
+ * With a FAL_KEY product shots also get a "real pixels" version: your actual piece placed in the AI scene.
  *
  * Needs the API keys in .env.local or as Codespaces secrets. Results go to compare-out/index.html.
  */
 import { promises as fs } from "fs";
 import path from "path";
-import { getProvider } from "../lib/providers";
+import { produce } from "../lib/pipeline";
 import { buildPrompt, GenOptions } from "../lib/prompt";
 
 const args = process.argv.slice(2);
@@ -18,6 +22,7 @@ const opt = (k: string, d: string) => { const i = args.indexOf("--" + k); return
 const providers = opt("providers", "gemini").split(",").map((s) => s.trim()).filter(Boolean);
 const preset = opt("preset", "basic") as "basic" | "cinematic";
 const res = opt("res", "2K") as "1K" | "2K" | "4K";
+const qaOn = opt("qa", "on") !== "off";
 const files = args.filter((a) => !a.startsWith("--"));
 if (!files.length) { console.log("Give at least one jewellery photo. Example: npm run compare -- test-photos/*"); process.exit(1); }
 
@@ -76,7 +81,8 @@ function variants(cat: string): Variant[] {
 
 async function main() {
   await fs.mkdir(OUT, { recursive: true });
-  const rows: { file: string; name: string; cells: { label: string; out?: string; secs: number; err?: string }[] }[] = [];
+  type Cell = { label: string; out?: string; aiOut?: string; secs: number; err?: string; score?: number; pass?: boolean; checked?: boolean; tries?: number; issues?: string[]; real?: string };
+  const rows: { file: string; name: string; cells: Cell[] }[] = [];
   const all = files.length * variants("x").length * providers.length;
   let n = 0;
 
@@ -85,7 +91,7 @@ async function main() {
     const base = path.basename(f).replace(/\.[^.]+$/, "");
     const cat = category(base);
     await fs.copyFile(f, path.join(OUT, `${base}__input${path.extname(f)}`));
-    const row = { file: `${base}__input${path.extname(f)}`, name: base, cells: [] as { label: string; out?: string; secs: number; err?: string }[] };
+    const row = { file: `${base}__input${path.extname(f)}`, name: base, cells: [] as Cell[] };
 
     for (const v of variants(cat)) {
       const second = v.second ? await IMG(v.second) : null;
@@ -97,12 +103,23 @@ async function main() {
         const tag = v.label.replace(/[^a-z0-9]+/gi, "-").toLowerCase();
         process.stdout.write(`[${n}/${all}] ${base} · ${v.label} · ${name} … `);
         try {
-          const r = await getProvider(name as never).generate({ prompt, images, ratio: v.ratio, res });
-          const out = `${base}__${tag}__${name}.${r.mime.includes("png") ? "png" : "jpg"}`;
-          await fs.writeFile(path.join(OUT, out), r.data);
+          const r = await produce({
+            prompt, images, ratio: v.ratio, res, kind: v.opts.mode === "model" ? "model" : "product", piece: cat,
+            provider: name, maxAttempts: qaOn ? undefined : 1, realPixels: qaOn ? undefined : false,
+            log: (m) => process.stdout.write(`\n      ${m}`),
+          });
+          const ext = (m: string) => (m.includes("png") ? "png" : "jpg");
+          const out = `${base}__${tag}__${name}.${ext(r.image.mime)}`;
+          await fs.writeFile(path.join(OUT, out), r.image.data);
+          let aiOut: string | undefined;
+          if (r.realPixels.used) { aiOut = `${base}__${tag}__${name}__ai.${ext(r.aiImage.mime)}`; await fs.writeFile(path.join(OUT, aiOut), r.aiImage.data); }
           const secs = (Date.now() - t0) / 1000;
-          row.cells.push({ label: `${v.label} · ${r.model}`, out, secs });
-          console.log(`done in ${secs.toFixed(1)}s`);
+          row.cells.push({
+            label: `${v.label} · ${r.model}`, out, aiOut, secs, score: r.qa.score, pass: r.qa.pass, checked: r.qa.checked, tries: r.attempts.length,
+            issues: r.qa.issues.map((i) => `${i.severity === "critical" ? "✗" : "·"} ${i.detail}`),
+            real: r.realPixels.used ? "real pixels used" : r.realPixels.reason ? `real pixels skipped: ${r.realPixels.reason}` : undefined,
+          });
+          console.log(`\n      done in ${secs.toFixed(1)}s`);
         } catch (e) {
           const secs = (Date.now() - t0) / 1000;
           row.cells.push({ label: `${v.label} · ${name}`, secs, err: e instanceof Error ? e.message : String(e) });
@@ -116,10 +133,10 @@ async function main() {
   const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
   const html = `<!doctype html><meta charset="utf-8"><title>Jewellery AI test · ${preset}</title>
 <style>body{font:14px system-ui;margin:24px;background:#f6f3ec}table{border-collapse:collapse}td,th{padding:8px;vertical-align:top;text-align:left}
-img{width:300px;border-radius:10px;display:block;background:#fff}.e{color:#b00;width:300px}.m{color:#555;font-size:12px;margin-top:4px;width:300px}</style>
+img{width:300px;border-radius:10px;display:block;background:#fff}.e{color:#b00;width:300px}.m{color:#555;font-size:12px;margin-top:4px;width:300px}.ok{color:#1a7f37}.bad{color:#b00}ul{margin:4px 0;padding-left:16px}</style>
 <h1>Jewellery AI test · ${preset} · ${res}</h1>
 <p>Check each result for: same shape, same stones and stone count, same metal colour, no extra or missing details, worn correctly and at true size.</p>
-<table>${rows.map((r) => `<tr><td><img src="${esc(r.file)}"><div class="m">Your photo · ${esc(r.name)}</div></td>${r.cells.map((c) => `<td>${c.out ? `<img src="${esc(c.out)}">` : `<div class="e">${esc(c.err || "")}</div>`}<div class="m">${esc(c.label)} · ${c.secs.toFixed(1)}s</div></td>`).join("")}</tr>`).join("\n")}
+<table>${rows.map((r) => `<tr><td><img src="${esc(r.file)}"><div class="m">Your photo · ${esc(r.name)}</div></td>${r.cells.map((c) => `<td>${c.out ? `<img src="${esc(c.out)}">` : `<div class="e">${esc(c.err || "")}</div>`}<div class="m">${esc(c.label)} · ${c.secs.toFixed(1)}s${c.checked ? `<br><b class="${c.pass ? "ok" : "bad"}">Quality ${c.score}/10 ${c.pass ? "passed" : "failed"}</b> after ${c.tries} ${c.tries === 1 ? "try" : "tries"}` : ""}${c.real ? `<br>${esc(c.real)}` : ""}${(c.issues || []).length ? `<ul>${c.issues!.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>` : ""}${c.aiOut ? `<br><a href="${esc(c.aiOut)}">AI-only version</a>` : ""}</div></td>`).join("")}</tr>`).join("\n")}
 </table>`;
   await fs.writeFile(path.join(OUT, "index.html"), html);
   console.log(`\nOpen ${path.join(OUT, "index.html")} to compare.`);

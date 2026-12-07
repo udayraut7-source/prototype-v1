@@ -1,26 +1,36 @@
 // The generation pipeline: load inputs, call the image model, save the result, refund on failure.
 import { store, Job } from "./store";
-import { getProvider } from "./providers";
+import { produce } from "./pipeline";
 import type { InImage } from "./providers/types";
 
-const TIMEOUT_MS = 4 * 60 * 1000;
+const TIMEOUT_MS = 4.5 * 60 * 1000; // up to 3 attempts plus checks
 
 export async function runJob(id: string) {
   const job = await store.getJob(id);
   if (!job || job.status !== "queued") return;
   await store.updateJob(id, { status: "running" });
   try {
-    const provider = getProvider((job.provider as never) || undefined);
     const images: InImage[] = [];
     for (const key of job.inputs) {
       const data = await store.getFile("inputs", key);
       images.push({ mime: key.endsWith(".png") ? "image/png" : key.endsWith(".webp") ? "image/webp" : "image/jpeg", data });
     }
-    const o = job.options as { ratio?: string; res?: "1K" | "2K" | "4K" };
-    const out = await Promise.race([
-      provider.generate({ prompt: job.prompt || "", images, ratio: o.ratio || "3:4", res: o.res || "2K" }),
-      new Promise<never>((_, rej) => setTimeout(() => rej(new Error("timeout")), TIMEOUT_MS)),
-    ]);
+    const o = job.options as { ratio?: string; res?: "1K" | "2K" | "4K"; category?: string; cadOut?: string };
+    const onModel = job.mode === "model" || (job.mode === "cad" && o.cadOut === "model");
+    const run = produce({
+      prompt: job.prompt || "", images, ratio: o.ratio || "3:4", res: o.res || "2K",
+      kind: onModel ? "model" : "product",
+      piece: (o.category || "jewellery piece").toLowerCase().replace(/s$/, ""),
+      provider: job.provider || undefined,
+      // A CAD drawing is not a photo, so its pixels must never be pasted in.
+      realPixels: job.mode === "cad" ? false : undefined,
+      log: (m) => console.log(`job ${id}: ${m}`),
+    });
+    const r = await Promise.race([run, new Promise<never>((_, rej) => setTimeout(() => rej(new Error("timeout")), TIMEOUT_MS))]);
+    const out = r.image;
+    await store.updateJob(id, {
+      options: { ...job.options, qa: { score: r.qa.score, pass: r.qa.pass, checked: r.qa.checked, issues: r.qa.issues, attempts: r.attempts.length, realPixels: r.realPixels } },
+    });
     const ext = out.mime.includes("png") ? "png" : out.mime.includes("webp") ? "webp" : "jpg";
     const key = `${job.user_id}/${job.id}.${ext}`;
     await store.putFile("outputs", key, out.data, out.mime);

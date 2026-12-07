@@ -7,7 +7,15 @@ export const config = {
   supabaseAnon: env("NEXT_PUBLIC_SUPABASE_ANON_KEY"),
   supabaseService: env("SUPABASE_SERVICE_ROLE_KEY"),
   provider: (env("IMAGE_PROVIDER") || "mock") as "mock" | "gemini" | "fal" | "openai",
-  gemini: { key: env("GEMINI_API_KEY"), model: env("GEMINI_IMAGE_MODEL") || "gemini-3-pro-image" },
+  gemini: {
+    key: env("GEMINI_API_KEY"),
+    model: env("GEMINI_IMAGE_MODEL") || "gemini-3-pro-image",
+    qaModel: env("GEMINI_QA_MODEL") || "gemini-3.8-flash",
+  },
+  // Quality check: how many tries before giving up and returning the best one.
+  qaMaxAttempts: Math.max(1, Math.min(4, Number(env("QA_MAX_ATTEMPTS")) || 3)),
+  // Real-pixel product shots need a background-removal model (fal.ai BiRefNet).
+  realPixels: env("REAL_PIXELS") !== "off",
   fal: { key: env("FAL_KEY"), model: env("FAL_MODEL") || "fal-ai/flux-pro/kontext" },
   openai: { key: env("OPENAI_API_KEY"), model: env("OPENAI_IMAGE_MODEL") || "gpt-image-2" },
   razorpay: {
