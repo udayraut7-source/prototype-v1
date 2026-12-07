@@ -51,6 +51,17 @@ export type GenOptions = {
   hasRef?: boolean; hasModelPhoto?: boolean; hasSetPhoto?: boolean;
 };
 
+/** Where a piece is worn, so the model wears it correctly. */
+function placement(piece: string): string {
+  const p = piece.toLowerCase();
+  if (/ring/.test(p) && !/earring/.test(p)) return "worn on the model's finger, with the hand raised gracefully near the face or chin so the ring is clearly visible";
+  if (/earring|jhumka|stud/.test(p)) return "worn on the model's ear, with the hair tucked back so the earring is fully visible";
+  if (/choker/.test(p)) return "worn snug around the model's neck";
+  if (/necklace|pendant|haar|mangalsutra/.test(p)) return "worn around the model's neck, resting naturally on the collarbone";
+  if (/bangle|bracelet|kada/.test(p)) return "worn on the model's wrist, with the arm posed so the piece is clearly visible";
+  return "worn naturally where this piece is meant to be worn";
+}
+
 const clean = (s: unknown, n = 400) => String(s ?? "").replace(/[\u0000-\u001f]/g, " ").slice(0, n).trim();
 
 export function buildPrompt(o: GenOptions): string {
@@ -70,7 +81,7 @@ export function buildPrompt(o: GenOptions): string {
     if (o.hasModelPhoto && o.ownMode === "keep") L.push("Place the jewellery on the person in the model photo, keeping their background and setting.");
     else if (o.hasModelPhoto) L.push(`Place the jewellery naturally on the person in the model photo${o.modelTag ? ` (${clean(o.modelTag, 30).toLowerCase()} style)` : ""}. Keep the model's face and identity the same.`);
     else L.push("Show the jewellery worn naturally by an elegant Indian model.");
-    L.push("It must sit correctly for its type, at true scale, with realistic contact shadows on skin.");
+    L.push(`Placement: ${placement(piece)}. It must sit correctly for its type, at true scale, with realistic contact shadows on skin.`);
     if (o.frame && FRAMES[o.frame]) L.push(`Camera: ${FRAMES[o.frame]}.`);
   } else {
     L.push(o.hasSetPhoto ? "Use the set photo as the backdrop and styling, and place the piece in it as the hero product." : `Product shot on a ${clean(o.setName || "premium studio set", 60).toLowerCase()}.`);

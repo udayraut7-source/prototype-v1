@@ -4,5 +4,6 @@ node_modules
 .env
 .env.local
 compare-out
+compare-cinematic
 *.tsbuildinfo
 next-env.d.ts
