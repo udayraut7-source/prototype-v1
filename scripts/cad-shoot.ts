@@ -5,6 +5,7 @@
  *      with the app's "Maroon velvet" set photo).
  *
  *   npm run cad:shoot -- test-photos/cad/sapphire-halo-ring.jpg
+ *   npm run cad:shoot -- --provider fal test-photos/cad/sapphire-halo-ring.jpg
  *   npm run cad:shoot -- --metal "18K yellow gold" test-photos/cad/sapphire-halo-ring.jpg
  *
  * Needs GEMINI_API_KEY (Codespaces secret or .env.local). Results go to cad-shoot/index.html.
@@ -19,6 +20,7 @@ const opt = (k: string, d: string) => { const i = args.indexOf("--" + k); return
 const metals = opt("metal", "18K white gold,18K yellow gold").split(",").map((s) => s.trim()).filter(Boolean);
 const stone = opt("stone", "oval blue sapphire centre stone with a halo of round brilliant diamonds");
 const res = opt("res", "2K") as "1K" | "2K" | "4K";
+const provider = opt("provider", "gemini");
 const file = args.find((a) => !a.startsWith("--"));
 if (!file) { console.log("Give the CAD image. Example: npm run cad:shoot -- test-photos/cad/sapphire-halo-ring.jpg"); process.exit(1); }
 
@@ -46,7 +48,7 @@ async function main() {
         setName: "seamless light grey studio sweep", light: "softbox", grade: "natural",
         brief: "Same three-quarter camera angle as the CAD view. The green in the CAD is only the CAD material colour: the metal must be real " + metal + ". The blue centre is a real faceted sapphire and the light-blue halo stones are real white diamonds with true sparkle. Real prong tips, gallery and split shank exactly as drawn. It must look like a real photographed ring, not a 3D render.",
       });
-      const r1 = await produce({ prompt: p1, images: [cad], ratio: "1:1", res, kind: "product", piece: "ring", plan: null, maxAttempts: 1, realPixels: false, log });
+      const r1 = await produce({ prompt: p1, images: [cad], ratio: "1:1", res, kind: "product", piece: "ring", provider, plan: null, maxAttempts: 1, realPixels: false, log });
       row.render = `${base}__${slug(metal)}__render.${ext(r1.image.mime)}`;
       await fs.writeFile(path.join(OUT, row.render), r1.image.data);
 
@@ -57,7 +59,7 @@ async function main() {
         scene: { name: "Red velvet", d: "rich deep-red crushed velvet with soft folds" }, light: "softbox", grade: "cinema",
         brief: "Luxury catalogue hero shot. The ring stands upright, slightly angled, resting in a soft fold of red velvet. Gentle spotlight, natural contact shadow on the velvet, crisp sparkle on the sapphire and diamonds.",
       });
-      const r2 = await produce({ prompt: p2, images: [r1.image, velvet], ratio: "4:5", res, kind: "product", piece: "ring", scene: "Red velvet, deep-red crushed velvet", log });
+      const r2 = await produce({ prompt: p2, images: [r1.image, velvet], ratio: "4:5", res, kind: "product", piece: "ring", provider, scene: "Red velvet, deep-red crushed velvet", log });
       row.shoot = `${base}__${slug(metal)}__red-velvet.${ext(r2.image.mime)}`;
       await fs.writeFile(path.join(OUT, row.shoot), r2.image.data);
       log(`quality score ${r2.qa.score}${r2.qa.pass ? " (pass)" : ""} after ${r2.attempts.length} attempt(s)`);
