@@ -569,17 +569,6 @@ body.enter .hero h1 i{background-size:200% 100%;animation:sheen 3.2s var(--ease)
 .tabs button{position:relative;z-index:1}
 .tabs .fab{position:relative;z-index:2}
 
-/* swipe hints */
-.sxw{position:relative}
-.sx-r{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 64px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 64px),transparent)}
-.sx-l{-webkit-mask-image:linear-gradient(90deg,transparent,#000 40px);mask-image:linear-gradient(90deg,transparent,#000 40px)}
-.sx-l.sx-r{-webkit-mask-image:linear-gradient(90deg,transparent,#000 40px,#000 calc(100% - 64px),transparent);mask-image:linear-gradient(90deg,transparent,#000 40px,#000 calc(100% - 64px),transparent)}
-.sxa{display:none;position:absolute;right:-4px;top:50%;z-index:3;width:32px;height:32px;margin-top:-16px;border-radius:50%;place-items:center;background:var(--foil);color:#0F3D35;box-shadow:0 0 0 3px var(--card),0 8px 18px -6px rgba(8,34,30,.55);transition:opacity .3s,transform .3s var(--ease);animation:sxp 2.4s var(--ease) 1s 2}
-.sxw.sx-on>.sxa{display:grid}
-.sxa.end{opacity:0;transform:scale(.6);pointer-events:none}
-.sxw .chips+.sxa,.sxw .sw+.sxa{width:28px;height:28px;margin-top:-14px}
-@keyframes sxp{0%,100%{transform:translateX(0)}50%{transform:translateX(5px)}}
-@media(hover:hover) and (min-width:760px){.sxa{right:-14px}}
 </style>
 </head>
 <body>
@@ -1568,25 +1557,16 @@ window.PV1&&PV1.boot?PV1.boot():render();
 }
 
 
-/* ---------- swipe hints: fade, gold arrow and a one-time nudge on every sideways row ---------- */
+/* ---------- swipe hint: each sideways row nudges once, the first time it is seen ---------- */
 const SXSEL='.hrow,.chips,.mbst,.hscroll,.sw';
 const sxSeen=new Set();
-function sxState(el){const w=el.parentElement;if(!w||!w.classList.contains('sxw'))return;const max=el.scrollWidth-el.clientWidth,l=el.scrollLeft;const more=max>6;
- w.classList.toggle('sx-on',more);el.classList.toggle('sx-r',more&&l<max-6);el.classList.toggle('sx-l',more&&l>6);
- const a=w.querySelector('.sxa');if(a)a.classList.toggle('end',!more||l>=max-6)}
-function sxInit(){const r=document.body.dataset.r;let i=0;
- document.querySelectorAll('#view '+SXSEL.split(',').join(',#view ')+',#sheet '+SXSEL.split(',').join(',#sheet ')).forEach(el=>{
-  if(getComputedStyle(el).overflowX==='visible'||el.closest('.sxw')&&el.parentElement.classList.contains('sxw')&&el.dataset.sx)return;
-  if(el.scrollWidth<=el.clientWidth+6)return;
-  if(!el.parentElement.classList.contains('sxw')){const w=document.createElement('div');w.className='sxw';el.before(w);w.appendChild(el);
-   const a=document.createElement('button');a.type='button';a.className='sxa';a.setAttribute('aria-label','Scroll for more options');a.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>';
-   a.addEventListener('click',e=>{e.stopPropagation();e.preventDefault();el.scrollBy({left:Math.max(120,el.clientWidth*.7),behavior:'smooth'})});w.appendChild(a)}
-  el.dataset.sx=1;el.addEventListener('scroll',()=>sxState(el),{passive:true});sxState(el);
-  const k=r+':'+(i++);if(sxSeen.has(k)||matchMedia('(prefers-reduced-motion: reduce)').matches||el.scrollLeft>0)return;
+function sxInit(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const r=document.body.dataset.r;let i=0;
+ document.querySelectorAll(SXSEL.split(',').map(x=>'#view '+x+',#sheet '+x).join(',')).forEach(el=>{
+  if(el.dataset.sx||getComputedStyle(el).overflowX==='visible'||el.scrollWidth<=el.clientWidth+6)return;el.dataset.sx=1;
+  const k=r+':'+(i++);if(sxSeen.has(k)||el.scrollLeft>0)return;
   const io=new IntersectionObserver(es=>{if(!es[0].isIntersecting)return;io.disconnect();if(sxSeen.has(k))return;sxSeen.add(k);
    setTimeout(()=>{if(!el.isConnected||el.scrollLeft>0)return;const sn=el.style.scrollSnapType;el.style.scrollSnapType='none';el.scrollTo({left:64,behavior:'smooth'});
     setTimeout(()=>{el.scrollTo({left:0,behavior:'smooth'});setTimeout(()=>{el.style.scrollSnapType=sn},500)},650)},400)},{threshold:.6});io.observe(el)})}
-addEventListener('resize',()=>{clearTimeout(sxInit.t);sxInit.t=setTimeout(()=>{document.querySelectorAll('.sxw>[data-sx]').forEach(sxState);sxInit()},200)});
 /* mouse: wheel and drag scroll sideways on option rows */
 document.addEventListener('wheel',e=>{const r=e.target.closest&&e.target.closest('.hrow,.chips,.hscroll');if(!r||r.scrollWidth<=r.clientWidth+2||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;const max=r.scrollWidth-r.clientWidth;if((e.deltaY<0&&r.scrollLeft<=0)||(e.deltaY>0&&r.scrollLeft>=max-1))return;r.scrollLeft+=e.deltaY;e.preventDefault()},{passive:false});
 (()=>{let r=null,x0=0,s0=0,moved=false;document.addEventListener('mousedown',e=>{const t=e.target.closest&&e.target.closest('.hrow,.chips,.hscroll');if(!t||t.scrollWidth<=t.clientWidth+2)return;r=t;x0=e.clientX;s0=t.scrollLeft;moved=false});document.addEventListener('mousemove',e=>{if(!r)return;const dx=e.clientX-x0;if(Math.abs(dx)>5){moved=true;r.classList.add('drag')}if(moved){r.scrollLeft=s0-dx;e.preventDefault()}});document.addEventListener('mouseup',()=>{if(r){r.classList.remove('drag');if(moved){const k=ev=>{ev.stopPropagation();ev.preventDefault()};document.addEventListener('click',k,{capture:true,once:true});setTimeout(()=>document.removeEventListener('click',k,{capture:true}),50)}}r=null})})();
