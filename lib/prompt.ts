@@ -46,7 +46,7 @@ export type GenOptions = {
   scene?: { name: string; d?: string } | null;
   light?: string; grade?: string; frame?: string;
   ratio?: string; res?: string;
-  brand?: string | null; brandUse?: string;
+  brand?: string | null; brands?: string[]; brandUse?: string;
   brief?: string;
   refUse?: Record<string, number>;
   cadOut?: "product" | "model"; metal?: string; stone?: string; finish?: string;
@@ -90,6 +90,14 @@ function placement(piece: string): string {
 }
 
 /** "Watches" -> "watch", "Necklaces" -> "necklace". */
+/** Brand palette: up to 4 valid hex colours, main colour first, no repeats. */
+export function palette(list?: unknown, main?: unknown): string[] {
+  const raw = [main, ...(Array.isArray(list) ? list : [])];
+  const out: string[] = [];
+  for (const c of raw) if (typeof c === "string" && /^#?[0-9A-F]{6}$/i.test(c)) { const h = ("#" + c.replace("#", "")).toUpperCase(); if (!out.includes(h)) out.push(h); }
+  return out.slice(0, 4);
+}
+
 export const singular = (s: string) => s.toLowerCase().trim().replace(/(ch|sh|x)es$/, "$1").replace(/s$/, "");
 
 const clean = (s: unknown, n = 400) => String(s ?? "").replace(/[\u0000-\u001f]/g, " ").slice(0, n).trim();
@@ -129,8 +137,10 @@ export function buildPrompt(o: GenOptions): string {
   if (o.light && LIGHTS[o.light]) L.push(`Lighting: ${LIGHTS[o.light]}.`);
   if (o.grade && GRADES[o.grade]) L.push(`Colour: ${GRADES[o.grade]}.`);
 
-  if (o.brand && /^#[0-9A-F]{6}$/i.test(o.brand)) {
-    L.push(`Brand colour ${o.brand.toUpperCase()}: ${BRAND_USE[o.brandUse || "accent"] || BRAND_USE.accent}. Never recolour the jewellery itself.`);
+  {
+    const pal = palette(o.brands, o.brand);
+    if (pal.length === 1) L.push(`Brand colour ${pal[0]}: ${BRAND_USE[o.brandUse || "accent"] || BRAND_USE.accent}. Never recolour the jewellery itself.`);
+    else if (pal.length > 1) L.push(`Brand colours: main ${pal[0]}, supporting ${pal.slice(1).join(", ")}. Use the main colour as follows: ${BRAND_USE[o.brandUse || "accent"] || BRAND_USE.accent}. Use the supporting colours only in small touches, such as props, fabric or accents. Never recolour the jewellery itself.`);
   }
 
   if (o.hasRef) {

@@ -152,10 +152,14 @@ for (const [mode, list] of Object.entries(A.BGSTYLE)) for (const v of list) {
   const p = buildPrompt(base({ brief: "deep maroon velvet with rose petals", brand: "#0F3D35", brandUse: "bg" }));
   check("Brief", "your own words reach the AI", has(p, "deep maroon velvet with rose petals", "takes priority"), "brief missing");
   check("Brand colour", "hex code reaches the AI", has(p, "#0F3D35"), "hex missing");
+  const q = buildPrompt(base({ brand: "#0F3D35", brands: ["#0F3D35", "#C9A35C", "#7A1F2B"], brandUse: "accent" }));
+  check("Brand colour", "several colours reach the AI, main first", has(q, "main #0F3D35", "#C9A35C", "#7A1F2B"), "palette missing");
+  const r = buildPrompt(base({ brand: "#0f3d35", brands: ["#0F3D35", "bad", "#0F3D35", "#111111", "#222222", "#333333", "#444444"] }));
+  check("Brand colour", "palette is cleaned: no repeats, no bad codes, at most 4", has(r, "#111111", "#222222", "#333333") && !r.includes("#444444") && !r.includes("bad"), "palette not cleaned");
 }
 
 /* 10. Every value the app sends is wired through the bridge and the server. */
-for (const k of ["category", "modelName", "modelTag", "ownMode", "scene", "light", "grade", "frame", "brand", "brandUse", "brief", "refUse", "cadOut", "metal", "stone", "finish", "enh", "eo"]) {
+for (const k of ["category", "modelName", "modelTag", "ownMode", "scene", "light", "grade", "frame", "brand", "brands", "brandUse", "brief", "refUse", "cadOut", "metal", "stone", "finish", "enh", "eo"]) {
   check("Wiring", k, new RegExp(`\\b${k}:`).test(bridge.slice(bridge.indexOf("function payload"))) && new RegExp(`o\\.${k}\\b`).test(route), `${!new RegExp(`\\b${k}:`).test(bridge) ? "app does not send it" : "server does not read it"}`);
 }
 
@@ -180,6 +184,12 @@ for (const k of [...mbKeys, "outfitColour"]) for (const v of (A.MBOPT[k] || []))
 for (const style of Object.keys(STYLES)) {
   const r = parseAnySpec(goodModel({ style }));
   check("Model builder", `style: ${style}`, typeof r !== "string" && has(modelPrompt((r as { spec: ModelSpec }).spec, 0), STYLES[style].label), "style missing from prompt");
+}
+{
+  const r = parseAnySpec({ ...goodModel({}), brandColours: ["#7A1F2B", "#C9A35C", "#0F3D35"] });
+  check("Model builder", "brand palette: main and supporting colours", typeof r !== "string" && has(modelPrompt((r as { spec: ModelSpec }).spec, 0), "#7A1F2B", "#C9A35C", "#0F3D35"), "palette missing from model prompt");
+  const t = parseAnySpec({ kind: "set", name: "Test set", style: "minimal", brandColour: "#7A1F2B", brandColours: ["#7A1F2B", "#C9A35C"], notes: "", ...A.SBPRE.minimal });
+  check("Set builder", "brand palette: main and supporting colours", typeof t !== "string" && has(setPrompt((t as { spec: SetSpec }).spec, 0), "#7A1F2B", "#C9A35C"), "palette missing from set prompt");
 }
 check("Model builder safety", "no lookalikes of real people", parseAnySpec(goodModel({ notes: "make her look like a famous actress" } as Record<string, string>)) === "no_real_people", "lookalike request accepted");
 check("Model builder safety", "model wears no jewellery", has(modelPrompt((parseAnySpec(goodModel({})) as { spec: ModelSpec }).spec, 0), "wears NO jewellery"), "no-jewellery rule missing");

@@ -3,6 +3,7 @@
 import { store, BrandModel } from "./store";
 import { getProvider } from "./providers";
 import { MODEL_OPTIONS } from "./pricing";
+import { palette } from "./prompt";
 import type { InImage } from "./providers/types";
 
 /** Brand styles with the casting direction a jewellery art director would give. */
@@ -33,7 +34,7 @@ export const CHOICES = {
 } as const;
 
 export type ModelSpec = {
-  name: string; style: string; brandColour: string | null; outfitColour: string; notes: string;
+  name: string; style: string; brandColour: string | null; brandColours?: string[]; outfitColour: string; notes: string;
 } & { [K in keyof typeof CHOICES]: string };
 
 const COLOURS = ["Brand colour", "Ivory", "Black", "Deep maroon", "Emerald", "Royal blue", "Blush", "Champagne gold", "Navy", "Pastel"];
@@ -51,9 +52,12 @@ export const SET_CHOICES = {
   angle: ["Front, eye level", "45 degrees from above", "Top down"],
 } as const;
 
-export type SetSpec = { name: string; style: string; brandColour: string | null; notes: string } & { [K in keyof typeof SET_CHOICES]: string };
+export type SetSpec = { name: string; style: string; brandColour: string | null; brandColours?: string[]; notes: string } & { [K in keyof typeof SET_CHOICES]: string };
 
 const SET_VARIANTS = ["", "Arrange the composition differently: shift the display off-centre.", "Use a different arrangement of props and a slightly different camera distance.", "Try a fresh layout with different negative space."];
+
+/** Brand colours after the main one. */
+const extra = (s: { brandColour: string | null; brandColours?: string[] }) => palette(s.brandColours, s.brandColour).slice(1);
 
 export function setPrompt(s: SetSpec, n: number): string {
   const st = STYLES[s.style];
@@ -65,6 +69,7 @@ export function setPrompt(s: SetSpec, n: number): string {
     `Display: an empty ${s.display.toLowerCase()} placed where a jewellery piece will go later, clear and unobstructed, sized for real jewellery.`,
     s.props === "No props" ? "No props. Keep the set clean." : `Props: ${s.props.toLowerCase()}, kept small, soft and to the sides so they never compete with the jewellery spot.`,
     `Backdrop: ${s.backdrop.toLowerCase()}${s.brandColour ? `, harmonised with the brand colour ${s.brandColour}` : ""}.`,
+    ...(extra(s).length ? [`Supporting brand colours ${extra(s).join(", ")}: use them only in small touches, such as ${s.props === "No props" ? "a fabric edge or soft light tint" : "the props, ribbon or fabric"}.`] : []),
     `Light: ${s.light.toLowerCase()}. Reflections only on glossy surfaces, natural contact shadows, nothing floating.`,
     `Camera: ${s.angle.toLowerCase()}, 100mm macro product lens, shallow but readable depth of field.`,
     "No people, no hands, no text, logos or watermark.",
@@ -167,9 +172,10 @@ function parseSetSpec(x: Record<string, unknown>): SetSpec | string {
     if (typeof v !== "string" || !(list as readonly string[]).includes(v)) return "bad_" + k;
     out[k] = v;
   }
-  const brandColour = typeof x.brandColour === "string" && /^#[0-9A-F]{6}$/i.test(x.brandColour) ? x.brandColour.toUpperCase() : null;
+  const brandColours = palette(x.brandColours, x.brandColour);
+  const brandColour = brandColours[0] ?? null;
   const notes = typeof x.notes === "string" ? x.notes.replace(/\s+/g, " ").trim().slice(0, 300) : "";
-  return { name, style: x.style, brandColour, notes, ...out } as SetSpec;
+  return { name, style: x.style, brandColour, brandColours, notes, ...out } as SetSpec;
 }
 
 export function parseSpec(b: unknown): ModelSpec | string {
@@ -183,11 +189,12 @@ export function parseSpec(b: unknown): ModelSpec | string {
     if (typeof v !== "string" || !(list as readonly string[]).includes(v)) return "bad_" + k;
     out[k] = v;
   }
-  const brandColour = typeof x.brandColour === "string" && /^#[0-9A-F]{6}$/i.test(x.brandColour) ? x.brandColour.toUpperCase() : null;
+  const brandColours = palette(x.brandColours, x.brandColour);
+  const brandColour = brandColours[0] ?? null;
   const outfitColour = typeof x.outfitColour === "string" && COLOURS.includes(x.outfitColour) ? x.outfitColour : "Ivory";
   const notes = typeof x.notes === "string" ? x.notes.replace(/\s+/g, " ").trim().slice(0, 300) : "";
   if (/look(s)? like|lookalike|celebrity|actress|actor|resembl/i.test(notes)) return "no_real_people";
-  return { name, style: x.style, brandColour, outfitColour, notes, ...out } as ModelSpec;
+  return { name, style: x.style, brandColour, brandColours, outfitColour, notes, ...out } as ModelSpec;
 }
 
 const FRAMING: Record<string, string> = {
@@ -215,6 +222,7 @@ export function modelPrompt(s: ModelSpec, n: number): string {
     `Model: ${s.gender.toLowerCase()} of ${s.ethnicity} ethnicity and natural features, age ${s.age}, ${s.skin.toLowerCase()} skin tone with natural, true-to-life skin texture, ${s.face.toLowerCase()} face shape.`,
     `Hair: ${s.hair.toLowerCase()}, ${s.hairColour.toLowerCase()}. ${man ? "Grooming" : "Makeup"}: ${s.makeup.toLowerCase()}. Expression: ${s.expression.toLowerCase()}.`,
     `Wardrobe: ${s.outfit.toLowerCase()} in ${colour}, ${s.neckline.toLowerCase()} neckline. Plain fabric near the neck and hands, no busy prints or embroidery that would fight with jewellery.`,
+    ...(extra(s).length ? [`Supporting brand colours ${extra(s).join(", ")}: use them only as subtle accents, such as a trim, a dupatta edge or a soft tint in the backdrop, never on the skin.`] : []),
     man ? "Nails: clean and short." : `Nails: ${s.nails.toLowerCase()}, neat and short enough that rings read clearly.`,
     "The model wears NO jewellery at all: no earrings, necklace, nose pin, rings, bangles, bracelets or watch. Jewellery is added later.",
     `Framing: ${FRAMING[s.madeFor]}`,

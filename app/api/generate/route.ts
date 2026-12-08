@@ -5,7 +5,7 @@ import crypto from "crypto";
 import { requireUser } from "@/lib/auth";
 import { store } from "@/lib/store";
 import { jobCost } from "@/lib/pricing";
-import { buildPrompt, GenOptions } from "@/lib/prompt";
+import { buildPrompt, palette, GenOptions } from "@/lib/prompt";
 import { runJob, jobView } from "@/lib/jobs";
 import { config } from "@/lib/config";
 import { ok, fail, unauthorized, parseDataUrl } from "@/lib/http";
@@ -73,7 +73,7 @@ export async function POST(req: NextRequest) {
     setName: brandSet?.name ?? o.setName, setLook: brandSet?.look, scene: o.scene ? { name: String(o.scene.name || ""), d: String(o.scene.d || "") } : null,
     light: o.light, grade: o.grade, frame: o.frame, ratio, res,
     brand: typeof o.brand === "string" && /^#[0-9A-F]{6}$/i.test(o.brand) ? o.brand.toUpperCase() : null,
-    brandUse: o.brandUse, brief: typeof o.brief === "string" ? o.brief.slice(0, 500) : "",
+    brands: palette(o.brands, o.brand), brandUse: o.brandUse, brief: typeof o.brief === "string" ? o.brief.slice(0, 500) : "",
     refUse: o.refUse, cadOut: o.cadOut, enh: !!o.enh && enh,
     eo: o.eo && typeof o.eo === "object" ? Object.fromEntries(Object.entries(o.eo).map(([k, v]) => [k, v ? 1 : 0])) : undefined, metal: o.metal, stone: o.stone, finish: o.finish,
     hasRef: !!ref, hasModelPhoto: !!second && (mode === "model" || (mode === "cad" && o.cadOut === "model")),

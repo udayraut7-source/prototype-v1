@@ -1,6 +1,6 @@
 # Option audit
 
-**439 of 439 options pass** (100.0%). Run: 2026-12-07T19:17:46.176Z
+**444 of 444 options pass** (100.0%). Run: 2026-12-08T02:39:39.907Z
 
 | Group | Options | Pass | Fail |
 |---|---|---|---|
@@ -30,16 +30,16 @@
 | Enhance background (model) | 7 | 7 |  |
 | Enhance background (product) | 5 | 5 |  |
 | Brief | 1 | 1 |  |
-| Brand colour | 1 | 1 |  |
-| Wiring | 18 | 18 |  |
+| Brand colour | 3 | 3 |  |
+| Wiring | 19 | 19 |  |
 | Model builder lists | 15 | 15 |  |
 | Model builder (man) | 15 | 15 |  |
 | Model builder presets | 6 | 6 |  |
-| Model builder | 89 | 89 |  |
+| Model builder | 90 | 90 |  |
+| Set builder | 50 | 50 |  |
 | Model builder safety | 4 | 4 |  |
 | Set builder lists | 7 | 7 |  |
 | Set builder presets | 6 | 6 |  |
-| Set builder | 49 | 49 |  |
 | Set builder safety | 2 | 2 |  |
 | Design lists | 6 | 6 |  |
 | Design | 35 | 35 |  |
@@ -288,6 +288,8 @@ None.
 
 ### Brand colour
 - ✅ hex code reaches the AI
+- ✅ several colours reach the AI, main first
+- ✅ palette is cleaned: no repeats, no bad codes, at most 4
 
 ### Wiring
 - ✅ category
@@ -299,6 +301,7 @@ None.
 - ✅ grade
 - ✅ frame
 - ✅ brand
+- ✅ brands
 - ✅ brandUse
 - ✅ brief
 - ✅ refUse
@@ -441,31 +444,10 @@ None.
 - ✅ style: minimal
 - ✅ style: everyday
 - ✅ style: editorial
-
-### Model builder safety
-- ✅ no lookalikes of real people
-- ✅ model wears no jewellery
-- ✅ invented person
-- ✅ unknown value rejected
-
-### Set builder lists
-- ✅ surface
-- ✅ surfaceColour
-- ✅ display
-- ✅ props
-- ✅ backdrop
-- ✅ light
-- ✅ angle
-
-### Set builder presets
-- ✅ heritage
-- ✅ bridal
-- ✅ festive
-- ✅ minimal
-- ✅ everyday
-- ✅ editorial
+- ✅ brand palette: main and supporting colours
 
 ### Set builder
+- ✅ brand palette: main and supporting colours
 - ✅ surface: Velvet
 - ✅ surface: Marble
 - ✅ surface: Silk
@@ -515,6 +497,29 @@ None.
 - ✅ angle: Front, eye level
 - ✅ angle: 45 degrees from above
 - ✅ angle: Top down
+
+### Model builder safety
+- ✅ no lookalikes of real people
+- ✅ model wears no jewellery
+- ✅ invented person
+- ✅ unknown value rejected
+
+### Set builder lists
+- ✅ surface
+- ✅ surfaceColour
+- ✅ display
+- ✅ props
+- ✅ backdrop
+- ✅ light
+- ✅ angle
+
+### Set builder presets
+- ✅ heritage
+- ✅ bridal
+- ✅ festive
+- ✅ minimal
+- ✅ everyday
+- ✅ editorial
 
 ### Set builder safety
 - ✅ set is empty (no jewellery)

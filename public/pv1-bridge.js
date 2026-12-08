@@ -68,7 +68,7 @@
     const o = j.options || {}, ui = o.ui || {};
     return { ...ui, id: j.id, mode: j.mode, res: o.res || "2K", ratio: o.ratio || "3:4", up: 1, cat: o.category,
       output: j.output, upload: ui.upload || j.piece, light: o.light, grade: o.grade, frame: o.frame,
-      brand: o.brand, brandUse: o.brandUse, brief: o.brief, metal: o.metal, stone: o.stone, out: o.cadOut || "product" };
+      brand: o.brand, brands: o.brands, brandUse: o.brandUse, brief: o.brief, metal: o.metal, stone: o.stone, out: o.cadOut || "product" };
   }
 
   function otpSheet() {
@@ -158,7 +158,7 @@
       images: { piece: S.mode === "cad" && S.designId ? null : S.upload, second, ref: S.ref },
       options: { category: a.catName(), modelName: p.name, modelTag: p.tag, ownMode: S.ownMode, setName: p.name,
         scene: scene && { name: scene.name, d: scene.d }, light: S.light, grade: S.grade, frame: S.frame,
-        brand: S.brand, brandUse: S.brandUse, brief: S.brief, refUse: S.refUse,
+        brand: S.brand, brands: S.brands || (S.brand ? [S.brand] : []), brandUse: S.brandUse, brief: S.brief, refUse: S.refUse,
         cadOut: S.cadOut, metal: S.metal, stone: S.stone, finish: S.finish,
         enh: !!S.enh && S.mode !== "cad", eo: S.eo },
       ui: { pick: lite(p), scene: lite(scene), auto: !S.scene, ownMode: S.ownMode, refUse: S.refUse, metal: S.metal, stone: S.stone },
@@ -190,8 +190,8 @@
   }
 
   /* ---------- brand models ---------- */
-  const SET_KEYS = ["kind", "name", "style", "brandColour", "notes", "surface", "surfaceColour", "display", "props", "backdrop", "light", "angle"];
-  const SPEC_KEYS = ["kind", "name", "style", "brandColour", "outfitColour", "notes", "gender", "ethnicity", "age", "skin", "face", "hair", "hairColour", "makeup", "expression", "outfit", "neckline", "nails", "madeFor"];
+  const SET_KEYS = ["kind", "name", "style", "brandColour", "brandColours", "notes", "surface", "surfaceColour", "display", "props", "backdrop", "light", "angle"];
+  const SPEC_KEYS = ["kind", "name", "style", "brandColour", "brandColours", "outfitColour", "notes", "gender", "ethnicity", "age", "skin", "face", "hair", "hairColour", "makeup", "expression", "outfit", "neckline", "nails", "madeFor"];
   async function buildModel() {
     const a = A(), S = a.S, m = S.mb;
     if (!m.name.trim()) { a.toast("Give your model a name"); return; }

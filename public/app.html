@@ -517,6 +517,57 @@ body.enter #view .tiles>*:nth-child(3),body.enter #view .grid2>*:nth-child(3),bo
 body.enter #view .tiles>*:nth-child(n+4),body.enter #view .grid2>*:nth-child(n+4),body.enter #view .dhome>*:nth-child(n+4),body.enter #view .plans>*:nth-child(n+4){animation-delay:.24s}
 body.enter .hero h1 i{background-size:200% 100%;animation:sheen 3.2s var(--ease) .4s 1 both}
 @media(prefers-reduced-motion:reduce){body.enter #view *{animation:none!important}.tile:hover,.pick:hover,.who:hover,.cat:hover{transform:none}}
+
+/* ===== mobile fixes: header, rows, palette ===== */
+.lgb{flex:none;min-width:0}
+.logo{white-space:nowrap;gap:9px}
+.logo .lgt{letter-spacing:.005em}
+.logo .lgv{font:700 10.5px/1 Manrope,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;padding:4px 6px 3px;border-radius:6px;border:1px solid var(--hair2);color:color-mix(in srgb,var(--gold) 85%,var(--ink));background:color-mix(in srgb,var(--gold) 10%,transparent);-webkit-text-fill-color:currentColor;align-self:center;margin-left:-2px}
+@media(max-width:520px){
+ .top{gap:6px;padding:10px 12px}
+ .top .av,.top .thb{width:36px;height:36px;flex:none}
+ .top .chip{height:36px;padding:0 11px;flex:none}
+ .top .btn{min-height:36px!important;padding:0 14px!important}
+ .logo{font-size:19px;gap:7px}.logo svg{width:26px;height:26px}
+ body:not([data-r=home]) .top .hpr{display:none}
+ .top:has(#cr) .thb{display:none}
+}
+@media(max-width:350px){
+ .top{gap:5px;padding:10px}
+ body:has(#top [data-back]) .top .lgt{display:none}
+ .logo .lgv{font-size:10px;padding:4px 5px 3px}
+}
+@media(max-width:340px){.top .hpr{display:none}.top .thb{display:none}}
+.opt .prow{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.opt .prow b{flex:none}
+.opt .prow .sm{line-height:1.4}
+.opt .chev{flex:none;color:var(--gold);font-size:20px;line-height:1}
+.phead h1{margin-top:8px}.phead>p.mut{margin-top:10px}
+@media(max-width:520px){.phead h1{font-size:34px}.tile.newt h3{font-size:22px}}
+.newi{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;flex:none;font-size:24px;color:var(--gold);background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--gold) 22%,var(--card)),var(--soft));box-shadow:inset 0 0 0 1px var(--hair)}
+.pal .palrow{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.palc{display:flex;align-items:center;border:1px solid var(--hair);border-radius:14px;background:var(--card);overflow:hidden}
+.palc.main{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.palm{flex:1;display:flex;align-items:center;gap:12px;padding:8px 10px;text-align:left;min-width:0}
+.palm i{width:32px;height:32px;border-radius:10px;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+.palm span{display:flex;flex-direction:column;min-width:0}
+.palm b{font-family:ui-monospace,Menlo,monospace;font-size:14px;letter-spacing:.04em}
+.palm small{font-size:11.5px;color:var(--mut)}
+.palc.main small{color:color-mix(in srgb,var(--gold) 80%,var(--ink));font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:10px}
+.palx{flex:none;width:44px;height:48px;font-size:20px;color:var(--mut);border-left:1px solid var(--hair)}
+.palx:hover{color:var(--rose)}
+.pal .bpick{display:flex;gap:8px;align-items:center}
+.pal input[type=color]{width:50px;height:48px;border:1px solid var(--hair);border-radius:12px;padding:3px;background:var(--card);cursor:pointer;flex:none}
+.pal .hex{flex:1;min-width:0;font-family:ui-monospace,Menlo,monospace;text-transform:uppercase;letter-spacing:.04em}
+.pal .hex.bad{border-color:#C0392B}
+.pal .bclr{flex:none;min-height:48px;padding:0 14px}
+.pal .bsw{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.pal .bsw button{width:32px;height:32px;border-radius:50%;border:2px solid var(--card);box-shadow:0 0 0 1px var(--hair);padding:0}
+.pal .bsw button:hover{box-shadow:0 0 0 2px var(--gold)}
+/* bottom bar: keep the gold line behind the centre button */
+.tabs::before{z-index:0}
+.tabs button{position:relative;z-index:1}
+.tabs .fab{position:relative;z-index:2}
 </style>
 </head>
 <body>
@@ -604,15 +655,31 @@ const lookCss=o=>{const L=LIGHTS[o.light||'softbox'],G=GRADES[o.grade||'natural'
 const BRANDSW=['#B8860B','#7A1F2B','#0F4C3A','#1E3A8A','#C2185B','#111111','#F4EBD6'];
 const BUSE={accent:['Accents and props','Ribbons, flowers, box and props in your colour'],bg:['Background','Backdrop and set tinted to your colour'],light:['Light tint','A soft glow of your colour in the light']};
 const okHex=h=>/^#?[0-9a-f]{6}$/i.test(h||'');const normHex=h=>('#'+h.replace('#','')).toUpperCase();
-function brandOv(o){const h=o.brand;if(!h)return '';const u=o.brandUse||'accent';
- const bg=u==='bg'?`radial-gradient(ellipse at 50% 48%,transparent 30%,${h} 95%)`:u==='light'?`radial-gradient(circle at 82% 14%,${h},transparent 62%)`:`linear-gradient(160deg,${h}66,transparent 40%,transparent 62%,${h}80)`;
+const PALMAX=4;
+const palOf=o=>{const l=(o&&o.brands&&o.brands.length?o.brands:(o&&o.brand?[o.brand]:[]));return l.filter(okHex)};
+const palTxt=l=>l.length?l.join(', '):'';
+function palList(ns){if(ns==='mb'){if(!S.mb.brandColours)S.mb.brandColours=S.mb.brandColour?[S.mb.brandColour]:[];return S.mb.brandColours}if(!S.brands)S.brands=S.brand?[S.brand]:[];return S.brands}
+function palSet(ns,l){l=[...new Set(l.map(normHex))].slice(0,PALMAX);if(ns==='mb'){S.mb.brandColours=l;S.mb.brandColour=l[0]||null}else{S.brands=l;S.brand=l[0]||null}}
+function palDone(){if($('#scrim').classList.contains('open')&&$('#sheet .pal'))return brandSheet();render()}
+function palette(ns,presets){const l=palList(ns);
+ return `<div class="pal" data-ns="${ns}">
+ ${l.length?`<div class="palrow">${l.map((c,i)=>`<span class="palc${i?'':' main'}"><button class="palm" ${i?`data-palmain="${ns}|${i}" title="Make main colour"`:'tabindex="-1"'} aria-label="${i?'Make '+c+' the main colour':c+', main colour'}"><i style="background:${c}"></i><span><b>${c}</b><small>${i?'Tap to make main':'Main colour'}</small></span></button><button class="palx" data-palx="${ns}|${i}" aria-label="Remove ${c}">×</button></span>`).join('')}</div>`:'<p class="sm mut">No colours yet. Add up to '+PALMAX+', your main colour first.</p>'}
+ ${l.length<PALMAX?`<div class="bpick"><input type="color" id="palc-${ns}" value="#B8860B" aria-label="Pick a colour to add"><input type="text" class="hex" id="palh-${ns}" maxlength="7" placeholder="#HEX code" aria-label="Hex code"><button class="btn ghost bclr" data-paladd="${ns}">+ Add</button></div>
+ <div class="bsw">${presets.filter(c=>!l.includes(c)).map(c=>`<button data-palp="${ns}|${c}" style="background:${c}" aria-label="Add ${c}" title="Add ${c}"></button>`).join('')}</div>`:`<p class="sm mut">That is the maximum of ${PALMAX} colours. Remove one to add another.</p>`}
+ </div>`}
+function brandOv(o){const l=palOf(o);if(!l.length)return '';const u=o.brandUse||'accent',h=l[0],h2=l[1]||h,h3=l[2]||h2;
+ const bg=u==='bg'?`radial-gradient(ellipse at 50% 48%,transparent 30%,${h} 95%)${l.length>1?`,radial-gradient(circle at 100% 100%,${h2},transparent 55%)`:''}`:u==='light'?`radial-gradient(circle at 82% 14%,${h},transparent 62%)${l.length>1?`,radial-gradient(circle at 10% 90%,${h2},transparent 55%)`:''}`:`linear-gradient(160deg,${h}66,transparent 40%,transparent 62%,${h2}80)${l.length>2?`,radial-gradient(circle at 90% 10%,${h3}55,transparent 45%)`:''}`;
  const bl=u==='bg'?'color':u==='light'?'screen':'soft-light',op=u==='bg'?.7:u==='light'?.6:.85;
  return `<div class="brandov" style="position:absolute;inset:0;pointer-events:none;background:${bg};mix-blend-mode:${bl};opacity:${op}"></div>`}
-function brandPanel(){const h=S.brand,u=S.brandUse||'accent';
- return `<div class="panel brand"><p class="ptl">Brand colour<span>${h?'Your colour '+h+' will be used in the final photos':'Optional: match the photos to your brand'}</span></p>
- <div class="bsw">${BRANDSW.map(c=>`<button class="${h===c?'on':''}" data-bsw="${c}" style="background:${c}" aria-label="${c}"></button>`).join('')}</div>
- <div class="bpick"><input type="color" id="bcol" value="${h||'#B8860B'}" aria-label="Pick brand colour"><input class="hex" id="bhex" maxlength="7" placeholder="#HEX code" value="${h||''}" aria-label="Hex code">${h?'<button class="btn ghost bclr" data-bsw="none">Clear</button>':''}</div>
- ${h?`<div class="chips">${Object.entries(BUSE).map(([k,[t]])=>`<button class="${u===k?'on':''}" data-buse="${k}">${t}</button>`).join('')}</div><p class="sm mut" style="margin-top:8px">${BUSE[u][1]}.</p>`:''}</div>`}
+function brandPanel(){const l=palList('st'),u=S.brandUse||'accent';
+ return `<div class="panel brand"><p class="ptl">Brand colours<span>${l.length?(l.length>1?'Your palette is used in the final photos. The main colour leads.':'Your colour '+l[0]+' is used in the final photos. Add more if your brand has them.'):'Optional: match the photos to your brand. Add up to '+PALMAX+' colours.'}</span></p>
+ ${palette('st',BRANDSW)}
+ ${l.length?`<div class="chips">${Object.entries(BUSE).map(([k,[t]])=>`<button class="${u===k?'on':''}" data-buse="${k}">${t}</button>`).join('')}</div><p class="sm mut" style="margin-top:8px">${BUSE[u][1]}.</p>`:''}</div>`}
+function brandSheet(){return openSheet(`<h2>Brand details</h2><div class="stack" style="margin-top:12px"><input type="text" value="${esc(S.brandName||'')}" placeholder="Brand name" id="bnm"><div><p class="label">Brand colours</p><p class="sm mut" style="margin:2px 0 10px">Your main colour first, then up to ${PALMAX-1} more. Used in every shoot, model and set.</p>${palette('st',BRANDSW)}</div><label class="drop" style="padding:18px"><b>Upload logo</b><p class="mut sm">Used for watermarks</p><input type="file" class="hide" accept="image/*"></label><label class="check"><input type="checkbox"> Add my watermark to downloads</label><button class="btn pri full" id="bsave">Save</button></div>`),bindPal()}
+function bindPal(){document.querySelectorAll('.pal').forEach(w=>{const ns=w.dataset.ns,c=w.querySelector('input[type=color]'),h=w.querySelector('.hex');if(!c)return;
+ c.onchange=()=>{palSet(ns,[...palList(ns),c.value]);palDone()};
+ h.oninput=()=>{const v=h.value.trim();h.classList.toggle('bad',v.length>0&&!okHex(v));if(okHex(v))c.value=normHex(v).toLowerCase()};
+ h.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();const v=h.value.trim();if(okHex(v)){palSet(ns,[...palList(ns),v]);palDone()}else h.classList.add('bad')}}})}
 const CATS=[['Necklaces','necklace','marble'],['Earrings','earring','blush'],['Rings','ring','velvet'],['Bracelets','bracelet','silk'],['Bangles','bangle','sand'],['Pendants','pendant','pearl'],['Watches','watch','noir']];
 const METALS=[['Yellow gold','linear-gradient(135deg,#FFF0C4,#D9AE5B,#8E6A26)','none'],['Rose gold','linear-gradient(135deg,#FFE1D6,#D99A84,#9A5A48)','sepia(.35) hue-rotate(-25deg) saturate(1.3)'],['White gold','linear-gradient(135deg,#FFFFFF,#DADCE0,#9EA3AA)','grayscale(1) brightness(1.12)'],['Silver','linear-gradient(135deg,#F5F6F7,#C3C7CC,#7E848B)','grayscale(1)'],['Platinum','linear-gradient(135deg,#EEF0F3,#B3B9C1,#6E7681)','grayscale(1) contrast(1.15)']];
 const STONES=['Diamond','Ruby','Emerald','Sapphire','Pearl','Polki','No stones'];
@@ -628,7 +695,7 @@ const icon={
  gem:'<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 4h12l4 5-10 11L2 9z"/><path d="M2 9h20M9 4l3 16 3-16"/></svg>',
  up:'<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>'
 };
-const logo=`<span class="logo"><svg width="28" height="28" viewBox="0 0 32 32"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E6C98E"/><stop offset="1" stop-color="#A9812F"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="#0F3D35"/><path d="M9 12h14l-7 12z" fill="url(#lg)"/><path d="M9 12l3-4h8l3 4" fill="none" stroke="url(#lg)" stroke-width="1.6"/></svg>Prototype <b>v1</b></span>`;
+const logo=`<span class="logo"><svg width="28" height="28" viewBox="0 0 32 32"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E6C98E"/><stop offset="1" stop-color="#A9812F"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="#0F3D35"/><path d="M9 12h14l-7 12z" fill="url(#lg)"/><path d="M9 12l3-4h8l3 4" fill="none" stroke="url(#lg)" stroke-width="1.6"/></svg><span class="lgt">Prototype</span><b class="lgv">v1</b></span>`;
 
 /* ---------- helpers ---------- */
 const toast=(m)=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2400)};
@@ -653,8 +720,8 @@ function setTheme(t){S.theme=t;try{localStorage.setItem('pv1theme',t)}catch(e){}
 function topbar(r){
  const t=$('#top');
  const bk=!ROOTS.includes(r)&&r!=='onboarding'?`<button class="av" style="background:var(--card);color:var(--ink);border:1px solid var(--line);font-size:20px" data-back aria-label="Back">←</button>`:'';
- if(!S.user){t.innerHTML=`${bk}<button data-go="home" aria-label="Home">${logo}</button><span class="sp"></span>${themeBtn()}${r==='pricing'?'':'<button class="chip" data-go="pricing">Pricing</button>'}<button class="btn pri" style="min-height:38px;padding:0 16px;font-size:14px" data-go="login">Sign in</button>`;return}
- t.innerHTML=`${bk}<button data-go="dashboard" aria-label="Home">${logo}</button><span class="sp"></span>${themeBtn()}<button class="chip" data-go="pricing" aria-label="Credits"><span class="coin"></span><span id="cr">${S.credits}</span></button><button class="av" data-go="profile" aria-label="Profile">${esc(S.user.name[0])}</button>`;
+ if(!S.user){t.innerHTML=`${bk}<button class="lgb" data-go="home" aria-label="Home">${logo}</button><span class="sp"></span>${themeBtn()}${r==='pricing'?'':'<button class="chip hpr" data-go="pricing">Pricing</button>'}<button class="btn pri" style="min-height:38px;padding:0 16px;font-size:14px" data-go="login">Sign in</button>`;return}
+ t.innerHTML=`${bk}<button class="lgb" data-go="dashboard" aria-label="Home">${logo}</button><span class="sp"></span>${themeBtn()}<button class="chip" data-go="pricing" aria-label="Credits"><span class="coin"></span><span id="cr">${S.credits}</span></button><button class="av" data-go="profile" aria-label="Profile">${esc(S.user.name[0])}</button>`;
 }
 
 /* ---------- views ---------- */
@@ -928,7 +995,7 @@ function cadStudio(){
 function preview(r){
  if(r&&r.output)return `<img src="${r.output}" alt="Your photoshoot" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`;
  if((r&&r.mode==='cad')||(!r&&S.mode==='cad'))return previewCad(r);
- const o=r||{mode:S.mode,pick:S.pick,upload:S.upload,scene:S.scene,enh:S.enh,enhBg:S.enhBg,light:S.light,grade:S.grade,frame:S.frame,own:S.own,ownMode:S.ownMode,brand:S.brand,brandUse:S.brandUse};
+ const o=r||{mode:S.mode,pick:S.pick,upload:S.upload,scene:S.scene,enh:S.enh,enhBg:S.enhBg,light:S.light,grade:S.grade,frame:S.frame,own:S.own,ownMode:S.ownMode,brand:S.brand,brands:(S.brands||[]).slice(),brandUse:S.brandUse};
  const isM=o.mode==='model',step=r?4:S.step;
  if(!o.pick)return `<div style="position:absolute;inset:0;background:var(--soft);display:grid;place-items:center;text-align:center;padding:20px" class="mut sm">Select a ${isM?'model':'set'} to preview</div>`;
  const own=o.pick.id==='own'||o.pick.bg==='custom',keep=own&&o.ownMode==='keep';
@@ -954,9 +1021,9 @@ function preview(r){
  const fpos=isM?(wide?'50% 38%':tall?'50% 22%':pos):'center',fz=isM?(wide?Math.max(1,zoom*.9):tall?zoom*1.06:zoom):zoom;
  const main=`<img src="${src}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:${fpos};transform:scale(${fz});transform-origin:50% ${wide?'40%':'30%'};transition:transform .35s,object-position .35s">`;
  const tag=step>=2&&(wide||tall)&&!(step===3&&extra.includes('pill'))?`<span class="pill" style="position:absolute;left:8px;top:8px;background:rgba(0,0,0,.55);color:#fff">✦ Reframed for ${rw}:${rh}</span>`:'';
- return `<div style="position:absolute;inset:0;overflow:hidden;${L.f?'filter:'+L.f:''}">${main}</div>${L.ov}${look?brandOv(o):''}${extra}${step===4?'':tag}${step===4&&o.brand?`<span class="pill" style="position:absolute;left:8px;top:8px;background:rgba(0,0,0,.55);color:#fff"><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${o.brand};margin-right:6px;vertical-align:-1px"></i>${o.brand}</span>`:''}`;
+ return `<div style="position:absolute;inset:0;overflow:hidden;${L.f?'filter:'+L.f:''}">${main}</div>${L.ov}${look?brandOv(o):''}${extra}${step===4?'':tag}${step===4&&o.brand?`<span class="pill" style="position:absolute;left:8px;top:8px;background:rgba(0,0,0,.55);color:#fff;border:0">${palOf(o).map(c=>`<i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${c};margin-right:4px;vertical-align:-1px;box-shadow:0 0 0 1px rgba(255,255,255,.5)"></i>`).join('')}<span style="margin-left:2px">${palOf(o).length>1?palOf(o).length+' brand colours':o.brand}</span></span>`:''}`;
 }
-function previewCad(r){const bo=(r?r.brand:(S.step>=3&&S.brand))?brandOv(r||{brand:S.brand,brandUse:S.brandUse}):'';return previewCad0(r)+bo}
+function previewCad(r){const bo=(r?r.brand:(S.step>=3&&S.brand))?brandOv(r||{brand:S.brand,brands:S.brands,brandUse:S.brandUse}):'';return previewCad0(r)+bo}
 function previewCad0(r){
  const o0=r||{mode:S.mode,pick:S.pick,upload:S.upload,out:S.cadOut,metal:S.metal};const o=o0.mode==='cad'?{...o0,mode:o0.out||'product'}:o0;const mf=o0.mode==='cad'?';filter:'+mfilter(o0.metal)+' drop-shadow(0 14px 18px rgba(0,0,0,.35))':'';
  if(!o.pick)return `<div style="position:absolute;inset:0;background:var(--soft);display:grid;place-items:center;text-align:center;padding:20px" class="mut sm">Select a ${o.mode==='model'?'model':'set'} to preview</div>`;
@@ -1000,7 +1067,7 @@ V.pricing=()=>`<section class="pad stack">
 V.profile=()=>`<section class="pad stack">
  <div class="row"><span class="av" style="width:60px;height:60px;font-size:22px">${esc(S.user.name[0])}</span><div><h2>${esc(S.user.name)}</h2><p class="mut sm">${esc(S.user.email)} · ${esc(S.role||'Member')}</p></div></div>
  <div class="card row vel" style="padding:14px;color:#F4EBD6"><span class="coin" style="width:30px;height:30px"></span><b style="flex:1">${S.credits} credits</b><button class="btn gld" style="min-height:40px" data-go="pricing">Top up</button></div>
- <div class="card">${[['designs','My designs',DESIGN_SOON?'Coming soon':(readyDesigns().length?readyDesigns().length+' saved · ':'')+'Sketch, nature, doodle or AI prompt to CAD'],['models','Brand models and sets',((readyModels().length+readySets().length)?(readyModels().length+readySets().length)+' saved · ':'')+'Models and product sets in your brand style'],['brandset','Brand details','Name, logo, watermark'],['effortset','Default effort',S.effort],['shopset','Shopify',S.shopify?'Connected':'Not connected'],['txset','Purchase history',S.tx.length+' payments'],['themeset','Appearance',S.theme||'System'],['helpset','Help & support','Chat, WhatsApp, email']].map(([k,a,b],i)=>`<button class="opt" style="border:0;border-radius:0;margin:0;${i?'border-top:1px solid var(--line)':''}" data-set="${k}"><b>${a}</b><span class="mut sm">${esc(b)}</span><span class="mut">›</span></button>`).join('')}</div>
+ <div class="card">${[['designs','My designs',DESIGN_SOON?'Coming soon':(readyDesigns().length?readyDesigns().length+' saved · ':'')+'Sketch, nature, doodle or AI prompt to CAD'],['models','Brand models and sets',((readyModels().length+readySets().length)?(readyModels().length+readySets().length)+' saved · ':'')+'Models and product sets in your brand style'],['brandset','Brand details','Name, logo, watermark'],['effortset','Default effort',S.effort],['shopset','Shopify',S.shopify?'Connected':'Not connected'],['txset','Purchase history',S.tx.length+' payments'],['themeset','Appearance',S.theme||'System'],['helpset','Help & support','Chat, WhatsApp, email']].map(([k,a,b],i)=>`<button class="opt" style="border:0;border-radius:0;margin:0;${i?'border-top:1px solid var(--line)':''}" data-set="${k}"><span class="prow"><b>${a}</b><span class="mut sm">${esc(b)}</span></span><span class="chev" aria-hidden="true">›</span></button>`).join('')}</div>
  <button class="btn ghost full" id="out" style="color:var(--rose)">Sign out</button>
  <p class="note">Prototype v1</p>
 </section>`;
@@ -1041,14 +1108,14 @@ const MBPRE={
  editorial:{gender:'Woman',age:'18–24',skin:'Dusky',face:'Angular',hair:'Slicked back',hairColour:'Natural black',makeup:'Bold editorial',expression:'Confident',outfit:'Evening gown',outfitColour:'Black',neckline:'Off-shoulder',nails:'Nude',madeFor:'All jewellery'}};
 const MANPRE={hair:'Neat side part',makeup:'Clean groomed',outfit:'Bandhgala',neckline:'High neck',nails:'Natural short'};
 const mbOpts=k=>{const g=S.mb&&S.mb.gender==='Man';if(g&&MBMAN[k])return MBMAN[k];return MBOPT[k].filter(v=>!(MBWOMANX[k]||[]).includes(v))};
-function mbNew(style){const s=style||'minimal';S.mb={kind:'model',style:s,ethnicity:'North Indian',...MBPRE[s],brandColour:S.brand||null,notes:'',name:'',phase:'edit',options:[],chosen:null,id:null}}
-function mbApply(style){const keep={notes:S.mb.notes,name:S.mb.name,brandColour:S.mb.brandColour,ethnicity:S.mb.ethnicity};const man=S.mb.gender==='Man';S.mb={...S.mb,style,...MBPRE[style],...keep};if(man)Object.assign(S.mb,{gender:'Man',...MANPRE})}
+function mbNew(style){const s=style||'minimal';S.mb={kind:'model',style:s,ethnicity:'North Indian',...MBPRE[s],brandColour:S.brand||null,brandColours:(S.brands||[]).slice(),notes:'',name:'',phase:'edit',options:[],chosen:null,id:null}}
+function mbApply(style){const keep={notes:S.mb.notes,name:S.mb.name,brandColour:S.mb.brandColour,brandColours:S.mb.brandColours,ethnicity:S.mb.ethnicity};const man=S.mb.gender==='Man';S.mb={...S.mb,style,...MBPRE[style],...keep};if(man)Object.assign(S.mb,{gender:'Man',...MANPRE})}
 function mbGender(g){S.mb.gender=g;if(g==='Man')Object.assign(S.mb,MANPRE);else Object.assign(S.mb,{...MBPRE[S.mb.style],gender:'Woman'})}
 // Art director notes: what helps jewellery read well on this model.
 function mbTips(m){const t=[];const neck=m.madeFor!=='Hands and wrists',hands=m.madeFor!=='Neck and ears';
  if(['Deep maroon','Emerald','Royal blue','Ivory'].includes(m.outfitColour))t.push('Gold, polki and kundan glow against '+m.outfitColour.toLowerCase()+'. Good contrast for yellow gold.');
  else if(['Black','Navy'].includes(m.outfitColour))t.push('Diamonds, platinum and white gold pop on '+m.outfitColour.toLowerCase()+'. Yellow gold also reads well.');
- else if(m.outfitColour==='Brand colour')t.push('The outfit uses your brand colour'+(m.brandColour?' '+m.brandColour:'')+', so every shoot feels on-brand.');
+ else if(m.outfitColour==='Brand colour')t.push('The outfit uses your brand colour'+(m.brandColour?' '+m.brandColour:'')+((m.brandColours||[]).length>1?', with '+m.brandColours.slice(1).join(', ')+' as accents':'')+', so every shoot feels on-brand.');
  else t.push('Soft '+m.outfitColour.toLowerCase()+' tones suit rose gold, pearls and pastel stones.');
  if(neck&&m.neckline==='High neck')t.push('A high neck hides necklaces. Choose deep V, off-shoulder or sweetheart for necklaces and chokers.');
  else if(neck&&['Deep V','Off-shoulder','Sweetheart','Boat neck'].includes(m.neckline))t.push(m.neckline+' neckline leaves the collarbones open for necklaces and chokers.');
@@ -1064,9 +1131,9 @@ const readyModels=()=>(S.models||[]).filter(m=>(m.kind||'model')==='model'&&m.st
 function bmPick(m){S.own=m.portrait;BG.custom=`url(${m.portrait}) center/cover`;S.pick={id:'own',bg:'custom',name:m.name,tag:(MBSTYLE[m.spec&&m.spec.style]||['Brand'])[0],bm:m.id};S.ownMode='place'}
 
 V.models=()=>{const tab=S.mtab||'model',set=tab==='set',list=(S.models||[]).filter(m=>(m.kind||'model')===tab);return `<section class="pad stack">
- <div><p class="label">Your brand</p><h1>Brand models and sets</h1><p class="mut" style="margin-top:6px">Design models and product sets that match your brand style, theme and colours. Reuse them in every photoshoot for a consistent catalogue.</p></div>
+ <div class="phead"><p class="eyebrow dk">Your brand</p><h1>Brand models <i>and</i> sets</h1><p class="mut">Design models and product sets that match your brand style, theme and colours. Reuse them in every photoshoot for a consistent catalogue.</p></div>
  <div class="seg">${[['model','Models'],['set','Sets']].map(([k,t])=>`<button class="${tab===k?'on':''}" data-mtab="${k}">${t}</button>`).join('')}</div>
- <button class="tile" id="${set?'sbnew':'mbnew'}"><div class="body row" style="gap:14px"><span style="width:56px;height:56px;border-radius:16px;background:var(--soft);display:grid;place-items:center;color:var(--gold);flex:none;font-size:28px">+</span><div style="flex:1"><h3>${set?'Create a brand set':'Create a brand model'}</h3><p class="mut sm">${set?'Pick your brand style, then the surface, display, props and light.':'Pick your brand style, then shape the look.'} 4 options for ${MB} credits.</p><span class="go">Start →</span></div></div></button>
+ <button class="tile newt" id="${set?'sbnew':'mbnew'}"><div class="body row" style="gap:14px;align-items:flex-start"><span class="newi" aria-hidden="true">+</span><div style="flex:1"><h3>${set?'Create a brand set':'Create a brand model'}</h3><p class="mut sm">${set?'Pick your brand style, then the surface, display, props and light.':'Pick your brand style, then shape the look.'} 4 options for ${MB} credits.</p><span class="go">Start →</span></div></div></button>
  ${list.length?`<div class="grid3 mgrid">${list.map(m=>`<div class="card" style="padding:0;overflow:hidden"><div style="aspect-ratio:3/4;position:relative;background:var(--soft)">${m.portrait?`<img src="${m.portrait}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`:`<div style="position:absolute;inset:0;display:grid;place-items:center" class="mut sm">${m.status==='failed'?'Failed, refunded':m.status==='creating'?'Creating…':'Pick one'}</div>`}</div><div style="padding:10px"><b>${esc(m.name)}</b><p class="sm mut">${esc((MBSTYLE[m.spec&&m.spec.style]||['Brand'])[0])}</p><div class="row" style="margin-top:8px;gap:6px">${m.portrait?`<button class="btn pri" style="min-height:34px;font-size:13px;flex:1" data-mbuse="${m.id}">Use</button>`:m.status==='ready'?`<button class="btn pri" style="min-height:34px;font-size:13px;flex:1" data-mbopen="${m.id}">Pick</button>`:''}<button class="btn ghost" style="min-height:34px;font-size:13px" data-mbdel="${m.id}" aria-label="Delete">✕</button></div></div></div>`).join('')}</div>`:`<div class="card empty"><p class="mut">Your brand ${set?'sets':'models'} will appear here.</p></div>`}
 </section>`};
 
@@ -1113,13 +1180,13 @@ const SBPRE={
  editorial:{surface:'Acrylic mirror',surfaceColour:'Black',display:'Stone pedestal',props:'No props',backdrop:'Soft gradient',light:'Dramatic spotlight',angle:'Front, eye level'}};
 const SBPH={heritage:[0,11,3,12],bridal:[9,7,8,0],festive:[11,0,5,4],minimal:[7,8,1,9],everyday:[4,10,6,9],editorial:[2,3,12,1]};
 const OCOL2={...OCOL,Beige:'#E3D3BA',Grey:'#B9B6B1'};
-function sbNew(style){const s=style||'minimal';S.mb={kind:'set',style:s,...SBPRE[s],brandColour:S.brand||null,notes:'',name:'',phase:'edit',options:[],chosen:null,id:null}}
+function sbNew(style){const s=style||'minimal';S.mb={kind:'set',style:s,...SBPRE[s],brandColour:S.brand||null,brandColours:(S.brands||[]).slice(),notes:'',name:'',phase:'edit',options:[],chosen:null,id:null}}
 function sbApply(style){S.mb={...S.mb,style,...SBPRE[style]}}
 // Stylist notes: what makes a product set sell jewellery.
 function sbTips(m){const t=[],c=m.surfaceColour;
  if(['Deep maroon','Emerald','Royal blue','Ivory','Beige'].includes(c))t.push('Yellow gold, polki and kundan glow on '+c.toLowerCase()+'.');
  else if(['Black','Navy','Grey'].includes(c))t.push('Diamonds, white gold and silver pop on '+c.toLowerCase()+'.');
- else if(c==='Brand colour')t.push('The surface uses your brand colour'+(m.brandColour?' '+m.brandColour:'')+', so your catalogue looks like one family.');
+ else if(c==='Brand colour')t.push('The surface uses your brand colour'+(m.brandColour?' '+m.brandColour:'')+((m.brandColours||[]).length>1?', with '+m.brandColours.slice(1).join(', ')+' in the props':'')+', so your catalogue looks like one family.');
  else t.push('Soft '+c.toLowerCase()+' suits rose gold, pearls and pastel stones.');
  t.push({'Neck bust':'A neck bust is best for necklaces, chokers and long haar sets.','Earring stand':'An earring stand hangs earrings by their hook, the way a showroom does.','Ring holder':'A ring holder keeps rings upright so the top stone faces the camera.','Flat lay':'Flat lay works for every category and suits Instagram grids.','Stone pedestal':'A pedestal lifts the piece and makes it feel like a hero product.','Jewellery box':'An open box feels premium for gifting and bridal sets.','Tray':'A tray suits sets and matching pairs shot together.'}[m.display]);
  if(['Velvet','Linen','Leather','Sand','Silk'].includes(m.surface))t.push(m.surface+' is matte, so we never add mirror reflections on it. Only soft contact shadows.');
@@ -1135,9 +1202,10 @@ const readySets=()=>(S.models||[]).filter(m=>m.kind==='set'&&m.status==='ready'&
 function bsPick(m){S.own=m.portrait;BG.custom=`url(${m.portrait}) center/cover`;S.pick={id:'ownset',bg:'custom',name:m.name,tag:(MBSTYLE[m.spec&&m.spec.style]||['Brand'])[0],bs:m.id}}
 const mbBrandPanel=(m,title,sub)=>`<div class="panel"><p class="ptl">${title}<span>${sub}</span></p>
   <div class="grid2 mbst">${Object.entries(MBSTYLE).map(([k,[n,d,ix]])=>`<button class="opt ${m.style===k?'on':''}" data-mbs="${k}" style="margin:0;align-items:center"><img src="img/${m.kind==='set'?INSP[SBPH[k][0]].ph:MPH[ix[0]]}.jpg" alt="" style="width:44px;height:56px;border-radius:10px;object-fit:cover;flex:none"><span><b style="display:block">${n}</b><span class="mut sm">${d}</span></span></button>`).join('')}</div>
-  <p class="label" style="margin-top:14px">Brand colour</p>
-  <div class="row" style="gap:10px"><input type="color" id="mbcol" value="${(m.brandColour||'#0F3D35').toLowerCase()}" style="width:48px;height:40px;padding:0;border:0;background:none"><input type="text" id="mbhex" value="${m.brandColour||''}" placeholder="#0F3D35" maxlength="7" style="flex:1">${m.brandColour?'<button class="link sm" id="mbcolx">Clear</button>':''}</div>
-  <p class="sm mut" style="margin-top:6px">${m.kind==='set'?'Used to tint the backdrop and, if you choose it, the surface.':'Used for the backdrop tint and, if you choose it, the outfit.'}</p></div>`;
+  <p class="label" style="margin-top:14px">Brand colours</p>
+  <p class="sm mut" style="margin:2px 0 10px">Main colour first, then up to ${PALMAX-1} more.</p>
+  ${palette('mb',BRANDSW)}
+  <p class="sm mut" style="margin-top:6px">${m.kind==='set'?'The main colour tints the backdrop and, if you choose it, the surface. Extra colours go into props and accents.':'The main colour tints the backdrop and, if you choose it, the outfit. Extra colours go into accents and styling.'}</p></div>`;
 V.setbuilder=()=>{if(!S.mb||S.mb.kind!=='set')sbNew();const m=S.mb;
  if(m.phase!=='edit')return V.modelbuilder();
  return `<section class="pad stack">
@@ -1278,7 +1346,7 @@ function setSheet(k){
  if(k==='effortset')return effortSheet();
  if(k==='shopset')return shopSheet();
  if(k==='txset')return openSheet(`<h2>Purchase history</h2>${S.tx.length?`<table style="margin-top:10px">${S.tx.map(t=>`<tr><td>${t.d}<br><span class="sm mut">${t.n} · ${t.c} credits</span></td><td class="r">${inr(t.a)}</td></tr>`).join('')}</table>`:'<p class="mut" style="margin-top:10px">No purchases yet.</p>'}`);
- if(k==='brandset')return openSheet(`<h2>Brand details</h2><div class="stack" style="margin-top:12px"><input type="text" value="${esc(S.brandName||'')}" placeholder="Brand name" id="bnm"><label class="drop" style="padding:18px"><b>Upload logo</b><p class="mut sm">Used for watermarks</p><input type="file" class="hide" accept="image/*"></label><label class="check"><input type="checkbox"> Add my watermark to downloads</label><button class="btn pri full" id="bsave">Save</button></div>`);
+ if(k==='brandset')return brandSheet();
  openSheet(`<h2>Help &amp; support</h2><p class="mut" style="margin:6px 0 12px">We usually reply within 2 hours, Monday to Saturday.</p><button class="opt" data-t="Chat opens in the full version"><b>Chat with us</b></button><button class="opt" data-t="WhatsApp support: +91 90000 00000 (sample)"><b>WhatsApp</b></button><button class="opt" data-t="Email: hello@prototype.example"><b>Email</b></button>`);
 }
 
@@ -1292,7 +1360,7 @@ function generate(){
  let p=0;clearInterval(generate.t);
  generate.t=setInterval(()=>{p+=1;const b=$('#gbar'),m=$('#gmsg');if(b)b.style.width=(real?Math.min(real.done?100:95,p*100/(12+p*.6)):Math.min(100,p*100/12))+'%';if(m)m.textContent=msgs[Math.min(msgs.length-1,Math.floor(p/(real?4:2)))];
   if(real&&real.error){clearInterval(generate.t);return PV1.failed(real)}
-  if(p>=12&&(!real||real.done)){clearInterval(generate.t);const r={id:'g'+Date.now(),mode:S.mode,out:S.cadOut||'product',metal:S.metal,stone:S.stone,pick:S.pick,upload:S.upload,res:S.res,ratio:S.ratio,up:1,cat:catName(),ref:S.ref,refUse:{...S.refUse},brief:S.brief,scene:S.scene||(S.mode==='model'&&!(S.pick&&S.pick.id==='own'&&S.ownMode==='keep')?autoScene(S):null),auto:!S.scene,enh:S.enh,enhBg:S.enhBg,light:S.light,grade:S.grade,frame:S.frame,own:S.own,ownMode:S.ownMode,brand:S.brand,brandUse:S.brandUse,...(real?{id:real.jobId,output:real.output}:{})};S.result=r;S.gallery.unshift(r);
+  if(p>=12&&(!real||real.done)){clearInterval(generate.t);const r={id:'g'+Date.now(),mode:S.mode,out:S.cadOut||'product',metal:S.metal,stone:S.stone,pick:S.pick,upload:S.upload,res:S.res,ratio:S.ratio,up:1,cat:catName(),ref:S.ref,refUse:{...S.refUse},brief:S.brief,scene:S.scene||(S.mode==='model'&&!(S.pick&&S.pick.id==='own'&&S.ownMode==='keep')?autoScene(S):null),auto:!S.scene,enh:S.enh,enhBg:S.enhBg,light:S.light,grade:S.grade,frame:S.frame,own:S.own,ownMode:S.ownMode,brand:S.brand,brands:(S.brands||[]).slice(),brandUse:S.brandUse,...(real?{id:real.jobId,output:real.output}:{})};S.result=r;S.gallery.unshift(r);
    const fin=4;if(location.hash.startsWith('#studio')&&S.step==='gen'){S.step=fin;setStep(fin)}else{toast('Your photoshoot is ready in Gallery')}}},450);
 }
 
@@ -1332,7 +1400,7 @@ function after(r){
  const dn=$('#dsname');if(dn)dn.oninput=()=>{S.ds.name=dn.value};const dno=$('#dsnotes');if(dno)dno.oninput=()=>{S.ds.notes=dno.value};
  const dp=$('#dsprompt');if(dp)dp.oninput=()=>{S.ds.prompt=dp.value;const g=$('#dsgo');if(g)g.disabled=dp.value.trim().length<8};
  const dfl=$('#dsfile');if(dfl)dfl.onchange=e=>readFile(e.target.files[0],u=>{S.ds.input=u;render()});
- dsBindPad();
+ dsBindPad();bindPal();
  const mn=$('#mbname');if(mn)mn.oninput=()=>{S.mb.name=mn.value};const mo=$('#mbnotes');if(mo)mo.oninput=()=>{S.mb.notes=mo.value};
  const mc=$('#mbcol'),mh=$('#mbhex');if(mc){mc.onchange=()=>{S.mb.brandColour=normHex(mc.value);render()};mh.onchange=()=>{const v=mh.value.trim();if(okHex(v)){S.mb.brandColour=normHex(v);render()}else if(!v){S.mb.brandColour=null;render()}else mh.classList.add('bad')}}
  const bc=$('#bcol'),bh=$('#bhex');if(bc){const live=h=>{S.brand=h;bh.value=h;bh.classList.remove('bad');const st=$('.stage');if(st){const ov=st.querySelector('.brandov'),n=brandOv(S);if(ov)ov.outerHTML=n;else st.insertAdjacentHTML('beforeend',n)}};bc.oninput=()=>live(normHex(bc.value));bc.onchange=()=>{S.brand=normHex(bc.value);render()};
@@ -1432,7 +1500,11 @@ document.addEventListener('click',async e=>{
  if(d.scene){S.scene=d.scene==='auto'?null:SCENES.find(x=>x.id===d.scene);return render()}
  if(d.sf){S.sfilter=d.sf;return render()}
  if(d.ratio){S.ratio=d.ratio;return render()}
- if(d.bsw){S.brand=d.bsw==='none'?null:d.bsw;return render()}
+ if(d.bsw){palSet('st',d.bsw==='none'?[]:[d.bsw]);return render()}
+ if(d.palx){const[ns,i]=d.palx.split('|');const l=palList(ns).slice();l.splice(+i,1);palSet(ns,l);return palDone()}
+ if(d.palmain){const[ns,i]=d.palmain.split('|');const l=palList(ns).slice();const[c]=l.splice(+i,1);l.unshift(c);palSet(ns,l);return palDone()}
+ if(d.palp){const[ns,c]=d.palp.split('|');palSet(ns,[...palList(ns),c]);return palDone()}
+ if(d.paladd){const ns=d.paladd,h=$('#palh-'+ns),c=$('#palc-'+ns),v=h.value.trim();if(v&&!okHex(v)){h.classList.add('bad');return toast('Enter a 6 digit hex code, like #B8860B')}if(palList(ns).includes(normHex(v||c.value)))return toast('That colour is already in your palette');palSet(ns,[...palList(ns),v||c.value]);return palDone()}
  if(d.buse){S.brandUse=d.buse;return render()}
  if(d.light){S.light=d.light;return render()}
  if(d.grade){S.grade=d.grade;return render()}

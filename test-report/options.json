@@ -1098,6 +1098,18 @@
   "detail": ""
  },
  {
+  "group": "Brand colour",
+  "option": "several colours reach the AI, main first",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Brand colour",
+  "option": "palette is cleaned: no repeats, no bad codes, at most 4",
+  "pass": true,
+  "detail": ""
+ },
+ {
   "group": "Wiring",
   "option": "category",
   "pass": true,
@@ -1148,6 +1160,12 @@
  {
   "group": "Wiring",
   "option": "brand",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Wiring",
+  "option": "brands",
   "pass": true,
   "detail": ""
  },
@@ -1952,6 +1970,18 @@
  {
   "group": "Model builder",
   "option": "style: editorial",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Model builder",
+  "option": "brand palette: main and supporting colours",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Set builder",
+  "option": "brand palette: main and supporting colours",
   "pass": true,
   "detail": ""
  },
