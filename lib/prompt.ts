@@ -29,12 +29,35 @@ export const POSES: Record<string, string> = {
   straight: "facing the camera straight on, calm and poised",
   three: "a three-quarter turn of the head and shoulders toward the camera",
   shoulder: "looking back over the shoulder",
-  face: "one hand resting gently near the chin or cheek",
-  collar: "fingertips lightly touching the collarbone",
-  hair: "tucking the hair behind one ear",
-  clasped: "hands softly clasped near the chest",
   candid: "a candid, natural moment with a soft smile",
   seated: "seated, leaning slightly forward, relaxed",
+  profile: "a clean side profile, head turned so the ear and earring face the camera",
+  hair: "tucking the hair behind one ear so the earring is fully visible",
+  earlobe: "fingertips lightly touching the earlobe, next to the earring",
+  chinup: "chin lifted and head tilted slightly, showing the jawline and ear",
+  lookdown: "eyes softly lowered, head tilted so the earring hangs freely",
+  collar: "fingertips lightly touching the collarbone, beside the necklace",
+  lookaway: "looking away from the camera with the neck lengthened",
+  chest: "one hand resting softly on the chest, just below the necklace",
+  backneck: "both hands raised behind the neck as if fastening the clasp, elbows out",
+  bareshoulder: "upright posture with an open neckline and bare shoulders",
+  face: "one hand resting gently near the chin or cheek, ring facing the camera",
+  chinrest: "chin resting on the back of the hand, ring facing the camera",
+  crossed: "hands crossed softly at the wrist in front of the body, ring facing the camera",
+  handhair: "fingers running through the hair, ring clearly visible",
+  handonly: "a hand-only close-up with fingers relaxed and slightly spread, ring facing the camera",
+  wristup: "forearm raised with the wrist turned toward the camera",
+  clasped: "hands softly clasped near the chest, wrists visible",
+  armacross: "one arm resting across the body, wrist facing the camera",
+  handshoulder: "one hand resting on the opposite shoulder, wrist facing the camera",
+  hip: "one hand on the hip with the wrist turned outward",
+  stack: "both wrists held together in front of the body, bangles stacked and facing the camera",
+  cuff: "adjusting the sleeve cuff so the watch is fully visible",
+  mixwaist: "a waist-up pose with one hand near the collarbone, so the neck, ears and wrist are all visible",
+  mixface: "a waist-up pose with one hand raised near the face, showing the ear, neck, fingers and wrist together",
+  mixthree: "a three-quarter waist-up turn with the hands relaxed in front, every piece facing the camera",
+  mixseated: "seated, wide framing, hands resting together in the lap, every piece visible",
+  mixhair: "a waist-up pose tucking the hair behind one ear, so the earring, necklace and wrist all show",
 };
 
 const BRAND_USE: Record<string, string> = {
@@ -147,6 +170,7 @@ export function buildPrompt(o: GenOptions): string {
     if (multi) {
       L.push(`Placement: ${mix.map((p) => `the ${p} ${placement(p)}`).join("; ")}. Each piece must sit correctly for its type, at true scale, with realistic contact shadows on skin, and all of them must be clearly visible in the same frame.`);
       L.push("Remove any other jewellery the model is already wearing in the model photo, so only these pieces are in the shot.");
+      L.push("Use a wider framing than a single-piece shot (about waist-up) so every piece is in frame at once, while each stays large and sharp enough to see its stones.");
     } else {
       L.push(`Placement: ${placement(piece)}. It must sit correctly for its type, at true scale, with realistic contact shadows on skin.`);
       L.push("Remove any jewellery the model is already wearing in the model photo, so this piece is the only jewellery in the shot.");

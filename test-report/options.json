@@ -1243,6 +1243,66 @@
  },
  {
   "group": "Pose",
+  "option": "necklace: has its own poses",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Pose",
+  "option": "earring: has its own poses",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Pose",
+  "option": "ring: has its own poses",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Pose",
+  "option": "bracelet: has its own poses",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Pose",
+  "option": "bangle: has its own poses",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Pose",
+  "option": "pendant: has its own poses",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Pose",
+  "option": "watch: has its own poses",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Pose",
+  "option": "mix: has its own poses",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Pose",
+  "option": "earrings, bangles and mix get different poses",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Pose",
+  "option": "mix poses are wide",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Pose",
   "option": "Straight on",
   "pass": true,
   "detail": ""
@@ -1261,13 +1321,19 @@
  },
  {
   "group": "Pose",
-  "option": "Hand near face",
+  "option": "Candid smile",
   "pass": true,
   "detail": ""
  },
  {
   "group": "Pose",
-  "option": "Touching collarbone",
+  "option": "Seated",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Pose",
+  "option": "Side profile",
   "pass": true,
   "detail": ""
  },
@@ -1279,19 +1345,151 @@
  },
  {
   "group": "Pose",
+  "option": "Touching the earlobe",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Pose",
+  "option": "Chin up, head tilted",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Pose",
+  "option": "Eyes lowered",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Pose",
+  "option": "Touching collarbone",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Pose",
+  "option": "Looking away",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Pose",
+  "option": "Hand on chest",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Pose",
+  "option": "Hands behind neck",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Pose",
+  "option": "Bare shoulders",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Pose",
+  "option": "Hand near face",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Pose",
+  "option": "Chin on hand",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Pose",
+  "option": "Hands crossed",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Pose",
+  "option": "Hand in hair",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Pose",
+  "option": "Hand close-up",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Pose",
+  "option": "Wrist raised",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Pose",
   "option": "Hands clasped",
   "pass": true,
   "detail": ""
  },
  {
   "group": "Pose",
-  "option": "Candid smile",
+  "option": "Arm across body",
   "pass": true,
   "detail": ""
  },
  {
   "group": "Pose",
-  "option": "Seated",
+  "option": "Hand on shoulder",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Pose",
+  "option": "Hand on hip",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Pose",
+  "option": "Wrists together",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Pose",
+  "option": "Adjusting the cuff",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Pose",
+  "option": "Waist-up, hand at collarbone",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Pose",
+  "option": "Hand near face, wide",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Pose",
+  "option": "Three-quarter, waist-up",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Pose",
+  "option": "Seated, hands in lap",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Pose",
+  "option": "Tucking hair, wide",
   "pass": true,
   "detail": ""
  },

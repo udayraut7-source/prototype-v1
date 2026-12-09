@@ -1,6 +1,6 @@
 # Option audit
 
-**468 of 468 options pass** (100.0%). Run: 2026-12-09T03:19:08.468Z
+**501 of 501 options pass** (100.0%). Run: 2026-12-09T03:38:41.251Z
 
 | Group | Options | Pass | Fail |
 |---|---|---|---|
@@ -32,7 +32,7 @@
 | Brief | 1 | 1 |  |
 | Brand colour | 3 | 3 |  |
 | Wiring | 21 | 21 |  |
-| Pose | 13 | 13 |  |
+| Pose | 46 | 46 |  |
 | Mix and match | 9 | 9 |  |
 | Model builder lists | 15 | 15 |  |
 | Model builder (man) | 15 | 15 |  |
@@ -318,15 +318,48 @@ None.
 
 ### Pose
 - ✅ app list = server list (plus Auto)
+- ✅ necklace: has its own poses
+- ✅ earring: has its own poses
+- ✅ ring: has its own poses
+- ✅ bracelet: has its own poses
+- ✅ bangle: has its own poses
+- ✅ pendant: has its own poses
+- ✅ watch: has its own poses
+- ✅ mix: has its own poses
+- ✅ earrings, bangles and mix get different poses
+- ✅ mix poses are wide
 - ✅ Straight on
 - ✅ Three-quarter
 - ✅ Over the shoulder
-- ✅ Hand near face
-- ✅ Touching collarbone
-- ✅ Hair tucked back
-- ✅ Hands clasped
 - ✅ Candid smile
 - ✅ Seated
+- ✅ Side profile
+- ✅ Hair tucked back
+- ✅ Touching the earlobe
+- ✅ Chin up, head tilted
+- ✅ Eyes lowered
+- ✅ Touching collarbone
+- ✅ Looking away
+- ✅ Hand on chest
+- ✅ Hands behind neck
+- ✅ Bare shoulders
+- ✅ Hand near face
+- ✅ Chin on hand
+- ✅ Hands crossed
+- ✅ Hand in hair
+- ✅ Hand close-up
+- ✅ Wrist raised
+- ✅ Hands clasped
+- ✅ Arm across body
+- ✅ Hand on shoulder
+- ✅ Hand on hip
+- ✅ Wrists together
+- ✅ Adjusting the cuff
+- ✅ Waist-up, hand at collarbone
+- ✅ Hand near face, wide
+- ✅ Three-quarter, waist-up
+- ✅ Seated, hands in lap
+- ✅ Tucking hair, wide
 - ✅ Auto lets the AI choose
 - ✅ not added to product shots
 - ✅ server only accepts known poses

@@ -167,6 +167,10 @@ for (const k of ["category", "modelName", "modelTag", "ownMode", "scene", "light
 {
   const P = (A as Record<string, unknown>).POSES as Record<string, [string, string]>;
   check("Pose", "app list = server list (plus Auto)", !!P && JSON.stringify(Object.keys(P).filter((k) => k !== "auto")) === JSON.stringify(Object.keys(POSES)), `app [${P && Object.keys(P)}] vs server [${Object.keys(POSES)}]`);
+  const SETS = (A as Record<string, unknown>).POSESETS as Record<string, string[]>;
+  for (const c of [...A.CATS.map((c) => c[1]), "mix"]) check("Pose", `${c}: has its own poses`, !!SETS?.[c] && SETS[c].length >= 5 && SETS[c].every((k) => POSES[k]), `poses for ${c}: [${SETS?.[c]}]`);
+  check("Pose", "earrings, bangles and mix get different poses", !!SETS && SETS.earring[0] !== SETS.bangle[0] && SETS.mix.every((k) => !SETS.earring.includes(k) || k === "straight" || k === "candid"), "sets too similar");
+  check("Pose", "mix poses are wide", !!SETS && SETS.mix.filter((k) => /waist|wide/.test(POSES[k])).length >= 4, "mix poses not wide");
   for (const k of Object.keys(POSES)) { const p = buildPrompt(base({ pose: k })); check("Pose", P?.[k]?.[0] || k, has(p, "Pose: " + POSES[k], "never hide"), "pose missing"); }
   check("Pose", "Auto lets the AI choose", !buildPrompt(base({ pose: "auto" })).includes("Pose:"), "auto should add no pose line");
   check("Pose", "not added to product shots", !buildPrompt(base({ mode: "product", pose: "face" })).includes("Pose:"), "pose in product shot");
@@ -176,7 +180,7 @@ for (const k of ["category", "modelName", "modelTag", "ownMode", "scene", "light
 {
   const p = buildPrompt(base({ category: "Necklaces", pieces: ["Necklaces", "Earrings", "Bangles"] }));
   check("Mix and match", "every piece is named in image order", has(p, "first 3 images", "image 1 is a necklace", "image 2 is an earring", "image 3 is a bangle"), missing(p, "first 3 images", "image 2 is an earring"));
-  check("Mix and match", "each piece placed where it is worn", has(p, "the necklace worn around", "the earring worn on the model's ear", "the bangle worn on the model's wrist", "all of them must be clearly visible"), "placement missing");
+  check("Mix and match", "each piece placed where it is worn", has(p, "the necklace worn around", "the earring worn on the model's ear", "the bangle worn on the model's wrist", "all of them must be clearly visible", "waist-up"), "placement missing");
   check("Mix and match", "keeps every piece unchanged", has(p, "Keep every piece exactly unchanged"), "keep rule missing");
   check("Mix and match", "one piece falls back to the normal prompt", has(buildPrompt(base({ pieces: ["Necklaces"] })), "The first image is a real necklace"), "single piece wrong");
   check("Mix and match", "not used for product shots", !buildPrompt(base({ mode: "product", pieces: ["Rings", "Bangles"] })).includes("first 2 images"), "mix in product shot");

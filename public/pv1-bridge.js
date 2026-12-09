@@ -157,7 +157,7 @@
       mode: S.mode, res: S.res, effort: S.effort, ratio: S.ratio,
       modelId: (S.mode === "cad" && S.designId) || p.bm || p.bs || undefined,
       images: { piece: S.mode === "cad" && S.designId ? null : mix ? S.mixUp[S.mix[0]] : S.upload, extra: mix ? S.mix.slice(1).map((i) => S.mixUp[i]) : undefined, second, ref: S.ref },
-      options: { category: mix ? a.CATS[S.mix[0]][0] : a.catName(), pieces: mix ? a.mixList().map((c) => c[0]) : undefined, pose: S.pose, modelName: p.name, modelTag: p.tag, ownMode: S.ownMode, setName: p.name,
+      options: { category: mix ? a.CATS[S.mix[0]][0] : a.catName(), pieces: mix ? a.mixList().map((c) => c[0]) : undefined, pose: a.poseNow ? a.poseNow() : S.pose, modelName: p.name, modelTag: p.tag, ownMode: S.ownMode, setName: p.name,
         scene: scene && { name: scene.name, d: scene.d }, light: S.light, grade: S.grade, frame: S.frame,
         brand: S.brand, brands: S.brands || (S.brand ? [S.brand] : []), brandUse: S.brandUse, brief: S.brief, refUse: S.refUse,
         cadOut: S.cadOut, metal: S.metal, stone: S.stone, finish: S.finish,
