@@ -6,6 +6,7 @@ import { requireUser } from "@/lib/auth";
 import { store } from "@/lib/store";
 import { jobCost } from "@/lib/pricing";
 import { libSet, libSetLook } from "@/lib/sets";
+import { applyKit, seedFor, Kit } from "@/lib/brandKit";
 import { buildPrompt, palette, pieceList, POSES, GenOptions } from "@/lib/prompt";
 import { runJob, jobView } from "@/lib/jobs";
 import { config } from "@/lib/config";
@@ -32,7 +33,8 @@ export async function POST(req: NextRequest) {
 
   const mode = body.mode;
   if (!["model", "product", "cad"].includes(mode)) return fail("bad_mode");
-  const res = String(body.res || "2K"), effort = String(body.effort || "Low"), ratio = String(body.ratio || "3:4");
+  const res = String(body.res || "2K"), effort = String(body.effort || "Low");
+  let ratio = String(body.ratio || "3:4");
   if (!RATIOS.includes(ratio)) return fail("bad_ratio");
   const enh = !!body.options?.enh && mode !== "cad";
   let cost: number;
@@ -54,6 +56,13 @@ export async function POST(req: NextRequest) {
   // A brand model made in the model builder: use the casting portrait the brand picked.
   let brandModel: { name: string; look: string } | null = null;
   let brandSet: { name: string; look: string } | null = null;
+  // Brand kit and saved look: what keeps this brand's photos the same from shoot to shoot.
+  const kit = (await store.getKit(me.user.id)) as Kit | null;
+  const look = typeof body.lookId === "string" ? await store.getLook(body.lookId) : null;
+  if (look && look.user_id !== me.user.id) return fail("look_not_found", 404);
+  const onModelShot = mode === "model" || (mode === "cad" && body.options?.cadOut === "model");
+  if (kit?.locks?.includes("modelId") && kit.modelId && onModelShot && body.options?.ownMode !== "keep") body.modelId = kit.modelId;
+
   if (typeof body.modelId === "string" && body.modelId) {
     const m = await store.getModel(body.modelId);
     if (!m || m.user_id !== me.user.id) return fail("model_not_found", 404);
@@ -71,6 +80,7 @@ export async function POST(req: NextRequest) {
   if (!piece) return fail("missing_jewellery_photo");
 
   const o = (body.options || {}) as GenOptions & { setId?: string };
+  if (kit?.locks?.includes("setId") && kit.setId && !body.modelId) o.setId = kit.setId;
   // A set from the set library. With no set photo yet, the set is described in words.
   const ls = !brandSet && (mode === "product" || (mode === "cad" && o.cadOut !== "model")) ? libSet(o.setId) : null;
   const opts: GenOptions = {
@@ -88,6 +98,25 @@ export async function POST(req: NextRequest) {
     hasSetPhoto: !!second && !(mode === "model" || (mode === "cad" && o.cadOut === "model")),
   };
   // Small snapshot of the app's own state, so the gallery can reopen this photoshoot later.
+  let pinned = false;
+  if (kit) {
+    const a = applyKit(opts, kit);
+    Object.assign(opts, a.opts);
+    if (a.ratio) opts.ratio = ratio = a.ratio;
+    // The brand's pinned photo (or the look's own) is sent as a style reference, unless this shoot has its own.
+    const refJob = look?.ref_job_id || kit.refJobId;
+    if (!ref && refJob) {
+      const j = await store.getJob(refJob);
+      if (j && j.user_id === me.user.id && j.status === "done" && j.output_path) {
+        const p = j.output_path;
+        ref = { mime: p.endsWith(".png") ? "image/png" : p.endsWith(".webp") ? "image/webp" : "image/jpeg", data: await store.getFile("outputs", p) };
+        opts.hasRef = true; pinned = true;
+        opts.refUse = onModelShot ? { mood: 1, light: 1, styling: 1 } : { mood: 1, light: 1, bg: 1, angle: 1 };
+      }
+    }
+  }
+  // A fixed seed per look (or per brand kit version), so the image model starts from the same point every time.
+  const seed = look ? look.seed : kit ? seedFor(me.user.id, "kit", kit.version) : undefined;
   const ui = body.ui && JSON.stringify(body.ui).length < 6000 && !JSON.stringify(body.ui).includes("data:") ? body.ui : {};
   const prompt = buildPrompt(opts);
 
@@ -109,7 +138,7 @@ export async function POST(req: NextRequest) {
       inputs.push(key);
     }
     const job = await store.createJob({
-      id, user_id: me.user.id, mode, options: { ...opts, ui }, cost,
+      id, user_id: me.user.id, mode, options: { ...opts, ui, seed, lookId: look?.id ?? null, kitVersion: kit?.version ?? null, pinnedRef: pinned }, cost,
       provider: config.provider, prompt, inputs,
     });
     after(() => runJob(id));

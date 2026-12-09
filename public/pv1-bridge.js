@@ -156,6 +156,7 @@
     const lite = (x) => x && { id: x.id, name: x.name, tag: x.tag, bg: x.bg, ph: x.ph, d: x.d };
     return {
       mode: S.mode, res: S.res, effort: S.effort, ratio: S.ratio,
+      lookId: /^[0-9a-f-]{36}$/i.test(S.lookId || "") ? S.lookId : undefined,
       modelId: (S.mode === "cad" && S.designId) || p.bm || p.bs || undefined,
       images: { piece: S.mode === "cad" && S.designId ? null : mix ? S.mixUp[S.mix[0]] : S.upload, extra: mix ? S.mix.slice(1).map((i) => S.mixUp[i]) : undefined, second, ref: S.ref },
       options: { category: mix ? a.CATS[S.mix[0]][0] : a.catName(), pieces: mix ? a.mixList().map((c) => c[0]) : undefined, pose: a.poseNow ? a.poseNow() : S.pose, setId: p.set ? p.id : undefined, modelName: p.name, modelTag: p.tag, ownMode: S.ownMode, setName: p.name,
@@ -290,12 +291,38 @@
     return false;
   }
 
+  /* ---------- brand kit and saved looks ---------- */
+  const isId = (x) => typeof x === "string" && /^[0-9a-f-]{36}$/i.test(x);
+  async function loadKit() {
+    const S = A().S;
+    try {
+      const [k, l] = await Promise.all([api("/api/brand-kit"), api("/api/looks")]);
+      S.kit = Object.assign({}, S.kit, k.kit, { ref: null });
+      S.looks = (l.looks || []).map((x) => ({ id: x.id, name: x.name, settings: x.settings, refJobId: x.ref_job_id }));
+    } catch (e) { /* keep the local kit */ }
+  }
+  function saveKit() {
+    const S = A().S, k = Object.assign({}, S.kit); delete k.ref;
+    if (!isId(k.refJobId)) k.refJobId = null;
+    api("/api/brand-kit", { method: "PUT", body: { kit: k } })
+      .then((r) => { S.kit = Object.assign({}, S.kit, r.kit, { ref: S.kit.ref }); })
+      .catch(() => A().toast("Could not save your brand kit. Try again"));
+  }
+  function saveLook(l) {
+    const S = A().S;
+    api("/api/looks", { body: { name: l.name, settings: l.settings, refJobId: isId(l.refJobId) ? l.refJobId : null } })
+      .then((r) => { if (S.lookId === l.id) S.lookId = r.look.id; l.id = r.look.id; })
+      .catch(() => A().toast("Could not save the look. Try again"));
+  }
+  function delLook(id) { if (isId(id)) api("/api/looks/" + id, { method: "DELETE" }).catch(() => {}); }
+
   async function boot() {
     try { await loadMe(); } catch (e) { /* offline: show signed-out app */ }
+    if (A().S.user) await loadKit();
     const S = A().S, h = location.hash.slice(1);
     if (S.user && (!h || h === "login" || h === "home")) A().goRep(S.role ? "dashboard" : "onboarding");
     else A().render();
   }
 
-  window.PV1 = { click, start, failed, boot, reload: loadMe };
+  window.PV1 = { click, start, failed, boot, reload: loadMe, saveKit, saveLook, delLook };
 })();

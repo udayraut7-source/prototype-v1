@@ -23,6 +23,7 @@ export async function produce(opts: {
   prompt: string; images: InImage[]; ratio: string; res: "1K" | "2K" | "4K";
   kind: "model" | "product"; piece: string; provider?: string; realPixels?: boolean;
   maxAttempts?: number; log?: (s: string) => void; scene?: string;
+  seed?: number; // brand kit or saved look seed; each retry moves it by one so retries still differ
   plan?: ShotPlan | null; // reuse a plan made earlier for the same piece
 }): Promise<ProduceResult> {
   const log = opts.log || (() => {});
@@ -43,7 +44,7 @@ export async function produce(opts: {
 
   for (let i = 0; i < max; i++) {
     const t0 = Date.now();
-    const out = await provider.generate({ prompt: basePrompt + extra, images: opts.images, ratio: opts.ratio, res: opts.res });
+    const out = await provider.generate({ prompt: basePrompt + extra, images: opts.images, ratio: opts.ratio, res: opts.res, seed: opts.seed != null ? opts.seed + i : undefined });
     const img = { mime: out.mime, data: out.data };
     let qa: QAResult;
     try { qa = await checkShot(ref, img, opts.kind, opts.piece, checklist); }

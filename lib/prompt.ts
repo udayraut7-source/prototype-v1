@@ -1,7 +1,7 @@
 // Turns the choices the jeweller made in the app into one clear instruction for the image model.
 // The first rule is always: do not change the jewellery.
 
-const LIGHTS: Record<string, string> = {
+export const LIGHTS: Record<string, string> = {
   softbox: "even, flattering studio softbox light",
   daylight: "soft natural window daylight",
   golden: "warm golden-hour sunlight with a gentle sun flare",
@@ -10,7 +10,7 @@ const LIGHTS: Record<string, string> = {
   lowkey: "dramatic low-key light with deep shadows",
   neon: "cool night-city light with blue and magenta accents",
 };
-const GRADES: Record<string, string> = {
+export const GRADES: Record<string, string> = {
   natural: "natural, true-to-life colour",
   cinema: "cinematic colour grade with gentle vignette",
   warm: "warm film colour grade",
@@ -19,7 +19,7 @@ const GRADES: Record<string, string> = {
   rich: "rich, saturated jewel tones",
   mono: "elegant black and white",
 };
-const FRAMES: Record<string, string> = {
+export const FRAMES: Record<string, string> = {
   close: "close-up framing on the jewellery",
   portrait: "portrait framing from the shoulders up",
   half: "half-body framing",
@@ -60,7 +60,7 @@ export const POSES: Record<string, string> = {
   mixhair: "a waist-up pose tucking the hair behind one ear, so the earring, necklace and wrist all show",
 };
 
-const BRAND_USE: Record<string, string> = {
+export const BRAND_USE: Record<string, string> = {
   accent: "use it for accents and props such as ribbons, flowers, fabric or the jewellery box",
   bg: "use it as the main backdrop or set colour",
   light: "add it as a soft coloured glow in the lighting",
@@ -81,7 +81,8 @@ export type GenOptions = {
   setLook?: string;             // brand set from the set builder
   scene?: { name: string; d?: string } | null;
   light?: string; grade?: string; frame?: string; pose?: string;
-  pieces?: string[];            // mix and match: every category worn together, in image order
+  pieces?: string[];
+  house?: string;               // brand kit house style, the same words on every shoot            // mix and match: every category worn together, in image order
   ratio?: string; res?: string;
   brand?: string | null; brands?: string[]; brandUse?: string;
   brief?: string;
@@ -206,6 +207,7 @@ export function buildPrompt(o: GenOptions): string {
     const on = Object.keys(ENHANCE).filter((k) => o.eo?.[k]);
     if (on.length) L.push("Enhance: " + on.map((k) => ENHANCE[k]).join(" "));
   }
+  if (o.house) L.push(`Brand house style, the same on every photo for this brand so the catalogue looks like one shoot: ${clean(o.house, 500)}`);
   if (o.brief) L.push(`Client brief (takes priority over the settings above, but never over keeping the jewellery unchanged): "${clean(o.brief, 500)}"`);
 
   L.push(`Aspect ratio ${clean(o.ratio || "3:4", 6)}. High-end Indian jewellery e-commerce photography, crisp detail on metal and stones, no text, no watermark, no logo.`);

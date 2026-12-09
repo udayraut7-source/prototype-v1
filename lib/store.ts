@@ -22,6 +22,7 @@ export type BrandModel = {
   id: string; user_id: string; kind: "model" | "set" | "design"; name: string; status: "creating" | "ready" | "failed";
   spec: Record<string, unknown>; options: string[]; chosen: number | null; error: string | null; created_at: string;
 };
+export type SavedLook = { id: string; user_id: string; name: string; settings: Record<string, unknown>; seed: number; ref_job_id: string | null; created_at: string };
 export type Bucket = "inputs" | "outputs";
 
 export interface Store {
@@ -43,6 +44,12 @@ export interface Store {
   getModel(id: string): Promise<BrandModel | null>;
   listModels(userId: string): Promise<BrandModel[]>;
   deleteModel(id: string): Promise<void>;
+  getKit(userId: string): Promise<Record<string, unknown> | null>;
+  saveKit(userId: string, kit: Record<string, unknown>): Promise<void>;
+  createLook(l: Omit<SavedLook, "created_at">): Promise<SavedLook>;
+  getLook(id: string): Promise<SavedLook | null>;
+  listLooks(userId: string): Promise<SavedLook[]>;
+  deleteLook(id: string): Promise<void>;
   putFile(bucket: Bucket, key: string, data: Buffer, contentType: string): Promise<void>;
   getFile(bucket: Bucket, key: string): Promise<Buffer>;
   fileUrl(bucket: Bucket, key: string): Promise<string>;
@@ -116,6 +123,25 @@ class SupabaseStore implements Store {
   async deleteModel(id: string) {
     this.must(await this.db.from("brand_models").delete().eq("id", id));
   }
+  async getKit(userId: string) {
+    const r = this.must(await this.db.from("brand_kits").select("kit").eq("user_id", userId).maybeSingle()) as { kit: Record<string, unknown> } | null;
+    return r?.kit ?? null;
+  }
+  async saveKit(userId: string, kit: Record<string, unknown>) {
+    this.must(await this.db.from("brand_kits").upsert({ user_id: userId, kit, updated_at: new Date().toISOString() }));
+  }
+  async createLook(l: Omit<SavedLook, "created_at">) {
+    return this.must(await this.db.from("saved_looks").insert(l).select("*").single()) as SavedLook;
+  }
+  async getLook(id: string) {
+    return this.must(await this.db.from("saved_looks").select("*").eq("id", id).maybeSingle()) as SavedLook | null;
+  }
+  async listLooks(userId: string) {
+    return this.must(await this.db.from("saved_looks").select("*").eq("user_id", userId).order("created_at", { ascending: false }).limit(50)) as SavedLook[];
+  }
+  async deleteLook(id: string) {
+    this.must(await this.db.from("saved_looks").delete().eq("id", id));
+  }
   async putFile(bucket: Bucket, key: string, data: Buffer, contentType: string) {
     this.must(await this.db.storage.from(bucket).upload(key, data, { contentType, upsert: true }));
   }
@@ -130,7 +156,7 @@ class SupabaseStore implements Store {
 }
 
 /* ------------------------------- Local -------------------------------- */
-type LocalDB = { profiles: Profile[]; ledger: unknown[]; jobs: Job[]; payments: Payment[]; models?: BrandModel[] };
+type LocalDB = { profiles: Profile[]; ledger: unknown[]; jobs: Job[]; payments: Payment[]; models?: BrandModel[]; kits?: Record<string, Record<string, unknown>>; looks?: SavedLook[] };
 const DATA_DIR = path.join(process.cwd(), ".data");
 const DB_FILE = path.join(DATA_DIR, "db.json");
 
@@ -241,6 +267,24 @@ class LocalStore implements Store {
   }
   async deleteModel(id: string) {
     await this.tx((db) => { db.models = (db.models ?? []).filter((x) => x.id !== id); });
+  }
+  async getKit(userId: string) {
+    return this.tx((db) => (db.kits ?? {})[userId] ?? null);
+  }
+  async saveKit(userId: string, kit: Record<string, unknown>) {
+    await this.tx((db) => { (db.kits ??= {})[userId] = kit; });
+  }
+  async createLook(l: Omit<SavedLook, "created_at">) {
+    return this.tx((db) => { const row = { ...l, created_at: this.now() }; (db.looks ??= []).push(row); return { ...row }; });
+  }
+  async getLook(id: string) {
+    return this.tx((db) => { const r = (db.looks ?? []).find((x) => x.id === id); return r ? { ...r } : null; });
+  }
+  async listLooks(userId: string) {
+    return this.tx((db) => (db.looks ?? []).filter((x) => x.user_id === userId).sort((a, b) => b.created_at.localeCompare(a.created_at)).slice(0, 50));
+  }
+  async deleteLook(id: string) {
+    await this.tx((db) => { db.looks = (db.looks ?? []).filter((x) => x.id !== id); });
   }
   private filePath(bucket: Bucket, key: string) {
     const safe = key.replace(/\.\./g, "").replace(/^\/+/, "");

@@ -19,6 +19,7 @@ export function fal(key: string, model: string): Provider {
         num_images: 1,
         output_format: "png",
         safety_tolerance: "2",
+        ...(r.seed != null ? { seed: r.seed } : {}),
       };
       if (multi) body.image_urls = urls; else if (urls.length) body.image_url = urls[0];
       const res = await fetch(`https://fal.run/${endpoint}`, {

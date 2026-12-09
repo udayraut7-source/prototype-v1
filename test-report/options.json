@@ -1704,6 +1704,78 @@
   "detail": ""
  },
  {
+  "group": "Brand kit",
+  "option": "kit is cleaned (bad colours, unknown locks, bad ids dropped)",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Brand kit",
+  "option": "unknown values fall back to defaults",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Brand kit",
+  "option": "locked light, colours and camera win over the shoot",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Brand kit",
+  "option": "house style and rules reach every prompt",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Brand kit",
+  "option": "same words every time",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Brand kit",
+  "option": "seed is fixed for the same kit or look",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Brand kit",
+  "option": "every lockable setting has a lock in the app",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Saved looks",
+  "option": "look keeps the shoot settings",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Saved looks",
+  "option": "look needs a name",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Brand kit",
+  "option": "server applies the kit, seed and pinned photo",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Brand kit",
+  "option": "seed reaches the image model",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Saved looks",
+  "option": "app sends the saved look",
+  "pass": true,
+  "detail": ""
+ },
+ {
   "group": "Model builder lists",
   "option": "gender",
   "pass": true,

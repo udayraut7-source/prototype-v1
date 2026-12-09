@@ -18,6 +18,7 @@ export function gemini(key: string, model: string): Provider {
         generationConfig: {
           responseModalities: ["IMAGE"],
           imageConfig: { aspectRatio: RATIOS.includes(r.ratio) ? r.ratio : "3:4", imageSize: r.res },
+          ...(r.seed != null ? { seed: r.seed } : {}),
         },
       };
       const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {

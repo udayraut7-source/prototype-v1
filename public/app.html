@@ -599,6 +599,14 @@ body.enter .hero h1 i{background-size:200% 100%;animation:sheen 3.2s var(--ease)
 .sart.real .spc{z-index:1}
 .sart .dmy{position:absolute;right:6px;top:6px;z-index:2;font:700 9px/1 Manrope,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;font-style:normal;color:#fff;background:rgba(0,0,0,.5);padding:4px 6px;border-radius:99px}
 .sart.real .dmy{display:none}
+.lockb{font-style:normal;font-size:11px;font-weight:700;color:var(--gold);margin-left:8px;letter-spacing:.02em}
+.kitstrip{padding:14px}.kitstrip .chips{margin-top:6px}
+.kpal{display:flex;margin-right:8px}.kpal i{width:16px;height:16px;border-radius:50%;border:2px solid var(--card,#fff);margin-left:-5px;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.krow{padding:12px 0;border-top:1px solid var(--line)}.krow:first-of-type{border-top:0}.krow .chips,.krow .seg,.krow select,.krow .pal{margin-top:8px}
+.lockt{font-size:12px;font-weight:700;padding:6px 10px;border-radius:99px;border:1px solid var(--line);background:var(--soft);color:var(--mut,inherit)}
+.lockt.on{background:linear-gradient(180deg,#17493F,#0F3D35);color:#F1DDAE;border-color:transparent}
+.kref{position:relative;width:84px;aspect-ratio:3/4;border-radius:12px;overflow:hidden;flex:none;background:var(--soft)}
+.lookrow{padding:10px 0;border-top:1px solid var(--line)}.lookrow:first-of-type{border-top:0}
 </style>
 </head>
 <body>
@@ -620,7 +628,7 @@ body.enter .hero h1 i{background-size:200% 100%;animation:sheen 3.2s var(--ease)
 <script>
 {
 /* ---------- state ---------- */
-const S={user:null,role:null,credits:0,effort:'Low',effortAsked:false,guideSeen:false,mode:'model',cat:null,step:1,upload:null,pick:null,lib:'library',filter:'All',ratio:'3:4',res:'2K',scene:null,ref:null,refUse:{},brief:'',enh:false,enhBg:'Auto',eo:{skin:1,light:1,sparkle:1,shadow:1,dust:1},light:'softbox',grade:'natural',frame:'portrait',pose:'auto',mix:null,mixUp:{},own:null,ownMode:'place',result:null,gallery:[],tx:[],shopify:false,theme:null,brand:null,brandUse:'accent'};
+const S={kit:{name:'',colours:[],brandUse:'accent',style:'minimal',light:'softbox',grade:'natural',frame:'portrait',ratio:'3:4',res:'2K',setId:null,modelId:null,rules:'',locks:[],refJobId:null,ref:null,version:0},looks:[],lookId:null,user:null,role:null,credits:0,effort:'Low',effortAsked:false,guideSeen:false,mode:'model',cat:null,step:1,upload:null,pick:null,lib:'library',filter:'All',ratio:'3:4',res:'2K',scene:null,ref:null,refUse:{},brief:'',enh:false,enhBg:'Auto',eo:{skin:1,light:1,sparkle:1,shadow:1,dust:1},light:'softbox',grade:'natural',frame:'portrait',pose:'auto',mix:null,mixUp:{},own:null,ownMode:'place',result:null,gallery:[],tx:[],shopify:false,theme:null,brand:null,brandUse:'accent'};
 const $=s=>document.querySelector(s);
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const inr=n=>'₹'+n.toLocaleString('en-IN');
@@ -689,8 +697,8 @@ const okHex=h=>/^#?[0-9a-f]{6}$/i.test(h||'');const normHex=h=>('#'+h.replace('#
 const PALMAX=4;
 const palOf=o=>{const l=(o&&o.brands&&o.brands.length?o.brands:(o&&o.brand?[o.brand]:[]));return l.filter(okHex)};
 const palTxt=l=>l.length?l.join(', '):'';
-function palList(ns){if(ns==='mb'){if(!S.mb.brandColours)S.mb.brandColours=S.mb.brandColour?[S.mb.brandColour]:[];return S.mb.brandColours}if(!S.brands)S.brands=S.brand?[S.brand]:[];return S.brands}
-function palSet(ns,l){l=[...new Set(l.map(normHex))].slice(0,PALMAX);if(ns==='mb'){S.mb.brandColours=l;S.mb.brandColour=l[0]||null}else{S.brands=l;S.brand=l[0]||null}}
+function palList(ns){if(ns==='kit')return S.kit.colours;if(ns==='mb'){if(!S.mb.brandColours)S.mb.brandColours=S.mb.brandColour?[S.mb.brandColour]:[];return S.mb.brandColours}if(!S.brands)S.brands=S.brand?[S.brand]:[];return S.brands}
+function palSet(ns,l){l=[...new Set(l.map(normHex))].slice(0,PALMAX);if(ns==='kit'){S.kit.colours=l;return}if(ns==='mb'){S.mb.brandColours=l;S.mb.brandColour=l[0]||null}else{S.brands=l;S.brand=l[0]||null}}
 function palDone(){if($('#scrim').classList.contains('open')&&$('#sheet .pal'))return brandSheet();render()}
 function palette(ns,presets){const l=palList(ns);
  return `<div class="pal" data-ns="${ns}">
@@ -703,12 +711,12 @@ function brandOv(o){const l=palOf(o);if(!l.length)return '';const u=o.brandUse||
  const bl=u==='bg'?'color':u==='light'?'screen':'soft-light',op=u==='bg'?.7:u==='light'?.6:.85;
  return `<div class="brandov" style="position:absolute;inset:0;pointer-events:none;background:${bg};mix-blend-mode:${bl};opacity:${op}"></div>`}
 function brandPanel(){const l=palList('st'),u=S.brandUse||'accent';
- return `<div class="panel brand"><p class="ptl">Brand colours<span>${l.length?(l.length>1?'Your palette is used in the final photos. The main colour leads.':'Your colour '+l[0]+' is used in the final photos. Add more if your brand has them.'):'Optional: match the photos to your brand. Add up to '+PALMAX+' colours.'}</span></p>
+ return `<div class="panel brand"><p class="ptl">Brand colours${lk('colours')}<span>${l.length?(l.length>1?'Your palette is used in the final photos. The main colour leads.':'Your colour '+l[0]+' is used in the final photos. Add more if your brand has them.'):'Optional: match the photos to your brand. Add up to '+PALMAX+' colours.'}</span></p>
  ${palette('st',BRANDSW)}
  ${l.length?`<div class="chips">${Object.entries(BUSE).map(([k,[t]])=>`<button class="${u===k?'on':''}" data-buse="${k}">${t}</button>`).join('')}</div><p class="sm mut" style="margin-top:8px">${BUSE[u][1]}.</p>`:''}</div>`}
 function brandSheet(){return openSheet(`<h2>Brand details</h2><div class="stack" style="margin-top:12px"><input type="text" value="${esc(S.brandName||'')}" placeholder="Brand name" id="bnm"><div><p class="label">Brand colours</p><p class="sm mut" style="margin:2px 0 10px">Your main colour first, then up to ${PALMAX-1} more. Used in every shoot, model and set.</p>${palette('st',BRANDSW)}</div><label class="drop" style="padding:18px"><b>Upload logo</b><p class="mut sm">Used for watermarks</p><input type="file" class="hide" accept="image/*"></label><label class="check"><input type="checkbox"> Add my watermark to downloads</label><button class="btn pri full" id="bsave">Save</button></div>`),bindPal()}
 function bindPal(){document.querySelectorAll('.pal').forEach(w=>{const ns=w.dataset.ns,c=w.querySelector('input[type=color]'),h=w.querySelector('.hex');if(!c)return;
- c.onchange=()=>{palSet(ns,[...palList(ns),c.value]);palDone()};
+ c.onchange=()=>{if(ns==='st'&&kitBlock('colours'))return render();palSet(ns,[...palList(ns),c.value]);palDone()};
  h.oninput=()=>{const v=h.value.trim();h.classList.toggle('bad',v.length>0&&!okHex(v));if(okHex(v))c.value=normHex(v).toLowerCase()};
  h.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();const v=h.value.trim();if(okHex(v)){palSet(ns,[...palList(ns),v]);palDone()}else h.classList.add('bad')}}})}
 const CATS=[['Necklaces','necklace','marble'],['Earrings','earring','blush'],['Rings','ring','velvet'],['Bracelets','bracelet','silk'],['Bangles','bangle','sand'],['Pendants','pendant','pearl'],['Watches','watch','noir']];
@@ -948,15 +956,16 @@ V.studio=()=>{
   return `<section class="pad stack">${head}
   <div><p class="label">Step 3</p><h2>${isM?'Scene, light and look':'Light and look'}</h2><p class="mut sm" style="margin-top:4px">${isM?'Direct the shoot like a film set. Everything here is included in the price.':'Set the mood of your catalogue shot. Included in the price.'}</p></div>
   <div class="stage cine" style="aspect-ratio:${S.ratio.replace(':','/')}">${preview()}</div>
+  ${kitStrip()}
   ${s3tabs(isM)}
   ${s3()==='manual'?`
-  <div class="panel"><p class="ptl">Frame<span>Pick the shape for where the photo will be used</span></p><div class="chips ratios">${[['3:4','Portrait'],['4:5','Instagram'],['1:1','Square'],['9:16','Story'],['16:9','Banner']].map(([r,t])=>`<button class="${S.ratio===r?'on':''}" data-ratio="${r}"><i style="aspect-ratio:${r.replace(':','/')}"></i>${r} · ${t}</button>`).join('')}</div></div>
+  <div class="panel"><p class="ptl">Frame${lk('ratio')}<span>Pick the shape for where the photo will be used</span></p><div class="chips ratios">${[['3:4','Portrait'],['4:5','Instagram'],['1:1','Square'],['9:16','Story'],['16:9','Banner']].map(([r,t])=>`<button class="${S.ratio===r?'on':''}" data-ratio="${r}"><i style="aspect-ratio:${r.replace(':','/')}"></i>${r} · ${t}</button>`).join('')}</div></div>
   ${isM?(keep?`<div class="card" style="padding:14px"><b>Keeping your model's setting</b><p class="sm mut" style="margin-top:4px">We'll shoot in the background from your photo. Change lighting and filters below.</p></div>`:`<div class="panel"><p class="ptl">Scene<span>${S.scene?S.scene.d:'Auto: AI picks the best scene for your model'}</span></p>
   <div class="chips">${stags.map(t=>`<button class="${(S.sfilter||'All')===t?'on':''}" data-sf="${t}">${t}</button>`).join('')}</div>
   <div class="hrow"><button class="pick scn auto ${S.scene?'':'on'}" data-scene="auto"><span class="aic">✦</span><small>Auto · AI picks</small></button>${sc.map(x=>`<button class="pick scn ${S.scene&&S.scene.id===x.id?'on':''}" data-scene="${x.id}">${ph(x.ph,'center 30%')}<small>${x.name}</small></button>`).join('')}</div></div>`):''}
-  <div class="panel"><p class="ptl">Lighting<span>How the light falls on the piece</span></p><div class="hrow">${Object.entries(LIGHTS).map(([k,L])=>`<button class="lt ${S.light===k?'on':''}" data-light="${k}"><span class="lsw"><img src="${base}" alt="" style="filter:${L[2]}"><i style="background:${L[3]};mix-blend-mode:${L[4]}"></i></span><b>${L[0]}</b><span class="mut">${L[1]}</span></button>`).join('')}</div></div>
-  <div class="panel"><p class="ptl">Filter<span>The colour mood of the final photo</span></p><div class="hrow">${Object.entries(GRADES).map(([k,G])=>`<button class="gr ${S.grade===k?'on':''}" data-grade="${k}"><span class="gi"><img src="${base}" alt="" style="filter:${G[1]}"></span><b>${G[0]}</b></button>`).join('')}</div></div>
-  ${isM?`<div class="panel"><p class="ptl">Camera<span>How close the shot is</span></p><div class="seg">${Object.entries(FRAMES).map(([k,F])=>`<button class="${S.frame===k?'on':''}" data-frame="${k}">${F[0]}</button>`).join('')}</div></div>
+  <div class="panel"><p class="ptl">Lighting${lk('light')}<span>How the light falls on the piece</span></p><div class="hrow">${Object.entries(LIGHTS).map(([k,L])=>`<button class="lt ${S.light===k?'on':''}" data-light="${k}"><span class="lsw"><img src="${base}" alt="" style="filter:${L[2]}"><i style="background:${L[3]};mix-blend-mode:${L[4]}"></i></span><b>${L[0]}</b><span class="mut">${L[1]}</span></button>`).join('')}</div></div>
+  <div class="panel"><p class="ptl">Filter${lk('grade')}<span>The colour mood of the final photo</span></p><div class="hrow">${Object.entries(GRADES).map(([k,G])=>`<button class="gr ${S.grade===k?'on':''}" data-grade="${k}"><span class="gi"><img src="${base}" alt="" style="filter:${G[1]}"></span><b>${G[0]}</b></button>`).join('')}</div></div>
+  ${isM?`<div class="panel"><p class="ptl">Camera${lk('frame')}<span>How close the shot is</span></p><div class="seg">${Object.entries(FRAMES).map(([k,F])=>`<button class="${S.frame===k?'on':''}" data-frame="${k}">${F[0]}</button>`).join('')}</div></div>
   ${keep?'':posePanel()}`:''}
   ${brandPanel()}
   <div class="panel"><p class="ptl">Size and quality<span>Resolution, effort and total cost</span></p>${sizeQ}</div>
@@ -977,6 +986,8 @@ V.studio=()=>{
   <p class="sm mut">${r.pieces&&r.pieces.length>1?'Wearing '+r.pieces.join(', ').toLowerCase()+' · ':''}${r.mode==='model'?(r.pick.id==='own'?'Your model':r.pick.name)+' · ':''}${r.mode==='model'&&r.pose&&r.pose!=='auto'&&POSES[r.pose]?POSES[r.pose][0]+' pose · ':''}${LIGHTS[r.light||'softbox'][0]} · ${GRADES[r.grade||'natural'][0]} filter</p>
   <p class="label">Ship it</p>
   <div class="act"><button class="btn ghost" id="dl">Download</button><button class="btn ghost" id="shop">${S.shopify?'Send to Shopify':'Export to Shopify'}</button><button class="btn ghost" id="wa">Share on WhatsApp</button><button class="btn ghost" id="var">More like this · ${cost()}</button></div>
+  <p class="label">Keep this look</p>
+  <div class="act"><button class="btn ghost" id="savelook">☆ Save this look</button><button class="btn ghost" id="pinref">${S.kit.refJobId&&S.kit.refJobId===r.id?'✓ Pinned as brand reference':'📌 Pin as brand reference'}</button></div>
   <p class="label">Start over</p>
   <button class="btn pri full" id="new">New photoshoot</button>
   <p class="label">Repair it</p>
@@ -1126,11 +1137,74 @@ V.pricing=()=>`<section class="pad stack">
 V.profile=()=>`<section class="pad stack">
  <div class="row"><span class="av" style="width:60px;height:60px;font-size:22px">${esc(S.user.name[0])}</span><div><h2>${esc(S.user.name)}</h2><p class="mut sm">${esc(S.user.email)} · ${esc(S.role||'Member')}</p></div></div>
  <div class="card row vel" style="padding:14px;color:#F4EBD6"><span class="coin" style="width:30px;height:30px"></span><b style="flex:1">${S.credits} credits</b><button class="btn gld" style="min-height:40px" data-go="pricing">Top up</button></div>
- <div class="card">${[['designs','My designs',DESIGN_SOON?'Coming soon':(readyDesigns().length?readyDesigns().length+' saved · ':'')+'Sketch, nature, doodle or AI prompt to CAD'],['models','Brand models and sets',((readyModels().length+readySets().length)?(readyModels().length+readySets().length)+' saved · ':'')+'Models and product sets in your brand style'],['brandset','Brand details','Name, logo, watermark'],['effortset','Default effort',S.effort],['shopset','Shopify',S.shopify?'Connected':'Not connected'],['txset','Purchase history',S.tx.length+' payments'],['themeset','Appearance',S.theme||'System'],['helpset','Help & support','Chat, WhatsApp, email']].map(([k,a,b],i)=>`<button class="opt" style="border:0;border-radius:0;margin:0;${i?'border-top:1px solid var(--line)':''}" data-set="${k}"><span class="prow"><b>${a}</b><span class="mut sm">${esc(b)}</span></span><span class="chev" aria-hidden="true">›</span></button>`).join('')}</div>
+ <div class="card">${[['designs','My designs',DESIGN_SOON?'Coming soon':(readyDesigns().length?readyDesigns().length+' saved · ':'')+'Sketch, nature, doodle or AI prompt to CAD'],['models','Brand models and sets',((readyModels().length+readySets().length)?(readyModels().length+readySets().length)+' saved · ':'')+'Models and product sets in your brand style'],['brandset','Brand kit',kitOn()?'On · '+MBSTYLE[S.kit.style][0]+(S.kit.locks.length?' · '+S.kit.locks.length+' locked':''):'Your look on every photo: colours, style, locks'],['effortset','Default effort',S.effort],['shopset','Shopify',S.shopify?'Connected':'Not connected'],['txset','Purchase history',S.tx.length+' payments'],['themeset','Appearance',S.theme||'System'],['helpset','Help & support','Chat, WhatsApp, email']].map(([k,a,b],i)=>`<button class="opt" style="border:0;border-radius:0;margin:0;${i?'border-top:1px solid var(--line)':''}" data-set="${k}"><span class="prow"><b>${a}</b><span class="mut sm">${esc(b)}</span></span><span class="chev" aria-hidden="true">›</span></button>`).join('')}</div>
  <button class="btn ghost full" id="out" style="color:var(--rose)">Sign out</button>
  <p class="note">Prototype v1</p>
 </section>`;
 
+
+/* ---------- brand kit and saved looks: the same look on every photo ---------- */
+const KITLOCK={colours:'Brand colours',light:'Lighting',grade:'Filter',frame:'Camera',ratio:'Photo size',setId:'Product set',modelId:'Brand model'};
+const kitOn=()=>S.kit&&S.kit.version>0;
+const locked=k=>kitOn()&&S.kit.locks.includes(k);
+const lk=k=>locked(k)?`<em class="lockb" title="Locked by your brand kit">🔒 Brand kit</em>`:'';
+function kitBlock(k){if(!locked(k))return false;toast(KITLOCK[k]+' is locked by your brand kit. Unlock it in Brand kit');return true}
+// A new shoot starts from the brand kit, so every photo begins from the same look.
+function kitApply(){S.lookId=null;if(!kitOn())return;const k=S.kit;
+ if(k.colours.length){S.brands=k.colours.slice();S.brand=k.colours[0];S.brandUse=k.brandUse}
+ Object.assign(S,{light:k.light,grade:k.grade,frame:k.frame,ratio:k.ratio,res:k.res});
+ if(k.setId&&(S.mode==='product'||S.mode==='cad')){const x=SETLIB.find(y=>y.id===k.setId);if(x&&(!S.cat||x.suits.includes(S.cat[1])))S.pick=x}
+ if(k.modelId&&S.mode==='model'){const m=(S.models||[]).find(y=>y.id===k.modelId);if(m){bmPick(m);S.lib='mine'}}}
+function lookSettings(){const p=S.pick||{};return {mode:S.mode,category:catName(),light:S.light,grade:S.grade,frame:S.frame,pose:poseNow(),ratio:S.ratio,res:S.res,brands:(S.brands||[]).slice(),brandUse:S.brandUse,brief:S.brief||'',scene:S.scene?{name:S.scene.name,d:S.scene.d}:null,setId:p.set?p.id:null,modelId:p.bm||null,pickId:p.id||'',pickName:p.name||''}}
+function lookApply(l){const x=l.settings;
+ for(const k of ['light','grade','frame','ratio','res'])if(!locked(k))S[k]=x[k];
+ S.pose=x.pose||'auto';if(!locked('colours')){S.brands=(x.brands||[]).slice();S.brand=S.brands[0]||null;S.brandUse=x.brandUse||'accent'}
+ S.brief=x.brief||'';S.scene=x.scene?SCENES.find(y=>y.name===x.scene.name)||null:null;
+ if(x.setId&&S.mode!=='model'&&!locked('setId')){const st=SETLIB.find(y=>y.id===x.setId);if(st)S.pick=st}
+ else if(x.modelId&&S.mode==='model'&&!locked('modelId')){const m=(S.models||[]).find(y=>y.id===x.modelId);if(m){bmPick(m);S.lib='mine'}}
+ else if(x.pickId&&S.mode==='model'&&!locked('modelId')){const m=MODELS.find(y=>y.id===x.pickId);if(m)S.pick=m}
+ S.lookId=l.id}
+const lookFits=l=>l.settings.mode===(S.mode==='cad'?'cad':S.mode);
+function kitStrip(){if(!kitOn()&&!S.looks.length)return `<div class="card kitstrip row"><span class="aic">✦</span><div style="flex:1"><b>Keep every photo on-brand</b><p class="sm mut">Set your brand kit once. Every shoot starts from it.</p></div><button class="link sm" data-go="brandkit">Set up</button></div>`;
+ const k=S.kit,ls=S.looks.filter(lookFits);
+ return `<div class="card kitstrip">${kitOn()?`<div class="row"><span class="aic">✦</span><div style="flex:1;min-width:0"><b>Brand kit on${k.name?' · '+esc(k.name):''}</b><p class="sm mut">${[MBSTYLE[k.style][0],k.colours.length?k.colours.length+' colour'+(k.colours.length>1?'s':''):'',k.locks.length?k.locks.length+' locked':'',k.refJobId||k.ref?'pinned photo':''].filter(Boolean).join(' · ')}</p></div><span class="kpal">${k.colours.map(c=>`<i style="background:${c}"></i>`).join('')}</span><button class="link sm" data-go="brandkit">Edit</button></div>`:''}
+ ${ls.length?`<p class="label" style="margin-top:${kitOn()?12:0}px">Your saved looks</p><div class="chips">${ls.map(l=>`<button class="${S.lookId===l.id?'on':''}" data-lookuse="${l.id}">${S.lookId===l.id?'✓ ':''}${esc(l.name)}</button>`).join('')}</div>`:''}</div>`}
+function lookSheet(){openSheet(`<h2>Save this look</h2><p class="mut sm" style="margin:4px 0 12px">Keeps every setting of this shoot: ${S.mode==='model'?'model, scene, pose':'set'}, light, filter, camera, size and brand colours. Next time, one tap gives you the same look, with the same starting seed.</p>
+ <label class="label" for="lookname">Look name</label><input type="text" id="lookname" maxlength="40" placeholder="e.g. Diwali catalogue, maroon velvet">
+ <label class="check" style="margin-top:12px"><input type="checkbox" id="lookref" checked> Also use this photo as the look's reference</label>
+ <button class="btn gld full" id="lookgo" style="margin-top:14px">Save look</button>`);setTimeout(()=>{const n=$('#lookname');if(n)n.focus()},100)}
+const ROW=(k,title,body)=>`<div class="krow"><div class="row"><b style="flex:1">${title}</b>${k?`<button class="lockt ${S.kit.locks.includes(k)?'on':''}" data-klock="${k}" aria-pressed="${S.kit.locks.includes(k)}">${S.kit.locks.includes(k)?'🔒 Locked':'🔓 Default'}</button>`:''}</div>${body}</div>`;
+V.brandkit=()=>{const k=S.kit,mods=readyModels(),ls=S.looks;
+ return `<section class="pad stack">
+ <div class="phead"><p class="eyebrow">Brand kit</p><h1>Your brand look, <i>on every photo</i></h1><p class="mut" style="margin-top:6px">Set it once. Every new shoot starts from it. Lock anything that must never change, and it stays the same in every photo.</p></div>
+ <div class="panel"><p class="ptl">Brand<span>Name, colours and how they are used</span></p>
+  <label class="label" for="kname">Brand name</label><input type="text" id="kname" maxlength="60" value="${esc(k.name)}" placeholder="e.g. Rangoli Jewellers">
+  ${ROW('colours','Brand colours',`<p class="sm mut" style="margin:2px 0 10px">Main colour first, then up to ${PALMAX-1} more.</p>${palette('kit',BRANDSW)}<div class="chips" style="margin-top:10px">${Object.entries(BUSE).map(([x,[t]])=>`<button class="${k.brandUse===x?'on':''}" data-kf="brandUse|${x}">${t}</button>`).join('')}</div>`)}</div>
+ <div class="panel"><p class="ptl">Brand style<span>The mood every photo is shot in</span></p>
+  <div class="grid2 mbst">${Object.entries(MBSTYLE).map(([x,[n,d]])=>`<button class="opt ${k.style===x?'on':''}" data-kf="style|${x}" style="margin:0"><span><b style="display:block">${n}</b><span class="mut sm">${d}</span></span></button>`).join('')}</div>
+  <label class="label" for="krules" style="margin-top:14px;display:block">House rules <span class="mut">(optional)</span></label><textarea id="krules" maxlength="300" placeholder="e.g. Always warm light, no harsh shadows, ivory or maroon backgrounds only, models with soft natural makeup">${esc(k.rules)}</textarea>
+  <p class="sm mut" style="margin-top:6px">The same words go into every shoot, so the AI gets the same direction each time.</p></div>
+ <div class="panel"><p class="ptl">Shoot defaults<span>Lock a setting and no shoot can change it</span></p>
+  ${ROW('light','Lighting',`<div class="chips">${Object.entries(LIGHTS).map(([x,L])=>`<button class="${k.light===x?'on':''}" data-kf="light|${x}">${L[0]}</button>`).join('')}</div>`)}
+  ${ROW('grade','Filter',`<div class="chips">${Object.entries(GRADES).map(([x,G])=>`<button class="${k.grade===x?'on':''}" data-kf="grade|${x}">${G[0]}</button>`).join('')}</div>`)}
+  ${ROW('frame','Camera (model shots)',`<div class="seg">${Object.entries(FRAMES).map(([x,F])=>`<button class="${k.frame===x?'on':''}" data-kf="frame|${x}">${F[0]}</button>`).join('')}</div>`)}
+  ${ROW('ratio','Photo size',`<div class="chips">${['3:4','4:5','1:1','9:16','16:9'].map(x=>`<button class="${k.ratio===x?'on':''}" data-kf="ratio|${x}">${x}</button>`).join('')}</div>`)}
+  ${ROW('','Quality',`<div class="seg">${['1K','2K','4K'].map(x=>`<button class="${k.res===x?'on':''}" data-kf="res|${x}">${x}</button>`).join('')}</div>`)}
+  ${ROW('setId','Product set',`<select id="kset"><option value="">Pick each time</option>${SETLIB.map(x=>`<option value="${x.id}" ${k.setId===x.id?'selected':''}>${esc(x.name)} · ${x.display}</option>`).join('')}</select>`)}
+  ${ROW('modelId','Brand model',mods.length?`<select id="kmodel"><option value="">Pick each time</option>${mods.map(m=>`<option value="${m.id}" ${k.modelId===m.id?'selected':''}>${esc(m.name)}</option>`).join('')}</select>`:`<p class="sm mut">Create a brand model first. <button class="link sm" data-go="models">Brand models</button></p>`)}</div>
+ <div class="panel"><p class="ptl">Pinned reference photo<span>Sent with every shoot so new photos match it</span></p>
+  ${k.ref||k.refJobId?`<div class="row" style="align-items:center"><div class="kref">${k.ref?preview(k.ref):''}</div><div style="flex:1"><b>Pinned</b><p class="sm mut">New photos copy its mood, light and background. Your own reference in a shoot still wins.</p><button class="link sm" id="kunpin" style="color:var(--rose)">Unpin</button></div></div>`:`<p class="sm mut">Open a photo you love in your results or gallery and tap <b>Pin as brand reference</b>.</p>`}</div>
+ <div class="panel"><p class="ptl">Saved looks<span>Full shoot settings you saved from a result</span></p>
+  ${ls.length?ls.map(l=>`<div class="row lookrow"><div style="flex:1;min-width:0"><b>${esc(l.name)}</b><p class="sm mut">${{model:'Model shot',product:'Product shot',cad:'CAD shot'}[l.settings.mode]||''} · ${esc(l.settings.category||'')}${l.settings.pickName?' · '+esc(l.settings.pickName):''}</p></div><button class="link sm" data-lookdel="${l.id}" style="color:var(--rose)">Delete</button></div>`).join(''):`<p class="sm mut">On any result, tap <b>Save this look</b>.</p>`}</div>
+ <div class="card" style="padding:16px;background:var(--soft)"><h3>How we keep it consistent</h3><ul class="sm" style="margin:8px 0 0 18px">
+  <li style="margin-top:6px">The same brand style and house rules go into every shoot, word for word.</li>
+  <li style="margin-top:6px">Locked settings are enforced on our server, so no shoot can change them.</li>
+  <li style="margin-top:6px">Each brand kit and saved look has a fixed starting seed.</li>
+  <li style="margin-top:6px">Your pinned photo and brand model travel with every shoot.</li>
+  <li style="margin-top:6px">We keep the same AI model version for your shoots.</li></ul>
+  <p class="sm mut" style="margin-top:10px">AI can't promise a pixel-identical photo every time, but these keep your catalogue looking like one shoot.</p></div>
+</section>
+<div class="bar"><button class="btn gld full" id="kitsave">${kitOn()?'Save brand kit':'Turn on brand kit'}</button></div>`};
 /* ---------- brand model builder ---------- */
 const MB=15;
 const MBSTYLE={
@@ -1425,7 +1499,7 @@ function setSheet(k){
  if(k==='effortset')return effortSheet();
  if(k==='shopset')return shopSheet();
  if(k==='txset')return openSheet(`<h2>Purchase history</h2>${S.tx.length?`<table style="margin-top:10px">${S.tx.map(t=>`<tr><td>${t.d}<br><span class="sm mut">${t.n} · ${t.c} credits</span></td><td class="r">${inr(t.a)}</td></tr>`).join('')}</table>`:'<p class="mut" style="margin-top:10px">No purchases yet.</p>'}`);
- if(k==='brandset')return brandSheet();
+ if(k==='brandset')return go('brandkit');
  openSheet(`<h2>Help &amp; support</h2><p class="mut" style="margin:6px 0 12px">We usually reply within 2 hours, Monday to Saturday.</p><button class="opt" data-t="Chat opens in the full version"><b>Chat with us</b></button><button class="opt" data-t="WhatsApp support: +91 90000 00000 (sample)"><b>WhatsApp</b></button><button class="opt" data-t="Email: hello@prototype.example"><b>Email</b></button>`);
 }
 
@@ -1444,7 +1518,7 @@ function generate(){
 }
 
 /* ---------- render & routing ---------- */
-const NEED_AUTH=['dashboard','categories','studio','gallery','profile','onboarding','models','modelbuilder','setbuilder','design'];
+const NEED_AUTH=['brandkit','dashboard','categories','studio','gallery','profile','onboarding','models','modelbuilder','setbuilder','design'];
 function render(){
  let r=(location.hash||'#home').slice(1);
  closeSheet();
@@ -1487,12 +1561,14 @@ function after(r){
  const f=$('#file');if(f){f.onchange=e=>readFile(e.target.files[0],u=>{S.upload=u;render()})}
  const d=$('#drop');if(d){d.ondragover=e=>{e.preventDefault();d.classList.add('hov')};d.ondragleave=()=>d.classList.remove('hov');d.ondrop=e=>{e.preventDefault();readFile(e.dataTransfer.files[0],u=>{S.upload=u;render()})}}
  const o=$('#own');if(o)o.onchange=e=>readFile(e.target.files[0],u=>{S.own=u;BG.custom=`url(${u}) center/cover`;S.pick=S.mode==='model'||S.mode==='cad'&&S.cadOut==='model'?{id:'own',bg:'custom',name:'Your model'}:{id:'ownset',bg:'custom',name:'Your inspiration'};render();toast(S.mode==='model'?'Your model is selected':'Your inspiration is selected')});
+ const kn=$('#kname');if(kn)kn.oninput=()=>{S.kit.name=kn.value};const kr=$('#krules');if(kr)kr.oninput=()=>{S.kit.rules=kr.value};
+ const ks=$('#kset');if(ks)ks.onchange=()=>{S.kit.setId=ks.value||null};const km=$('#kmodel');if(km)km.onchange=()=>{S.kit.modelId=km.value||null};
  document.querySelectorAll('[data-mixf]').forEach(i=>i.onchange=e=>readFile(e.target.files[0],u=>{S.mixUp[i.dataset.mixf]=u;mixSync();render()}));
  document.querySelectorAll('[data-view]').forEach(i=>i.onchange=e=>readFile(e.target.files[0],u=>{S.designId=null;S.cadViews[i.dataset.view]=u;if(i.dataset.view==='Front')S.upload=u;render()}));
  const cr=$('#cmpr');if(cr)cr.oninput=()=>{S.cmp=+cr.value;$('.cmp .l').style.clipPath=`inset(0 ${100-S.cmp}% 0 0)`;$('.cmp .hd').style.left=S.cmp+'%'};
  const ph=$('#ph');if(ph)ph.oninput=()=>ph.value=ph.value.replace(/\D/g,'');
  const tos=$('#tos');if(tos)tos.onchange=chk;
- ['ratio','res'].forEach(k=>{const s=$('#'+k);if(s)s.onchange=()=>{S[k]=s.value;render();if(k==='ratio'){const st=$('.stage');if(st)st.scrollIntoView({behavior:'smooth',block:'center'})}}});
+ ['ratio','res'].forEach(k=>{const s=$('#'+k);if(s)s.onchange=()=>{if(k==='ratio'&&kitBlock('ratio')){s.value=S.ratio;return}S[k]=s.value;render();if(k==='ratio'){const st=$('.stage');if(st)st.scrollIntoView({behavior:'smooth',block:'center'})}}});
 }
 const chk=()=>{const c=$('#cont');if(c)c.disabled=!(S.role&&$('#tos').checked)};
 function readFile(file,cb){if(!file||!file.type.startsWith('image/'))return toast('Please choose an image file');const fr=new FileReader();fr.onload=()=>cb(fr.result);fr.readAsDataURL(file)}
@@ -1516,8 +1592,8 @@ document.addEventListener('click',async e=>{
  if(t.id==='cont'){toast('Welcome to Prototype v1');return goRep('dashboard')}
  if(d.effs){S.effort=d.effs;document.querySelectorAll('[data-effs]').forEach(b=>b.classList.toggle('on',b===t));return}
  if(t.id==='effok'){closeSheet();if(location.hash==='#profile')render();return toast('Effort set to '+S.effort)}
- if(d.mode){S.mode=d.mode;S.cat=null;S.mix=null;S.designId=null;if(d.mode==='cad'){S.step=1;S.ref=null;S.refUse={};S.brief='';S.cadViews={};S.metal='Yellow gold';S.stone='Diamond';S.finish='High polish';S.cadOut='product';S.upload=null;S.pick=null;S.lib='library';S.filter='All';return go('studio')}return go('categories')}
- if(d.cat){S.cat=CATS[+d.cat];S.mix=null;S.mixUp={};S.step=1;S.ref=null;S.refUse={};S.brief='';S.cadViews={};S.metal='Yellow gold';S.stone='Diamond';S.finish='High polish';S.cadOut='product';S.upload=null;S.pick=null;S.lib='library';S.filter='All';if(S.pendingBM){if(S.pendingBM.kind==='set'&&S.mode==='product'){bsPick(S.pendingBM);S.lib='mine'}else if(S.pendingBM.kind!=='set'&&S.mode==='model'){bmPick(S.pendingBM);S.lib='mine'}}S.pendingBM=null;return go('studio')}
+ if(d.mode){S.mode=d.mode;S.cat=null;S.mix=null;S.designId=null;if(d.mode==='cad'){S.step=1;S.ref=null;S.refUse={};S.brief='';S.cadViews={};S.metal='Yellow gold';S.stone='Diamond';S.finish='High polish';S.cadOut='product';S.upload=null;S.pick=null;S.lib='library';S.filter='All';kitApply();return go('studio')}return go('categories')}
+ if(d.cat){S.cat=CATS[+d.cat];S.mix=null;S.mixUp={};S.step=1;S.ref=null;S.refUse={};S.brief='';S.cadViews={};S.metal='Yellow gold';S.stone='Diamond';S.finish='High polish';S.cadOut='product';S.upload=null;S.pick=null;S.lib='library';S.filter='All';if(S.pendingBM){if(S.pendingBM.kind==='set'&&S.mode==='product'){bsPick(S.pendingBM);S.lib='mine'}else if(S.pendingBM.kind!=='set'&&S.mode==='model'){bmPick(S.pendingBM);S.lib='mine'}}S.pendingBM=null;kitApply();return go('studio')}
  if(d.seg){const wasRes=S.step===4;if(d.seg!=='model'&&S.mix){S.cat=CATS[S.mix[0]];S.upload=S.mixUp[S.mix[0]]||null;S.mix=null;toast('Product shots take one piece, so we kept your '+S.cat[0].replace(/s$/,'').toLowerCase())}S.ref=null;S.refUse={};S.brief='';S.mode=d.seg;S.pick=null;S.filter='All';if(wasRes)return setStep(1);return render()}
  if(d.eff){S.effort=d.eff;return render()}
  if(t.id==='guide')return guide(0);
@@ -1539,7 +1615,7 @@ document.addEventListener('click',async e=>{
  if(t.id==='mixcat'){S.mixSel=(S.mix||[]).slice();return mixSheet()}
  if(d.mixpre!==undefined){S.mixSel=MIXPRE[+d.mixpre][1].slice();return mixSheet()}
  if(d.mixt!==undefined){const i=+d.mixt,l=S.mixSel||[];if(l.includes(i))S.mixSel=l.filter(x=>x!==i);else if(l.length>=4)return toast('Up to 4 pieces on one model');else S.mixSel=[...l,i];return mixSheet()}
- if(t.id==='mixgo'){const l=S.mixSel||[];if(l.length<2)return;closeSheet();const keep={};l.forEach(i=>{if(S.mixUp&&S.mixUp[i])keep[i]=S.mixUp[i]});const same=S.cat===MIXCAT&&location.hash==='#studio';S.cat=MIXCAT;S.mix=l;S.mixUp=keep;S.mixSel=null;S.pose='auto';S.frame=l.some(i=>['ring','bracelet','bangle','watch'].includes(CATS[i][1]))?'half':'portrait';mixSync();if(same)return render();S.step=1;S.ref=null;S.refUse={};S.brief='';S.pick=null;S.lib='library';S.filter='All';if(S.pendingBM&&S.pendingBM.kind!=='set'){bmPick(S.pendingBM);S.lib='mine'}S.pendingBM=null;return go('studio')}
+ if(t.id==='mixgo'){const l=S.mixSel||[];if(l.length<2)return;closeSheet();const keep={};l.forEach(i=>{if(S.mixUp&&S.mixUp[i])keep[i]=S.mixUp[i]});const same=S.cat===MIXCAT&&location.hash==='#studio';S.cat=MIXCAT;S.mix=l;S.mixUp=keep;S.mixSel=null;S.pose='auto';S.frame=l.some(i=>['ring','bracelet','bangle','watch'].includes(CATS[i][1]))?'half':'portrait';mixSync();if(same)return render();S.step=1;S.ref=null;S.refUse={};S.brief='';S.pick=null;S.lib='library';S.filter='All';if(S.pendingBM&&S.pendingBM.kind!=='set'){bmPick(S.pendingBM);S.lib='mine'}S.pendingBM=null;kitApply();return go('studio')}
  if(d.mixrm!==undefined){e.preventDefault();delete S.mixUp[d.mixrm];mixSync();return render()}
  if(t.id==='mbnew'){mbNew();S.mbFrom=null;return go('modelbuilder')}
  if(t.id==='mbcreate'){mbNew();S.mbFrom='studio';return go('modelbuilder')}
@@ -1584,21 +1660,31 @@ document.addEventListener('click',async e=>{
  if(d.eo){S.eo[d.eo]=S.eo[d.eo]?0:1;return render()}
  if(d.scene){S.scene=d.scene==='auto'?null:SCENES.find(x=>x.id===d.scene);return render()}
  if(d.sf){S.sfilter=d.sf;return render()}
- if(d.ratio){S.ratio=d.ratio;return render()}
- if(d.bsw){palSet('st',d.bsw==='none'?[]:[d.bsw]);return render()}
- if(d.palx){const[ns,i]=d.palx.split('|');const l=palList(ns).slice();l.splice(+i,1);palSet(ns,l);return palDone()}
- if(d.palmain){const[ns,i]=d.palmain.split('|');const l=palList(ns).slice();const[c]=l.splice(+i,1);l.unshift(c);palSet(ns,l);return palDone()}
- if(d.palp){const[ns,c]=d.palp.split('|');palSet(ns,[...palList(ns),c]);return palDone()}
- if(d.paladd){const ns=d.paladd,h=$('#palh-'+ns),c=$('#palc-'+ns),v=h.value.trim();if(v&&!okHex(v)){h.classList.add('bad');return toast('Enter a 6 digit hex code, like #B8860B')}if(palList(ns).includes(normHex(v||c.value)))return toast('That colour is already in your palette');palSet(ns,[...palList(ns),v||c.value]);return palDone()}
- if(d.buse){S.brandUse=d.buse;return render()}
- if(d.light){S.light=d.light;return render()}
- if(d.grade){S.grade=d.grade;return render()}
- if(d.s3){S.s3=d.s3;return render()}if(d.frame){S.frame=d.frame;return render()}if(d.pose){S.pose=d.pose;return render()}
+ if(d.ratio){if(kitBlock('ratio'))return;S.ratio=d.ratio;return render()}
+ if(d.bsw){if(kitBlock('colours'))return;palSet('st',d.bsw==='none'?[]:[d.bsw]);return render()}
+ if(d.palx){const[ns,i]=d.palx.split('|');if(ns==='st'&&kitBlock('colours'))return;const l=palList(ns).slice();l.splice(+i,1);palSet(ns,l);return palDone()}
+ if(d.palmain){const[ns,i]=d.palmain.split('|');if(ns==='st'&&kitBlock('colours'))return;const l=palList(ns).slice();const[c]=l.splice(+i,1);l.unshift(c);palSet(ns,l);return palDone()}
+ if(d.palp){const[ns,c]=d.palp.split('|');if(ns==='st'&&kitBlock('colours'))return;palSet(ns,[...palList(ns),c]);return palDone()}
+ if(d.paladd){const ns=d.paladd;if(ns==='st'&&kitBlock('colours'))return;const h=$('#palh-'+ns),c=$('#palc-'+ns),v=h.value.trim();if(v&&!okHex(v)){h.classList.add('bad');return toast('Enter a 6 digit hex code, like #B8860B')}if(palList(ns).includes(normHex(v||c.value)))return toast('That colour is already in your palette');palSet(ns,[...palList(ns),v||c.value]);return palDone()}
+ if(d.buse){if(kitBlock('colours'))return;S.brandUse=d.buse;return render()}
+ if(d.light){if(kitBlock('light'))return;S.light=d.light;return render()}
+ if(d.grade){if(kitBlock('grade'))return;S.grade=d.grade;return render()}
+ if(d.s3){S.s3=d.s3;return render()}if(d.frame){if(kitBlock('frame'))return;S.frame=d.frame;return render()}if(d.pose){S.pose=d.pose;return render()}
  if(d.mbtab){S.mbTab=d.mbtab;return render()}
+ if(d.kf){const i=d.kf.indexOf('|');S.kit[d.kf.slice(0,i)]=d.kf.slice(i+1);return render()}
+ if(d.klock){const l=S.kit.locks;S.kit.locks=l.includes(d.klock)?l.filter(x=>x!==d.klock):[...l,d.klock];return render()}
+ if(t.id==='kitsave'){S.kit.version++;window.PV1&&PV1.saveKit&&PV1.saveKit();toast('Brand kit saved. Every new shoot starts from it');return render()}
+ if(t.id==='kunpin'){S.kit.ref=null;S.kit.refJobId=null;window.PV1&&PV1.saveKit&&PV1.saveKit();toast('Reference unpinned');return render()}
+ if(d.lookuse){const l=S.looks.find(x=>x.id===d.lookuse);if(!l)return;if(S.lookId===l.id){S.lookId=null;return render()}lookApply(l);toast(l.name+' applied');return render()}
+ if(d.lookdel){S.looks=S.looks.filter(x=>x.id!==d.lookdel);if(S.lookId===d.lookdel)S.lookId=null;window.PV1&&PV1.delLook&&PV1.delLook(d.lookdel);toast('Look deleted');return render()}
+ if(t.id==='savelook')return lookSheet();
+ if(t.id==='lookgo'){const n=($('#lookname').value||'').trim();if(!n){toast('Give your look a name');return $('#lookname').focus()}const r=S.result,useRef=$('#lookref').checked;const l={id:'lk'+Date.now(),name:n,settings:lookSettings(),ref:useRef?r:null,refJobId:useRef?r.id:null};S.looks=[l,...S.looks];S.lookId=l.id;closeSheet();window.PV1&&PV1.saveLook&&PV1.saveLook(l);return toast(n+' saved. Find it in step 3 of any new shoot')}
+ if(t.id==='pinref'){const r=S.result;S.kit.ref=r;S.kit.refJobId=r.id;if(!kitOn())S.kit.version=1;window.PV1&&PV1.saveKit&&PV1.saveKit();toast('Pinned. New shoots will match this photo');return render()}
  if(d.own){S.ownMode=d.own;return render()}
  if(t.id==='back')return goBack();
  if(d.lib){S.lib=d.lib;return render()}
  if(d.f){S.filter=d.f;return render()}
+ if(d.pick&&kitBlock(S.mode==='model'||S.mode==='cad'&&S.cadOut==='model'?'modelId':'setId'))return;
  if(d.pick){const l=(S.mode==='model'||S.mode==='cad'&&S.cadOut==='model')?MODELS:SETLIB;S.pick=l.find(x=>x.id===d.pick);return render()}
  if(t.id==='gen'||t.id==='var')return generate();
  if(t.id==='keep'){S.cat=null;return go('dashboard')}
@@ -1637,7 +1723,7 @@ document.addEventListener('click',async e=>{
 document.addEventListener('change',e=>{if(e.target.id==='gok'){const b=$('#gdone');if(b)b.disabled=!e.target.checked}});
 addEventListener('hashchange',render);
 addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
-window.PV1APP={SETOK,S,render,go,goRep,toast,openSheet,closeSheet,setStep,getPack,catName,isMix,mixList,CATS,poseNow,autoScene,cost,inr,MPH,mbSaved,topbar,MB,STACK:typeof STACK!=='undefined'?STACK:[]};
+window.PV1APP={SETOK,kitOn,S,render,go,goRep,toast,openSheet,closeSheet,setStep,getPack,catName,isMix,mixList,CATS,poseNow,autoScene,cost,inr,MPH,mbSaved,topbar,MB,STACK:typeof STACK!=='undefined'?STACK:[]};
 window.PV1&&PV1.boot?PV1.boot():render();
 }
 

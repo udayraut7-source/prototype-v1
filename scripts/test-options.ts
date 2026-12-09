@@ -6,6 +6,7 @@ import { mkdirSync, writeFileSync, readFileSync } from "fs";
 import path from "path";
 import { loadAppOptions, inlineLists } from "./lib/app-options";
 import { SET_LIBRARY, libSetLook } from "../lib/sets";
+import { parseKit, parseLook, applyKit, seedFor, houseStyle, LOCKABLE } from "../lib/brandKit";
 import { buildPrompt, GenOptions, singular, POSES, pieceList } from "../lib/prompt";
 import { COST, HIGH_EFFORT, MODEL_BUILD_COST, EXTRAS, FREE_CREDITS, jobCost } from "../lib/pricing";
 import { CHOICES, SET_CHOICES, OUTFIT_COLOURS, STYLES, DESIGN_CHOICES, NATURE_TAKE, parseAnySpec, modelPrompt, setPrompt, designPrompt, ModelSpec, SetSpec, DesignSpec } from "../lib/modelBuilder";
@@ -201,6 +202,26 @@ for (const k of ["category", "modelName", "modelTag", "ownMode", "scene", "light
   check("Mix and match", "server loads up to 3 extra photos", /images\?\.extra/.test(route) && /slice\(0, 3\)/.test(route), "route does not load extras");
   check("Mix and match", "app offers it for model shots", /id="mixcat"/.test(html) && /MIXPRE=/.test(html), "no mix tile");
   check("Mix and match", "app sends the extra photos", /extra:\s*mix/.test(bridge), "bridge does not send extra");
+}
+
+/* 10d. Brand kit and saved looks: the same look on every photo. */
+{
+  const k = parseKit({ name: "Rangoli", colours: ["#7a1f2b", "bad", "#C9A35C"], style: "heritage", light: "golden", grade: "warm", frame: "half", ratio: "4:5", setId: "ls01", rules: "Always warm light", locks: ["light", "colours", "frame", "nope"], refJobId: "x" });
+  check("Brand kit", "kit is cleaned (bad colours, unknown locks, bad ids dropped)", k.colours.join() === "#7A1F2B,#C9A35C" && !k.locks.includes("nope") && k.refJobId === null && k.setId === "ls01", JSON.stringify(k));
+  check("Brand kit", "unknown values fall back to defaults", parseKit({ light: "laser", style: "x", ratio: "7:1" }).light === "softbox", "no fallback");
+  const a = applyKit(base({ light: "neon", grade: "mono", frame: "close", brands: ["#000000"], brand: "#000000" }), k).opts;
+  check("Brand kit", "locked light, colours and camera win over the shoot", a.light === "golden" && a.frame === "half" && a.brand === "#7A1F2B" && a.grade === "mono", JSON.stringify(a));
+  const p = buildPrompt(a);
+  check("Brand kit", "house style and rules reach every prompt", has(p, "Brand house style", "Heritage luxury", "Always warm light"), "house style missing");
+  check("Brand kit", "same words every time", buildPrompt(a) === p && houseStyle(k) === houseStyle(parseKit(k)), "prompt not stable");
+  check("Brand kit", "seed is fixed for the same kit or look", seedFor("u", "kit", 3) === seedFor("u", "kit", 3) && seedFor("u", "kit", 3) !== seedFor("u", "kit", 4), "seed not stable");
+  check("Brand kit", "every lockable setting has a lock in the app", LOCKABLE.every((x) => new RegExp(`${x}:'`).test(html.slice(html.indexOf("const KITLOCK")))), "app missing a lock");
+  const l = parseLook({ name: "Diwali", settings: { mode: "model", light: "candle", pose: "collar", ratio: "4:5", brands: ["#7A1F2B"], hack: "x" } });
+  check("Saved looks", "look keeps the shoot settings", typeof l !== "string" && l.settings.light === "candle" && l.settings.pose === "collar" && !("hack" in l.settings), JSON.stringify(l));
+  check("Saved looks", "look needs a name", parseLook({ settings: { mode: "model" } }) === "missing_name", "no name accepted");
+  check("Brand kit", "server applies the kit, seed and pinned photo", /applyKit\(opts, kit\)/.test(route) && /seedFor\(/.test(route) && /refJob/.test(route), "route does not apply the kit");
+  check("Brand kit", "seed reaches the image model", /seed/.test(readFileSync(path.join(root, "lib/providers/gemini.ts"), "utf8")) && /seed/.test(readFileSync(path.join(root, "lib/pipeline.ts"), "utf8")), "seed not sent");
+  check("Saved looks", "app sends the saved look", /lookId:/.test(bridge), "bridge does not send lookId");
 }
 
 /* 11. Brand model builder: app lists = server lists, every choice parses and reaches the prompt. */

@@ -1,6 +1,6 @@
 # Option audit
 
-**526 of 526 options pass** (100.0%). Run: 2026-12-09T03:57:42.068Z
+**538 of 538 options pass** (100.0%). Run: 2026-12-09T04:42:52.474Z
 
 | Group | Options | Pass | Fail |
 |---|---|---|---|
@@ -34,6 +34,8 @@
 | Wiring | 22 | 22 |  |
 | Pose | 46 | 46 |  |
 | Mix and match | 9 | 9 |  |
+| Brand kit | 9 | 9 |  |
+| Saved looks | 3 | 3 |  |
 | Model builder lists | 15 | 15 |  |
 | Model builder (man) | 15 | 15 |  |
 | Model builder presets | 6 | 6 |  |
@@ -397,6 +399,22 @@ None.
 - ✅ server loads up to 3 extra photos
 - ✅ app offers it for model shots
 - ✅ app sends the extra photos
+
+### Brand kit
+- ✅ kit is cleaned (bad colours, unknown locks, bad ids dropped)
+- ✅ unknown values fall back to defaults
+- ✅ locked light, colours and camera win over the shoot
+- ✅ house style and rules reach every prompt
+- ✅ same words every time
+- ✅ seed is fixed for the same kit or look
+- ✅ every lockable setting has a lock in the app
+- ✅ server applies the kit, seed and pinned photo
+- ✅ seed reaches the image model
+
+### Saved looks
+- ✅ look keeps the shoot settings
+- ✅ look needs a name
+- ✅ app sends the saved look
 
 ### Model builder lists
 - ✅ gender
