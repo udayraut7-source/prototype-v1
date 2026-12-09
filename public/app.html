@@ -664,8 +664,8 @@ const J={
 const ph=(n,pos='center')=>`<img class="ph" src="img/${n}.jpg" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:${pos}">`;
 const MPH=['m0','m1','m2','m3','m4','m5','m6','m7','m8'];
 const CPH={necklace:['necklace1','necklace2','necklace3'],earring:['earring1','earring2','earring3','earring4'],ring:['ring1','ring2','ring3','ring4'],bracelet:['bracelet1','bracelet2','bracelet3','bracelet4'],bangle:['bracelet2','bracelet1','bracelet3'],pendant:['necklace3','necklace1','necklace2'],watch:['bracelet1','bracelet3']};
-const PCATPH={necklace:'b_choker',earring:'s_drops',ring:'s_emerald',bracelet:'c_bracelet',bangle:'c_bangle',pendant:'b_teal',watch:null};
-const CATPH={necklace:'necklace2',earring:'earring1',ring:'ring3',bracelet:'bracelet2',bangle:'bracelet1',pendant:'necklace3',watch:'bracelet3'};
+const PCATPH={necklace:'t_p_necklace',earring:'t_p_earring',ring:'t_p_ring',bracelet:'c_bracelet',bangle:'c_bangle',pendant:'b_teal',watch:null};
+const CATPH={necklace:'t_m_necklace',earring:'t_m_earring',ring:'t_m_ring',bracelet:'bracelet2',bangle:'bracelet1',pendant:'necklace3',watch:'bracelet3'};
 const art=(bg,j,pad='14%')=>`<div style="position:absolute;inset:0;background:${BG[bg]}"></div><div style="position:absolute;inset:${pad}">${J[j]}</div>`;
 const SK=['#F1C9A5','#D9A47E','#B97E5A','#8D5A3D','#E8B796','#C68C66'];
 const HR=['#1B1310','#2B1C14','#4A2E1E','#0E0B0A','#5B3A24','#231712'];
@@ -884,7 +884,7 @@ V.dashboard=()=>`
 </section>
 <section class="pad stack" style="padding-top:0">
  <h3 class="sec">Photography</h3>
- <div class="tiles">${[['model','Model shot','Your jewellery worn by a model.','silk',null,1],['product','Product shot','Clean catalogue images for listings.','marble','ring'],['cad','Product shot from CAD','Turn CAD renders into real photos.','blush','pendant']].map(([k,t,d,b,j,m])=>`<button class="tile" data-mode="${k}"><div class="art">${k==='product'?ph('p_velvet'):k==='cad'?ph('s_emerald'):j?art(b,j,'12%'):`<div style="position:absolute;inset:0;background:${BG[b]}"></div>${ph('necklace1','center 38%')}`}${k==='cad'?'<span class="badge">New</span>':''}</div><div class="body"><h3>${t}</h3><p class="mut sm">${d}</p><span class="go">Start →</span></div></button>`).join('')}</div>
+ <div class="tiles">${[['model','Model shot','Your jewellery worn by a model.','silk',null,1],['product','Product shot','Clean catalogue images for listings.','marble','ring'],['cad','Product shot from CAD','Turn CAD renders into real photos.','blush','pendant']].map(([k,t,d,b,j,m])=>`<button class="tile" data-mode="${k}"><div class="art">${k==='product'?ph('t_p_necklace','center 45%'):k==='cad'?ph('t_cad'):j?art(b,j,'12%'):`<div style="position:absolute;inset:0;background:${BG[b]}"></div>${ph('t_m_necklace','center 30%')}`}${k==='cad'?'<span class="badge">New</span>':''}</div><div class="body"><h3>${t}</h3><p class="mut sm">${d}</p><span class="go">Start →</span></div></button>`).join('')}</div>
  <h3 class="sec" style="margin-top:22px">Design new jewellery${DESIGN_SOON?' <span class="soonb">Coming soon</span>':''}</h3>
  <p class="mut sm" style="margin-top:4px;margin-bottom:12px">Turn any idea into a CAD design, then photograph it before it's made.</p>
  <div class="dhome ${DESIGN_SOON?'soon':''}">${Object.entries(DSRC).map(([k,[t,s]])=>`<button class="dscard" ${DESIGN_SOON?`data-t="${t} design is coming soon"`:`data-dsrc="${k}" data-dsgo="1"`}><span class="dsi">${dsIcon(k)}</span><b>${t}</b><span class="sm mut">${s}</span></button>`).join('')}</div>
