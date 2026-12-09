@@ -1,6 +1,6 @@
 # Option audit
 
-**444 of 444 options pass** (100.0%). Run: 2026-12-08T02:53:13.109Z
+**468 of 468 options pass** (100.0%). Run: 2026-12-09T03:19:08.468Z
 
 | Group | Options | Pass | Fail |
 |---|---|---|---|
@@ -31,7 +31,9 @@
 | Enhance background (product) | 5 | 5 |  |
 | Brief | 1 | 1 |  |
 | Brand colour | 3 | 3 |  |
-| Wiring | 19 | 19 |  |
+| Wiring | 21 | 21 |  |
+| Pose | 13 | 13 |  |
+| Mix and match | 9 | 9 |  |
 | Model builder lists | 15 | 15 |  |
 | Model builder (man) | 15 | 15 |  |
 | Model builder presets | 6 | 6 |  |
@@ -300,6 +302,8 @@ None.
 - ✅ light
 - ✅ grade
 - ✅ frame
+- ✅ pose
+- ✅ pieces
 - ✅ brand
 - ✅ brands
 - ✅ brandUse
@@ -311,6 +315,32 @@ None.
 - ✅ finish
 - ✅ enh
 - ✅ eo
+
+### Pose
+- ✅ app list = server list (plus Auto)
+- ✅ Straight on
+- ✅ Three-quarter
+- ✅ Over the shoulder
+- ✅ Hand near face
+- ✅ Touching collarbone
+- ✅ Hair tucked back
+- ✅ Hands clasped
+- ✅ Candid smile
+- ✅ Seated
+- ✅ Auto lets the AI choose
+- ✅ not added to product shots
+- ✅ server only accepts known poses
+
+### Mix and match
+- ✅ every piece is named in image order
+- ✅ each piece placed where it is worn
+- ✅ keeps every piece unchanged
+- ✅ one piece falls back to the normal prompt
+- ✅ not used for product shots
+- ✅ at most 4 pieces, cleaned
+- ✅ server loads up to 3 extra photos
+- ✅ app offers it for model shots
+- ✅ app sends the extra photos
 
 ### Model builder lists
 - ✅ gender

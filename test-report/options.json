@@ -1159,6 +1159,18 @@
  },
  {
   "group": "Wiring",
+  "option": "pose",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Wiring",
+  "option": "pieces",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Wiring",
   "option": "brand",
   "pass": true,
   "detail": ""
@@ -1220,6 +1232,138 @@
  {
   "group": "Wiring",
   "option": "eo",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Pose",
+  "option": "app list = server list (plus Auto)",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Pose",
+  "option": "Straight on",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Pose",
+  "option": "Three-quarter",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Pose",
+  "option": "Over the shoulder",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Pose",
+  "option": "Hand near face",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Pose",
+  "option": "Touching collarbone",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Pose",
+  "option": "Hair tucked back",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Pose",
+  "option": "Hands clasped",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Pose",
+  "option": "Candid smile",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Pose",
+  "option": "Seated",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Pose",
+  "option": "Auto lets the AI choose",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Pose",
+  "option": "not added to product shots",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Pose",
+  "option": "server only accepts known poses",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Mix and match",
+  "option": "every piece is named in image order",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Mix and match",
+  "option": "each piece placed where it is worn",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Mix and match",
+  "option": "keeps every piece unchanged",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Mix and match",
+  "option": "one piece falls back to the normal prompt",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Mix and match",
+  "option": "not used for product shots",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Mix and match",
+  "option": "at most 4 pieces, cleaned",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Mix and match",
+  "option": "server loads up to 3 extra photos",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Mix and match",
+  "option": "app offers it for model shots",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Mix and match",
+  "option": "app sends the extra photos",
   "pass": true,
   "detail": ""
  },
