@@ -24,6 +24,19 @@ const FRAMES: Record<string, string> = {
   portrait: "portrait framing from the shoulders up",
   half: "half-body framing",
 };
+/** How the model poses. "auto" lets the AI choose the pose that shows the jewellery best. */
+export const POSES: Record<string, string> = {
+  straight: "facing the camera straight on, calm and poised",
+  three: "a three-quarter turn of the head and shoulders toward the camera",
+  shoulder: "looking back over the shoulder",
+  face: "one hand resting gently near the chin or cheek",
+  collar: "fingertips lightly touching the collarbone",
+  hair: "tucking the hair behind one ear",
+  clasped: "hands softly clasped near the chest",
+  candid: "a candid, natural moment with a soft smile",
+  seated: "seated, leaning slightly forward, relaxed",
+};
+
 const BRAND_USE: Record<string, string> = {
   accent: "use it for accents and props such as ribbons, flowers, fabric or the jewellery box",
   bg: "use it as the main backdrop or set colour",
@@ -44,7 +57,8 @@ export type GenOptions = {
   setName?: string;             // product set name
   setLook?: string;             // brand set from the set builder
   scene?: { name: string; d?: string } | null;
-  light?: string; grade?: string; frame?: string;
+  light?: string; grade?: string; frame?: string; pose?: string;
+  pieces?: string[];            // mix and match: every category worn together, in image order
   ratio?: string; res?: string;
   brand?: string | null; brands?: string[]; brandUse?: string;
   brief?: string;
@@ -98,6 +112,12 @@ export function palette(list?: unknown, main?: unknown): string[] {
   return out.slice(0, 4);
 }
 
+/** Mix and match: 2 to 4 clean category names, only on a model shot. */
+export function pieceList(list?: unknown): string[] {
+  if (!Array.isArray(list)) return [];
+  return list.filter((x) => typeof x === "string" && x.trim()).map((x) => String(x).replace(/[\u0000-\u001f]/g, " ").trim().slice(0, 40)).slice(0, 4);
+}
+
 export const singular = (s: string) => s.toLowerCase().trim().replace(/(ch|sh|x)es$/, "$1").replace(/s$/, "");
 
 const clean = (s: unknown, n = 400) => String(s ?? "").replace(/[\u0000-\u001f]/g, " ").slice(0, n).trim();
@@ -106,11 +126,15 @@ export function buildPrompt(o: GenOptions): string {
   const piece = singular(clean(o.category || "jewellery piece", 40));
   const L: string[] = [];
   const isModel = o.mode === "model" || (o.mode === "cad" && o.cadOut === "model");
+  const mix = o.mode === "model" ? pieceList(o.pieces).map(singular) : [];
+  const multi = mix.length > 1;
 
   if (o.mode === "cad") {
     L.push(`Render the attached CAD design of a ${piece} as a real, photorealistic jewellery photo.`);
     L.push(`Material: ${clean(o.metal || "18K yellow gold", 40)}. Stones: ${clean(o.stone || "diamond", 40)}. Finish: ${clean(o.finish || "high polish", 40)}.`);
     L.push("Keep the exact geometry, proportions, stone count and setting style of the CAD. Do not add or remove design elements.");
+  } else if (multi) {
+    L.push(`The first ${mix.length} images are real jewellery pieces, worn together as one look: ${mix.map((p, i) => `image ${i + 1} is ${/^[aeiou]/.test(p) ? "an" : "a"} ${p}`).join(", ")}. Keep every piece exactly unchanged: same shape, metal colour, stones, stone count, engraving and proportions. Do not redesign, simplify or merge them.`);
   } else {
     L.push(`The first image is a real ${piece}. Keep this exact piece unchanged: same shape, metal colour, stones, stone count, engraving and proportions. Do not redesign or simplify it.`);
   }
@@ -120,10 +144,16 @@ export function buildPrompt(o: GenOptions): string {
     else if (o.hasModelPhoto && o.modelLook) L.push(`The model photo is the brand's own model (${clean(o.modelLook, 160)}). Keep their face, identity, skin tone, hair, makeup and outfit exactly the same, and place the jewellery naturally on them.`);
     else if (o.hasModelPhoto) L.push(`Place the jewellery naturally on the person in the model photo${o.modelTag ? ` (${clean(o.modelTag, 30).toLowerCase()} style)` : ""}. Keep the model's face and identity the same.`);
     else L.push("Show the jewellery worn naturally by an elegant Indian model.");
-    L.push(`Placement: ${placement(piece)}. It must sit correctly for its type, at true scale, with realistic contact shadows on skin.`);
-    L.push("Remove any jewellery the model is already wearing in the model photo, so this piece is the only jewellery in the shot.");
+    if (multi) {
+      L.push(`Placement: ${mix.map((p) => `the ${p} ${placement(p)}`).join("; ")}. Each piece must sit correctly for its type, at true scale, with realistic contact shadows on skin, and all of them must be clearly visible in the same frame.`);
+      L.push("Remove any other jewellery the model is already wearing in the model photo, so only these pieces are in the shot.");
+    } else {
+      L.push(`Placement: ${placement(piece)}. It must sit correctly for its type, at true scale, with realistic contact shadows on skin.`);
+      L.push("Remove any jewellery the model is already wearing in the model photo, so this piece is the only jewellery in the shot.");
+    }
     L.push("Keep the piece's real proportions: do not make the band thinner, the stones smaller or the design simpler to fit the pose. It should be large and sharp enough that every stone is clearly visible.");
     if (o.frame && FRAMES[o.frame]) L.push(`Camera: ${FRAMES[o.frame]}.`);
+    if (o.pose && POSES[o.pose] && o.ownMode !== "keep") L.push(`Pose: ${POSES[o.pose]}. The pose must never hide or cover the jewellery.`);
   } else {
     L.push(o.hasSetPhoto && o.setLook ? `The set photo is the brand's own set (${clean(o.setLook, 160)}). Keep that set exactly. Place the piece on its empty display spot if that display suits a ${piece}; otherwise rest it naturally on the set's surface. It is the hero product.` : o.hasSetPhoto ? "Use the set photo as the backdrop and styling, and place the piece in it as the hero product." : `Product shot on a ${clean(o.setName || "premium studio set", 60).toLowerCase()}.`);
     L.push(`Display: ${display(piece)}. The piece must physically rest on or hang from something real, never float in mid-air or stick flat onto a surface it could not hang from.`);

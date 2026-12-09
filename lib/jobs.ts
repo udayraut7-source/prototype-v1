@@ -16,7 +16,7 @@ export async function runJob(id: string) {
       const data = await store.getFile("inputs", key);
       images.push({ mime: key.endsWith(".png") ? "image/png" : key.endsWith(".webp") ? "image/webp" : "image/jpeg", data });
     }
-    const o = job.options as { ratio?: string; res?: "1K" | "2K" | "4K"; category?: string; cadOut?: string };
+    const o = job.options as { ratio?: string; res?: "1K" | "2K" | "4K"; category?: string; cadOut?: string; pieces?: string[] };
     const onModel = job.mode === "model" || (job.mode === "cad" && o.cadOut === "model");
     const run = produce({
       prompt: job.prompt || "", images, ratio: o.ratio || "3:4", res: o.res || "2K",
@@ -24,7 +24,8 @@ export async function runJob(id: string) {
       piece: singular(o.category || "jewellery piece"),
       provider: job.provider || undefined,
       // A CAD drawing is not a photo, so its pixels must never be pasted in.
-      realPixels: job.mode === "cad" ? false : undefined,
+      // Mix and match wears several pieces, so pasting one piece's pixels back would miss the others.
+      realPixels: job.mode === "cad" || (o.pieces?.length ?? 0) > 1 ? false : undefined,
       scene: (job.options as { scene?: { name?: string; d?: string } }).scene?.name || "",
       log: (m) => console.log(`job ${id}: ${m}`),
     });

@@ -5,7 +5,7 @@
 import { mkdirSync, writeFileSync, readFileSync } from "fs";
 import path from "path";
 import { loadAppOptions, inlineLists } from "./lib/app-options";
-import { buildPrompt, GenOptions, singular } from "../lib/prompt";
+import { buildPrompt, GenOptions, singular, POSES, pieceList } from "../lib/prompt";
 import { COST, HIGH_EFFORT, MODEL_BUILD_COST, EXTRAS, FREE_CREDITS, jobCost } from "../lib/pricing";
 import { CHOICES, SET_CHOICES, OUTFIT_COLOURS, STYLES, DESIGN_CHOICES, NATURE_TAKE, parseAnySpec, modelPrompt, setPrompt, designPrompt, ModelSpec, SetSpec, DesignSpec } from "../lib/modelBuilder";
 
@@ -159,8 +159,31 @@ for (const [mode, list] of Object.entries(A.BGSTYLE)) for (const v of list) {
 }
 
 /* 10. Every value the app sends is wired through the bridge and the server. */
-for (const k of ["category", "modelName", "modelTag", "ownMode", "scene", "light", "grade", "frame", "brand", "brands", "brandUse", "brief", "refUse", "cadOut", "metal", "stone", "finish", "enh", "eo"]) {
+for (const k of ["category", "modelName", "modelTag", "ownMode", "scene", "light", "grade", "frame", "pose", "pieces", "brand", "brands", "brandUse", "brief", "refUse", "cadOut", "metal", "stone", "finish", "enh", "eo"]) {
   check("Wiring", k, new RegExp(`\\b${k}:`).test(bridge.slice(bridge.indexOf("function payload"))) && new RegExp(`o\\.${k}\\b`).test(route), `${!new RegExp(`\\b${k}:`).test(bridge) ? "app does not send it" : "server does not read it"}`);
+}
+
+/* 10b. Pose: every pose in the app reaches the prompt; Auto adds nothing; keep-their-setting skips it. */
+{
+  const P = (A as Record<string, unknown>).POSES as Record<string, [string, string]>;
+  check("Pose", "app list = server list (plus Auto)", !!P && JSON.stringify(Object.keys(P).filter((k) => k !== "auto")) === JSON.stringify(Object.keys(POSES)), `app [${P && Object.keys(P)}] vs server [${Object.keys(POSES)}]`);
+  for (const k of Object.keys(POSES)) { const p = buildPrompt(base({ pose: k })); check("Pose", P?.[k]?.[0] || k, has(p, "Pose: " + POSES[k], "never hide"), "pose missing"); }
+  check("Pose", "Auto lets the AI choose", !buildPrompt(base({ pose: "auto" })).includes("Pose:"), "auto should add no pose line");
+  check("Pose", "not added to product shots", !buildPrompt(base({ mode: "product", pose: "face" })).includes("Pose:"), "pose in product shot");
+  check("Pose", "server only accepts known poses", /POSES\[o\.pose\]/.test(route), "route does not validate pose");
+}
+/* 10c. Mix and match: several pieces on one model, each kept and placed. */
+{
+  const p = buildPrompt(base({ category: "Necklaces", pieces: ["Necklaces", "Earrings", "Bangles"] }));
+  check("Mix and match", "every piece is named in image order", has(p, "first 3 images", "image 1 is a necklace", "image 2 is an earring", "image 3 is a bangle"), missing(p, "first 3 images", "image 2 is an earring"));
+  check("Mix and match", "each piece placed where it is worn", has(p, "the necklace worn around", "the earring worn on the model's ear", "the bangle worn on the model's wrist", "all of them must be clearly visible"), "placement missing");
+  check("Mix and match", "keeps every piece unchanged", has(p, "Keep every piece exactly unchanged"), "keep rule missing");
+  check("Mix and match", "one piece falls back to the normal prompt", has(buildPrompt(base({ pieces: ["Necklaces"] })), "The first image is a real necklace"), "single piece wrong");
+  check("Mix and match", "not used for product shots", !buildPrompt(base({ mode: "product", pieces: ["Rings", "Bangles"] })).includes("first 2 images"), "mix in product shot");
+  check("Mix and match", "at most 4 pieces, cleaned", pieceList(["A", "B", "C", "D", "E", 3, ""]).length === 4, "not capped");
+  check("Mix and match", "server loads up to 3 extra photos", /images\?\.extra/.test(route) && /slice\(0, 3\)/.test(route), "route does not load extras");
+  check("Mix and match", "app offers it for model shots", /id="mixcat"/.test(html) && /MIXPRE=/.test(html), "no mix tile");
+  check("Mix and match", "app sends the extra photos", /extra:\s*mix/.test(bridge), "bridge does not send extra");
 }
 
 /* 11. Brand model builder: app lists = server lists, every choice parses and reaches the prompt. */

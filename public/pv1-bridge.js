@@ -67,7 +67,7 @@
   function toItem(j) {
     const o = j.options || {}, ui = o.ui || {};
     return { ...ui, id: j.id, mode: j.mode, res: o.res || "2K", ratio: o.ratio || "3:4", up: 1, cat: o.category,
-      output: j.output, upload: ui.upload || j.piece, light: o.light, grade: o.grade, frame: o.frame,
+      output: j.output, upload: ui.upload || j.piece, light: o.light, grade: o.grade, frame: o.frame, pose: o.pose, pieces: o.pieces,
       brand: o.brand, brands: o.brands, brandUse: o.brandUse, brief: o.brief, metal: o.metal, stone: o.stone, out: o.cadOut || "product" };
   }
 
@@ -151,12 +151,13 @@
     else if (onModel && /^m\d+$/.test(p.id || "")) second = "img/" + a.MPH[+p.id.slice(1)] + ".jpg";
     else if (p.ph) second = "img/" + p.ph + ".jpg";
     const scene = S.scene || (S.mode === "model" && !(p.id === "own" && S.ownMode === "keep") ? a.autoScene(S) : null);
+    const mix = !!(a.isMix && a.isMix());
     const lite = (x) => x && { id: x.id, name: x.name, tag: x.tag, bg: x.bg, ph: x.ph, d: x.d };
     return {
       mode: S.mode, res: S.res, effort: S.effort, ratio: S.ratio,
       modelId: (S.mode === "cad" && S.designId) || p.bm || p.bs || undefined,
-      images: { piece: S.mode === "cad" && S.designId ? null : S.upload, second, ref: S.ref },
-      options: { category: a.catName(), modelName: p.name, modelTag: p.tag, ownMode: S.ownMode, setName: p.name,
+      images: { piece: S.mode === "cad" && S.designId ? null : mix ? S.mixUp[S.mix[0]] : S.upload, extra: mix ? S.mix.slice(1).map((i) => S.mixUp[i]) : undefined, second, ref: S.ref },
+      options: { category: mix ? a.CATS[S.mix[0]][0] : a.catName(), pieces: mix ? a.mixList().map((c) => c[0]) : undefined, pose: S.pose, modelName: p.name, modelTag: p.tag, ownMode: S.ownMode, setName: p.name,
         scene: scene && { name: scene.name, d: scene.d }, light: S.light, grade: S.grade, frame: S.frame,
         brand: S.brand, brands: S.brands || (S.brand ? [S.brand] : []), brandUse: S.brandUse, brief: S.brief, refUse: S.refUse,
         cadOut: S.cadOut, metal: S.metal, stone: S.stone, finish: S.finish,
@@ -169,8 +170,8 @@
     (async () => {
       try {
         const b = payload();
-        const [piece, second, ref] = await Promise.all([toJpeg(b.images.piece), toJpeg(b.images.second), toJpeg(b.images.ref)]);
-        b.images = { piece, second, ref };
+        const [piece, second, ref, ...extra] = await Promise.all([toJpeg(b.images.piece), toJpeg(b.images.second), toJpeg(b.images.ref), ...(b.images.extra || []).map((x) => toJpeg(x))]);
+        b.images = { piece, second, ref, extra: extra.length ? extra : undefined };
         const r = await api("/api/generate", { body: b });
         st.jobId = r.job.id; A().S.credits = r.credits;
         for (;;) {

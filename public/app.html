@@ -569,6 +569,28 @@ body.enter .hero h1 i{background-size:200% 100%;animation:sheen 3.2s var(--ease)
 .tabs button{position:relative;z-index:1}
 .tabs .fab{position:relative;z-index:2}
 
+/* mix and match, pose, AI summary */
+.mixcat{background:linear-gradient(160deg,#17493F,#0F3D35)}
+.mixq{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:2px;font-size:0;left:0;bottom:0}
+.mixq i{position:relative;overflow:hidden}
+.mixcat::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,61,53,.15),rgba(10,32,28,.78));z-index:1}
+.mixcat>span:last-of-type{z-index:2}.mixcat::after{z-index:2}
+.mixb{position:absolute;top:12px;left:12px;z-index:2;font:700 10.5px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:#2A2112;background:linear-gradient(135deg,#E6C98E,#C9A35C);padding:6px 9px;border-radius:99px}
+.mixpick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.mixc{position:relative;aspect-ratio:1/1.1;border-radius:14px;overflow:hidden;border:2px solid transparent;box-shadow:var(--lift)}
+.mixc::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(0,0,0,.6))}
+.mixc span{position:absolute;left:7px;bottom:6px;z-index:1;color:#fff;font-size:12px;font-weight:600}
+.mixc em{position:absolute;top:6px;right:6px;z-index:1;width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,#E6C98E,#C9A35C);color:#2A2112;font:700 12px/22px var(--sans);font-style:normal;text-align:center}
+.mixc.on{border-color:var(--gold)}
+.mixup{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.mslot{position:relative;aspect-ratio:1;border:1.5px dashed var(--line);border-radius:16px;overflow:hidden;display:grid;place-items:center;align-content:center;gap:6px;text-align:center;background:var(--soft);cursor:pointer;padding:10px}
+.mslot.has{border-style:solid;border-color:var(--gold)}
+.mslot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mslot .mtg{position:absolute;left:8px;bottom:8px;white-space:nowrap;line-height:1.2;font-size:11px;font-weight:700;background:rgba(15,61,53,.85);color:#F1DDAE;padding:4px 8px;border-radius:99px}
+.mslot .x{position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-size:18px;line-height:1;z-index:1}
+.aisum{display:flex;flex-wrap:wrap;gap:6px}
+.aisum span{font-size:13px;padding:6px 11px;border-radius:99px;background:var(--soft);border:1px solid var(--hair,var(--line))}
+@media(min-width:900px){.mixup{grid-template-columns:repeat(4,1fr)}}
 </style>
 </head>
 <body>
@@ -590,7 +612,7 @@ body.enter .hero h1 i{background-size:200% 100%;animation:sheen 3.2s var(--ease)
 <script>
 {
 /* ---------- state ---------- */
-const S={user:null,role:null,credits:0,effort:'Low',effortAsked:false,guideSeen:false,mode:'model',cat:null,step:1,upload:null,pick:null,lib:'library',filter:'All',ratio:'3:4',res:'2K',scene:null,ref:null,refUse:{},brief:'',enh:false,enhBg:'Auto',eo:{skin:1,light:1,sparkle:1,shadow:1,dust:1},light:'softbox',grade:'natural',frame:'portrait',own:null,ownMode:'place',result:null,gallery:[],tx:[],shopify:false,theme:null,brand:null,brandUse:'accent'};
+const S={user:null,role:null,credits:0,effort:'Low',effortAsked:false,guideSeen:false,mode:'model',cat:null,step:1,upload:null,pick:null,lib:'library',filter:'All',ratio:'3:4',res:'2K',scene:null,ref:null,refUse:{},brief:'',enh:false,enhBg:'Auto',eo:{skin:1,light:1,sparkle:1,shadow:1,dust:1},light:'softbox',grade:'natural',frame:'portrait',pose:'auto',mix:null,mixUp:{},own:null,ownMode:'place',result:null,gallery:[],tx:[],shopify:false,theme:null,brand:null,brandUse:'accent'};
 const $=s=>document.querySelector(s);
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const inr=n=>'₹'+n.toLocaleString('en-IN');
@@ -648,7 +670,7 @@ function briefCard(kind){const L=REFUSE[kind],u=S.refUse;
  :`<label class="drop" style="margin-top:12px;padding:16px"><b>+ Add a reference photo</b><p class="mut sm">${kind==='model'?'A model shoot you like. We copy the pose, styling and environment.':'A product shot you like. We copy the background, props and angle.'}</p><input type="file" accept="image/*" id="ref" class="hide"></label>`}
  <label class="label" for="brief" style="margin-top:12px;display:block">Describe your shoot</label>
  <textarea id="brief" maxlength="400" placeholder="${kind==='model'?'e.g. Bride on a palace terrace at sunset, red lehenga, hair in a bun':'e.g. On white marble with rose petals, soft morning light'}">${esc(S.brief||'')}</textarea>
- <div class="chips" style="margin-top:8px">${BRIEFS[kind].map(b=>`<button data-bs="${esc(b)}">+ ${b}</button>`).join('')}</div>
+ <div class="chips" style="margin-top:8px">${BRIEFS[kind].map(b=>`<button data-bsug="${esc(b)}">+ ${b}</button>`).join('')}</div>
  <p class="sm mut" style="margin-top:6px">Your words take priority over the options below. Included in the price.</p></div>`}
 const FRAMES={close:['Close-up',1.45],portrait:['Portrait',1.12],half:['Half body',1]};
 const lookCss=o=>{const L=LIGHTS[o.light||'softbox'],G=GRADES[o.grade||'natural'];return {f:[L[2],G[1]].filter(x=>x&&x!=='none').join(' '),ov:`<div style="position:absolute;inset:0;pointer-events:none;background:${L[3]};mix-blend-mode:${L[4]}"></div>${o.grade==='cinema'?'<div style="position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 90px rgba(0,0,0,.55)"></div>':''}`}};
@@ -710,8 +732,25 @@ const setStep=n=>go(STEPH()[n]);
 const ROOTS=['home','dashboard'];
 const STACK=[];
 const goBack=()=>{if(STACK.length>1)history.back();else go(S.user?'dashboard':'home')};
-const catName=()=>S.cat?S.cat[0]:'Jewellery';
-const single=()=>catName().replace(/s$/,'').toLowerCase();
+const MIXCAT=['Mix and match','mix','marble'];
+const isMix=()=>!!(S.mix&&S.mix.length>1&&S.mode==='model');
+const mixList=()=>(S.mix||[]).map(i=>CATS[i]);
+const s3=()=>S.s3==='manual'?'manual':'ai';
+const s3tabs=(isM)=>`<div class="seg s3tab" role="tablist">${[['ai','✦ AI direction'],['manual','Manual setup']].map(([k,t])=>`<button role="tab" aria-selected="${s3()===k}" class="${s3()===k?'on':''}" data-s3="${k}">${t}</button>`).join('')}</div>
+  <p class="sm mut">${s3()==='ai'?`Describe the shoot or add a reference photo. Leave it empty and AI picks the scene, light${isM?', pose':''} and camera for you.`:`Choose the scene, light, filter${isM?', pose, camera':''} and size yourself.`}</p>`;
+const catName=()=>isMix()?mixList().map(c=>c[0]).join(' + '):S.cat?S.cat[0]:'Jewellery';
+const single=()=>isMix()?'pieces':catName().replace(/s$/,'').toLowerCase();
+const mixReady=()=>isMix()&&S.mix.every(i=>S.mixUp[i]);
+function mixSync(){S.upload=isMix()?S.mixUp[S.mix[0]]||null:S.upload}
+// How the model poses. Auto lets the AI choose the pose that shows the pieces best.
+const POSES={auto:['Auto','AI picks the pose that shows your piece best'],straight:['Straight on','Calm, facing the camera'],three:['Three-quarter','Head and shoulders turned slightly'],shoulder:['Over the shoulder','Looking back over the shoulder'],face:['Hand near face','Best for rings and bracelets'],collar:['Touching collarbone','Best for necklaces and pendants'],hair:['Hair tucked back','Best for earrings'],clasped:['Hands clasped','Rings, bangles and bracelets together'],candid:['Candid smile','A natural, relaxed moment'],seated:['Seated','Leaning forward, relaxed']};
+const posePanel=()=>`<div class="panel"><p class="ptl">Pose<span>${POSES[S.pose||'auto'][1]}</span></p><div class="chips">${Object.entries(POSES).map(([k,P])=>`<button class="${(S.pose||'auto')===k?'on':''}" data-pose="${k}">${k==='auto'?'✦ ':''}${P[0]}</button>`).join('')}</div></div>`;
+const MIXPRE=[['Bridal set',[0,1,4]],['Necklace and earrings',[0,1]],['Pendant and earrings',[5,1]],['Ring and bracelet',[2,3]],['Ring and necklace',[2,0]],['Watch and bracelet',[6,3]]];
+function mixSheet(){const sel=S.mixSel||[];openSheet(`<h2>Mix and match</h2><p class="mut sm" style="margin:4px 0 12px">Choose 2 to 4 pieces. The model wears them together in one photo.</p>
+ <p class="label">Popular looks</p><div class="chips wrap" style="margin-bottom:12px">${MIXPRE.map(([n,l],i)=>`<button class="${sel.join()===l.join()?'on':''}" data-mixpre="${i}">${n}</button>`).join('')}</div>
+ <div class="mixpick">${CATS.map((c,i)=>{const n=sel.indexOf(i);return `<button class="mixc ${n>-1?'on':''}" data-mixt="${i}">${ph(CATPH[c[1]])}<span>${c[0]}</span>${n>-1?`<em>${n+1}</em>`:''}</button>`}).join('')}</div>
+ <p class="sm mut" style="margin:10px 0">${sel.length<2?'Pick at least 2 pieces.':sel.length+' pieces: '+sel.map(i=>CATS[i][0]).join(', ')+'. Same price as one photo.'}</p>
+ <button class="btn gld full" id="mixgo" ${sel.length<2?'disabled':''}>Continue with ${sel.length||''} pieces →</button>`)}
 
 /* ---------- top bar ---------- */
 const themeBtn=()=>{const dk=isDark();return `<button class="chip thb" id="thtog" aria-label="Switch to ${dk?'light':'dark'} theme" title="${dk?'Light':'Dark'} theme">${dk?'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>':'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 14.5A8 8 0 119.5 4a6.5 6.5 0 0010.5 10.5z"/></svg>'}</button>`};
@@ -843,6 +882,7 @@ V.categories=()=>`
  <p class="mut" style="margin-top:6px">Choose what you're photographing.</p>
  <div class="grid2" style="margin-top:18px">
   ${CATS.map((c,i)=>`<button class="cat" data-cat="${i}">${S.mode==='model'?ph(CATPH[c[1]]):PCATPH[c[1]]?ph(PCATPH[c[1]],'center'):art('noir','watch','18%')}<span>${c[0]}</span></button>`).join('')}
+  ${S.mode==='model'?`<button class="cat mixcat" id="mixcat"><span class="mixq">${['necklace','earring','ring','bracelet'].map(k=>`<i>${ph(CATPH[k])}</i>`).join('')}</span><b class="mixb">2 to 4 pieces</b><span>Mix and match</span></button>`:''}
  </div>
 </section>`;
 
@@ -852,11 +892,14 @@ V.studio=()=>{
  const head=`<div class="seg" role="tablist">${[['model','Model shot'],['product','Product shot']].map(([k,t])=>`<button class="${(S.mode==='cad'?'product':S.mode)===k?'on':''}" data-seg="${k}">${t}</button>`).join('')}</div>
  <div class="steps">${steps.map(([t,n],i)=>`${i?'<i></i>':''}<span class="${S.step===n?'on':S.step>n?'done':''}"><em class="d">${S.step>n?'✓':n}</em>${t}</span>`).join('')}</div>`;
  if(S.step===1)return `<section class="pad stack">${head}
+  ${isMix()?`<div><p class="label">Step 1 · Mix and match</p><h2>Upload your pieces</h2><p class="mut sm" style="margin-top:4px">One clear photo for each piece. The model wears all ${S.mix.length} together in one photo. <button class="link sm" id="mixcat">Change pieces</button></p></div>
+  <div class="mixup">${mixList().map((c,n)=>{const i=S.mix[n],u=S.mixUp[i];return `<label class="mslot ${u?'has':''}">${u?`<img src="${u}" alt="${c[0]}"><button class="x" data-mixrm="${i}" aria-label="Remove ${c[0]}">×</button>`:`<span style="color:var(--gold)">${icon.up}</span><b>Add ${c[0].replace(/s$/,'').toLowerCase()}</b>`}<span class="mtg">${n+1} · ${c[0]}</span><input type="file" accept="image/*" class="hide" data-mixf="${i}"></label>`}).join('')}</div>
+  ${mixReady()?'':'<button class="btn ghost full" id="sample">Use sample photos</button>'}`:`
   <div class="row" style="align-items:flex-end"><div style="flex:1"><p class="label">Step 1</p><h2>Upload your ${single()}</h2></div>
 </div>
   <p class="mut sm">${S.mode==='model'?`A clear photo of your ${single()}, on a plain surface or worn.`:S.mode==='cad'?'Upload a CAD render (PNG or JPG) of your piece.':`A high quality photo of your ${single()}.`}</p>
   ${S.upload?`<div class="prev"><img src="${S.upload}" alt="Your upload"><button class="x" id="rm" aria-label="Remove">×</button></div>`:`<label class="drop" id="drop"><div class="ic" style="color:var(--gold)">${icon.up}</div><b class="serif" style="font-size:22px">Add your ${single()} photo</b><p class="mut sm" style="margin:4px 0 14px">Tap to choose from your gallery or drag it here</p><span class="btn ghost">Choose photo</span><input type="file" accept="image/*" id="file" class="hide"></label>
-  <button class="btn ghost full" id="sample">Use a sample photo</button>`}
+  <button class="btn ghost full" id="sample">Use a sample photo</button>`}`}
   <div class="card" style="padding:16px"><div class="row"><b style="flex:1">Better photo, better result</b><button class="link sm" id="guide">Photo guide</button></div>
    <div class="dd" style="margin-top:12px">
     <figure><div class="im" style="border-color:var(--ok);position:relative">${ph('p_noir_b')}</div><figcaption><b style="color:var(--ok)">Do</b> bright, sharp, plain</figcaption></figure>
@@ -864,7 +907,7 @@ V.studio=()=>{
    </div>
    <p class="sm mut" style="margin-top:12px">Tip: daylight near a window and one piece per photo give the best results.</p></div>
  </section>
- <div class="bar"><button class="btn pri full" id="next" ${S.upload?'':'disabled'}>Next: choose ${S.mode==='model'?'a model':'a set'} →</button></div>`;
+ <div class="bar"><button class="btn pri full" id="next" ${(isMix()?mixReady():S.upload)?'':'disabled'}>Next: choose ${S.mode==='model'?'a model':'a set'} →</button></div>`;
  const sizeQ=`<div class="grid2"><div><label class="label" for="ratio">Size</label><select id="ratio">${['3:4','1:1','4:5','9:16','16:9'].map(r=>`<option ${S.ratio===r?'selected':''}>${r}</option>`).join('')}</select></div>
   <div><label class="label" for="res">Quality</label><select id="res">${['1K','2K','4K'].map(r=>`<option ${S.res===r?'selected':''}>${r}</option>`).join('')}</select></div></div>
   <p class="label">Effort</p><div class="effrow">${[['Low','Standard','Fast · included'],['High','High effort','Best detail · +'+HI+' credits']].map(([k,a,b])=>`<button class="opt ${S.effort===k?'on':''}" data-eff="${k}" style="margin:0"><span><b style="display:block">${a}</b><span class="mut sm">${b}</span></span></button>`).join('')}</div>
@@ -893,16 +936,16 @@ V.studio=()=>{
   return `<section class="pad stack">${head}
   <div><p class="label">Step 3</p><h2>${isM?'Scene, light and look':'Light and look'}</h2><p class="mut sm" style="margin-top:4px">${isM?'Direct the shoot like a film set. Everything here is included in the price.':'Set the mood of your catalogue shot. Included in the price.'}</p></div>
   <div class="stage cine" style="aspect-ratio:${S.ratio.replace(':','/')}">${preview()}</div>
-  <div class="seg s3tab">${[['manual','Manual setup'],['brief','Reference and brief']].map(([k,t])=>`<button class="${(S.s3||'manual')===k?'on':''}" data-s3="${k}">${t}</button>`).join('')}</div>
-  <p class="sm mut">${(S.s3||'manual')==='manual'?'Choose the scene, light, filter, camera and size yourself.':'Add a reference photo or describe the shoot in your own words. Your words take priority over manual settings.'}</p>
-  ${(S.s3||'manual')==='manual'?`
+  ${s3tabs(isM)}
+  ${s3()==='manual'?`
   <div class="panel"><p class="ptl">Frame<span>Pick the shape for where the photo will be used</span></p><div class="chips ratios">${[['3:4','Portrait'],['4:5','Instagram'],['1:1','Square'],['9:16','Story'],['16:9','Banner']].map(([r,t])=>`<button class="${S.ratio===r?'on':''}" data-ratio="${r}"><i style="aspect-ratio:${r.replace(':','/')}"></i>${r} · ${t}</button>`).join('')}</div></div>
   ${isM?(keep?`<div class="card" style="padding:14px"><b>Keeping your model's setting</b><p class="sm mut" style="margin-top:4px">We'll shoot in the background from your photo. Change lighting and filters below.</p></div>`:`<div class="panel"><p class="ptl">Scene<span>${S.scene?S.scene.d:'Auto: AI picks the best scene for your model'}</span></p>
   <div class="chips">${stags.map(t=>`<button class="${(S.sfilter||'All')===t?'on':''}" data-sf="${t}">${t}</button>`).join('')}</div>
   <div class="hrow"><button class="pick scn auto ${S.scene?'':'on'}" data-scene="auto"><span class="aic">✦</span><small>Auto · AI picks</small></button>${sc.map(x=>`<button class="pick scn ${S.scene&&S.scene.id===x.id?'on':''}" data-scene="${x.id}">${ph(x.ph,'center 30%')}<small>${x.name}</small></button>`).join('')}</div></div>`):''}
   <div class="panel"><p class="ptl">Lighting<span>How the light falls on the piece</span></p><div class="hrow">${Object.entries(LIGHTS).map(([k,L])=>`<button class="lt ${S.light===k?'on':''}" data-light="${k}"><span class="lsw"><img src="${base}" alt="" style="filter:${L[2]}"><i style="background:${L[3]};mix-blend-mode:${L[4]}"></i></span><b>${L[0]}</b><span class="mut">${L[1]}</span></button>`).join('')}</div></div>
   <div class="panel"><p class="ptl">Filter<span>The colour mood of the final photo</span></p><div class="hrow">${Object.entries(GRADES).map(([k,G])=>`<button class="gr ${S.grade===k?'on':''}" data-grade="${k}"><span class="gi"><img src="${base}" alt="" style="filter:${G[1]}"></span><b>${G[0]}</b></button>`).join('')}</div></div>
-  ${isM?`<div class="panel"><p class="ptl">Camera<span>How close the shot is</span></p><div class="seg">${Object.entries(FRAMES).map(([k,F])=>`<button class="${S.frame===k?'on':''}" data-frame="${k}">${F[0]}</button>`).join('')}</div></div>`:''}
+  ${isM?`<div class="panel"><p class="ptl">Camera<span>How close the shot is</span></p><div class="seg">${Object.entries(FRAMES).map(([k,F])=>`<button class="${S.frame===k?'on':''}" data-frame="${k}">${F[0]}</button>`).join('')}</div></div>
+  ${keep?'':posePanel()}`:''}
   ${brandPanel()}
   <div class="panel"><p class="ptl">Size and quality<span>Resolution, effort and total cost</span></p>${sizeQ}</div>
   `:`
@@ -919,7 +962,7 @@ V.studio=()=>{
   <div class="stage" style="aspect-ratio:${r.ratio.replace(':','/')}">${preview(r)}</div>
   <div class="row sm mut"><span style="flex:1">${dims(r)}</span><button class="chip" id="ups">⤢ Upscale</button></div>
   ${r.brief||r.ref?`<div class="card row" style="padding:12px;align-items:flex-start">${r.ref?`<img src="${r.ref}" alt="" style="width:44px;height:56px;border-radius:10px;object-fit:cover">`:''}<div style="flex:1"><b class="sm">Made from your brief</b><p class="sm mut">${r.brief?esc(r.brief):'Matched to your reference'}</p></div></div>`:''}
-  <p class="sm mut">${r.mode==='model'?(r.pick.id==='own'?'Your model':r.pick.name)+' · ':''}${LIGHTS[r.light||'softbox'][0]} · ${GRADES[r.grade||'natural'][0]} filter</p>
+  <p class="sm mut">${r.pieces&&r.pieces.length>1?'Wearing '+r.pieces.join(', ').toLowerCase()+' · ':''}${r.mode==='model'?(r.pick.id==='own'?'Your model':r.pick.name)+' · ':''}${r.mode==='model'&&r.pose&&r.pose!=='auto'&&POSES[r.pose]?POSES[r.pose][0]+' pose · ':''}${LIGHTS[r.light||'softbox'][0]} · ${GRADES[r.grade||'natural'][0]} filter</p>
   <p class="label">Ship it</p>
   <div class="act"><button class="btn ghost" id="dl">Download</button><button class="btn ghost" id="shop">${S.shopify?'Send to Shopify':'Export to Shopify'}</button><button class="btn ghost" id="wa">Share on WhatsApp</button><button class="btn ghost" id="var">More like this · ${cost()}</button></div>
   <p class="label">Start over</p>
@@ -957,11 +1000,12 @@ function cadStudio(){
   <div><p class="label">Step 3</p><h2>Choose a scene</h2></div>
   <div class="seg">${[['product','On a set'],['model','On a model']].map(([k,t])=>`<button class="${out===k?'on':''}" data-cout="${k}">${t}</button>`).join('')}</div>
   <div class="stage" style="aspect-ratio:${S.ratio.replace(':','/')}">${preview()}</div>
-  <div class="seg s3tab">${[['manual','Manual setup'],['brief','Reference and brief']].map(([k,t])=>`<button class="${(S.s3||'manual')===k?'on':''}" data-s3="${k}">${t}</button>`).join('')}</div>
-  <p class="sm mut">${(S.s3||'manual')==='manual'?'Choose the scene, light, filter, camera and size yourself.':'Add a reference photo or describe the shoot in your own words. Your words take priority over manual settings.'}</p>
-  ${(S.s3||'manual')==='manual'?`
+  <p class="label">${isM?'Choose a model':'Choose a set'}</p>
   <div class="chips">${tags.map(t=>`<button class="${S.filter===t?'on':''}" data-f="${t}">${t}</button>`).join('')}</div>
   <div class="grid3">${shown.map(x=>`<button class="pick ${S.pick&&S.pick.id===x.id?'on':''}" data-pick="${x.id}" style="background:${BG[x.bg]}">${isM?ph(MPH[+x.id.slice(1)],'center 30%'):ph(x.ph)}<small>${x.name}</small></button>`).join('')}</div>
+  ${s3tabs(isM)}
+  ${s3()==='manual'?`
+  ${isM?posePanel():''}
   ${brandPanel()}
   <div class="panel"><p class="ptl">Size and quality<span>Resolution, effort and total cost</span></p><div class="grid2"><div><label class="label" for="ratio">Size</label><select id="ratio">${['3:4','1:1','4:5','9:16','16:9'].map(r=>`<option ${S.ratio===r?'selected':''}>${r}</option>`).join('')}</select></div>
   <div><label class="label" for="res">Quality</label><select id="res">${['1K','2K','4K'].map(r=>`<option ${S.res===r?'selected':''}>${r}</option>`).join('')}</select></div></div>
@@ -1109,7 +1153,7 @@ const MBPRE={
  editorial:{gender:'Woman',age:'18–24',skin:'Dusky',face:'Angular',hair:'Slicked back',hairColour:'Natural black',makeup:'Bold editorial',expression:'Confident',outfit:'Evening gown',outfitColour:'Black',neckline:'Off-shoulder',nails:'Nude',madeFor:'All jewellery'}};
 const MANPRE={hair:'Neat side part',makeup:'Clean groomed',outfit:'Bandhgala',neckline:'High neck',nails:'Natural short'};
 const mbOpts=k=>{const g=S.mb&&S.mb.gender==='Man';if(g&&MBMAN[k])return MBMAN[k];return MBOPT[k].filter(v=>!(MBWOMANX[k]||[]).includes(v))};
-function mbNew(style){const s=style||'minimal';S.mb={kind:'model',style:s,ethnicity:'North Indian',...MBPRE[s],brandColour:S.brand||null,brandColours:(S.brands||[]).slice(),notes:'',name:'',phase:'edit',options:[],chosen:null,id:null}}
+function mbNew(style){const s=style||'minimal';S.mbTab='ai';S.mb={kind:'model',style:s,ethnicity:'North Indian',...MBPRE[s],brandColour:S.brand||null,brandColours:(S.brands||[]).slice(),notes:'',name:'',phase:'edit',options:[],chosen:null,id:null}}
 function mbApply(style){const keep={notes:S.mb.notes,name:S.mb.name,brandColour:S.mb.brandColour,brandColours:S.mb.brandColours,ethnicity:S.mb.ethnicity};const man=S.mb.gender==='Man';S.mb={...S.mb,style,...MBPRE[style],...keep};if(man)Object.assign(S.mb,{gender:'Man',...MANPRE})}
 function mbGender(g){S.mb.gender=g;if(g==='Man')Object.assign(S.mb,MANPRE);else Object.assign(S.mb,{...MBPRE[S.mb.style],gender:'Woman'})}
 // Art director notes: what helps jewellery read well on this model.
@@ -1149,7 +1193,11 @@ V.modelbuilder=()=>{if(!S.mb)mbNew();const m=S.mb;if(m.kind==='set'&&m.phase==='
  <div class="bar row"><button class="btn ghost" id="mbredo" style="flex:none;white-space:nowrap">Start over</button><button class="btn gld full" id="mbsave" ${m.chosen==null?'disabled':''}>Save ${esc(m.name)}</button></div>`;
  return `<section class="pad stack">
  <div><p class="label">Step 1 of 2</p><h2>Create a brand model</h2><p class="mut sm" style="margin-top:4px">Start from your brand style. We fill in a look our art directors would cast, and you can change anything.</p></div>
- ${mbBrandPanel(m,'Brand style','Sets the mood, styling and backdrop')}
+ ${mbTabs('model')}
+ ${S.mbTab!=='manual'?`${mbBrandPanel(m,'Brand style','Sets the mood, styling and backdrop')}
+ <div class="panel"><label class="label" for="mbnotes">Describe your model <span class="mut">(optional)</span></label><textarea id="mbnotes" maxlength="300" placeholder="e.g. a warm, approachable bride in her late twenties, light freckles, wavy hair">${esc(m.notes)}</textarea>
+  <div class="seg" style="margin-top:12px">${mbOpts('gender').map(g=>`<button class="${m.gender===g?'on':''}" data-mbg="${g}">${g}</button>`).join('')}</div></div>
+ ${aiSum([m.ethnicity,m.age,m.skin&&m.skin+' skin',m.hair,m.makeup,m.outfit,m.outfitColour,m.madeFor])}`:`
  <div class="panel"><p class="ptl">The model<span>Ethnicity, age, skin, face and hair</span></p>
   <div class="seg">${mbOpts('gender').map(g=>`<button class="${m.gender===g?'on':''}" data-mbg="${g}">${g}</button>`).join('')}</div>
   ${mbChips('ethnicity','Ethnicity')}${mbChips('age','Age')}${mbChips('skin','Skin tone')}${mbChips('face','Face shape')}${mbChips('hair','Hair')}${mbChips('hairColour','Hair colour')}${mbChips('makeup',m.gender==='Man'?'Grooming':'Makeup')}${mbChips('expression','Expression')}</div>
@@ -1157,9 +1205,9 @@ V.modelbuilder=()=>{if(!S.mb)mbNew();const m=S.mb;if(m.kind==='set'&&m.phase==='
   ${mbChips('outfit','Outfit')}${mbChips('outfitColour','Outfit colour')}${mbChips('neckline','Neckline')}${m.gender==='Man'?'':mbChips('nails','Nails')}</div>
  <div class="panel"><p class="ptl">Made for<span>We pose the model so these pieces show best</span></p>
   <div class="chips wrap">${MBOPT.madeFor.map(v=>`<button class="${m.madeFor===v?'on':''}" data-mbf="madeFor|${v}">${v}</button>`).join('')}</div></div>
+  <div class="panel"><label class="label" for="mbnotes">Anything else? <span class="mut">(optional)</span></label><textarea id="mbnotes" maxlength="300" placeholder="e.g. a warm, approachable smile, light freckles, wavy hair">${esc(m.notes)}</textarea></div>`}
  <div class="card" style="padding:16px;background:var(--soft)"><h3>Art director notes</h3><ul style="margin:8px 0 0 18px" class="sm">${mbTips(m).map(x=>`<li style="margin-top:6px">${esc(x)}</li>`).join('')}</ul></div>
  <div class="panel"><label class="label" for="mbname">Model name</label><input type="text" id="mbname" maxlength="40" value="${esc(m.name)}" placeholder="e.g. Ira, our bridal face">
-  <label class="label" for="mbnotes" style="margin-top:12px;display:block">Anything else? <span class="mut">(optional)</span></label><textarea id="mbnotes" maxlength="300" placeholder="e.g. a warm, approachable smile, light freckles, wavy hair">${esc(m.notes)}</textarea>
   <p class="sm mut" style="margin-top:6px">Every model is an invented person. We don't create lookalikes of real people.</p></div>
 </section>
 <div class="bar"><button class="btn gld full" id="mbgo">Create 4 options · <span class="coin" style="width:14px;height:14px"></span>${MB}</button></div>`};
@@ -1181,7 +1229,7 @@ const SBPRE={
  editorial:{surface:'Acrylic mirror',surfaceColour:'Black',display:'Stone pedestal',props:'No props',backdrop:'Soft gradient',light:'Dramatic spotlight',angle:'Front, eye level'}};
 const SBPH={heritage:[0,11,3,12],bridal:[9,7,8,0],festive:[11,0,5,4],minimal:[7,8,1,9],everyday:[4,10,6,9],editorial:[2,3,12,1]};
 const OCOL2={...OCOL,Beige:'#E3D3BA',Grey:'#B9B6B1'};
-function sbNew(style){const s=style||'minimal';S.mb={kind:'set',style:s,...SBPRE[s],brandColour:S.brand||null,brandColours:(S.brands||[]).slice(),notes:'',name:'',phase:'edit',options:[],chosen:null,id:null}}
+function sbNew(style){const s=style||'minimal';S.mbTab='ai';S.mb={kind:'set',style:s,...SBPRE[s],brandColour:S.brand||null,brandColours:(S.brands||[]).slice(),notes:'',name:'',phase:'edit',options:[],chosen:null,id:null}}
 function sbApply(style){S.mb={...S.mb,style,...SBPRE[style]}}
 // Stylist notes: what makes a product set sell jewellery.
 function sbTips(m){const t=[],c=m.surfaceColour;
@@ -1207,17 +1255,23 @@ const mbBrandPanel=(m,title,sub)=>`<div class="panel"><p class="ptl">${title}<sp
   <p class="sm mut" style="margin:2px 0 10px">Main colour first, then up to ${PALMAX-1} more.</p>
   ${palette('mb',BRANDSW)}
   <p class="sm mut" style="margin-top:6px">${m.kind==='set'?'The main colour tints the backdrop and, if you choose it, the surface. Extra colours go into props and accents.':'The main colour tints the backdrop and, if you choose it, the outfit. Extra colours go into accents and styling.'}</p></div>`;
+const mbTabs=(kind)=>{const t=S.mbTab==='manual'?'manual':'ai';return `<div class="seg s3tab" role="tablist">${[['ai','✦ AI direction'],['manual','Manual setup']].map(([k,x])=>`<button role="tab" aria-selected="${t===k}" class="${t===k?'on':''}" data-mbtab="${k}">${x}</button>`).join('')}</div>
+ <p class="sm mut">${t==='ai'?`Pick a brand style and describe ${kind==='set'?'the set':'your model'} in your words. Our AI art director fills in every detail.`:`Choose every detail of ${kind==='set'?'the set':'the model'} yourself.`}</p>`};
+const aiSum=(list)=>`<div class="panel"><p class="ptl">AI picked<span>From your brand style. Change any of it in Manual setup.</span></p><div class="aisum">${list.filter(Boolean).map(v=>`<span>${esc(v)}</span>`).join('')}</div><button class="link sm" data-mbtab="manual" style="margin-top:10px">Change in Manual setup →</button></div>`;
 V.setbuilder=()=>{if(!S.mb||S.mb.kind!=='set')sbNew();const m=S.mb;
  if(m.phase!=='edit')return V.modelbuilder();
  return `<section class="pad stack">
  <div><p class="label">Step 1 of 2</p><h2>Create a brand set</h2><p class="mut sm" style="margin-top:4px">A product-shot set in your brand style. We start with what a jewellery stylist would build, and you can change anything.</p></div>
- ${mbBrandPanel(m,'Brand style','Sets the mood, props and light')}
+ ${mbTabs('set')}
+ ${S.mbTab!=='manual'?`${mbBrandPanel(m,'Brand style','Sets the mood, props and light')}
+ <div class="panel"><label class="label" for="mbnotes">Describe your set <span class="mut">(optional)</span></label><textarea id="mbnotes" maxlength="300" placeholder="e.g. a maroon velvet box with a few rose petals, warm and cosy">${esc(m.notes)}</textarea></div>
+ ${aiSum([m.surfaceColour+' '+m.surface.toLowerCase(),m.display,m.props,m.backdrop,m.light,m.angle])}`:`
  <div class="panel"><p class="ptl">Surface<span>What the piece sits on</span></p>${sbChips('surface','Material')}${sbChips('surfaceColour','Colour')}</div>
  <div class="panel"><p class="ptl">Display and props<span>How the piece is shown</span></p>${sbChips('display','Display')}${sbChips('props','Props')}</div>
  <div class="panel"><p class="ptl">Backdrop, light and camera</p>${sbChips('backdrop','Backdrop')}${sbChips('light','Light')}${sbChips('angle','Camera angle')}</div>
+ <div class="panel"><label class="label" for="mbnotes">Anything else? <span class="mut">(optional)</span></label><textarea id="mbnotes" maxlength="300" placeholder="e.g. a few rose petals, warm and cosy">${esc(m.notes)}</textarea></div>`}
  <div class="card" style="padding:16px;background:var(--soft)"><h3>Stylist notes</h3><ul style="margin:8px 0 0 18px" class="sm">${sbTips(m).map(x=>`<li style="margin-top:6px">${esc(x)}</li>`).join('')}</ul></div>
- <div class="panel"><label class="label" for="mbname">Set name</label><input type="text" id="mbname" maxlength="40" value="${esc(m.name)}" placeholder="e.g. Maroon bridal box">
-  <label class="label" for="mbnotes" style="margin-top:12px;display:block">Anything else? <span class="mut">(optional)</span></label><textarea id="mbnotes" maxlength="300" placeholder="e.g. a few rose petals, warm and cosy">${esc(m.notes)}</textarea></div>
+ <div class="panel"><label class="label" for="mbname">Set name</label><input type="text" id="mbname" maxlength="40" value="${esc(m.name)}" placeholder="e.g. Maroon bridal box"></div>
 </section>
 <div class="bar"><button class="btn gld full" id="mbgo">Create 4 options · <span class="coin" style="width:14px;height:14px"></span>${MB}</button></div>`};
 
@@ -1361,7 +1415,7 @@ function generate(){
  let p=0;clearInterval(generate.t);
  generate.t=setInterval(()=>{p+=1;const b=$('#gbar'),m=$('#gmsg');if(b)b.style.width=(real?Math.min(real.done?100:95,p*100/(12+p*.6)):Math.min(100,p*100/12))+'%';if(m)m.textContent=msgs[Math.min(msgs.length-1,Math.floor(p/(real?4:2)))];
   if(real&&real.error){clearInterval(generate.t);return PV1.failed(real)}
-  if(p>=12&&(!real||real.done)){clearInterval(generate.t);const r={id:'g'+Date.now(),mode:S.mode,out:S.cadOut||'product',metal:S.metal,stone:S.stone,pick:S.pick,upload:S.upload,res:S.res,ratio:S.ratio,up:1,cat:catName(),ref:S.ref,refUse:{...S.refUse},brief:S.brief,scene:S.scene||(S.mode==='model'&&!(S.pick&&S.pick.id==='own'&&S.ownMode==='keep')?autoScene(S):null),auto:!S.scene,enh:S.enh,enhBg:S.enhBg,light:S.light,grade:S.grade,frame:S.frame,own:S.own,ownMode:S.ownMode,brand:S.brand,brands:(S.brands||[]).slice(),brandUse:S.brandUse,...(real?{id:real.jobId,output:real.output}:{})};S.result=r;S.gallery.unshift(r);
+  if(p>=12&&(!real||real.done)){clearInterval(generate.t);const r={id:'g'+Date.now(),mode:S.mode,out:S.cadOut||'product',metal:S.metal,stone:S.stone,pick:S.pick,upload:S.upload,res:S.res,ratio:S.ratio,up:1,cat:catName(),ref:S.ref,refUse:{...S.refUse},brief:S.brief,scene:S.scene||(S.mode==='model'&&!(S.pick&&S.pick.id==='own'&&S.ownMode==='keep')?autoScene(S):null),auto:!S.scene,enh:S.enh,enhBg:S.enhBg,light:S.light,grade:S.grade,frame:S.frame,pose:S.pose,pieces:isMix()?mixList().map(c=>c[0]):null,own:S.own,ownMode:S.ownMode,brand:S.brand,brands:(S.brands||[]).slice(),brandUse:S.brandUse,...(real?{id:real.jobId,output:real.output}:{})};S.result=r;S.gallery.unshift(r);
    const fin=4;if(location.hash.startsWith('#studio')&&S.step==='gen'){S.step=fin;setStep(fin)}else{toast('Your photoshoot is ready in Gallery')}}},450);
 }
 
@@ -1409,6 +1463,7 @@ function after(r){
  const f=$('#file');if(f){f.onchange=e=>readFile(e.target.files[0],u=>{S.upload=u;render()})}
  const d=$('#drop');if(d){d.ondragover=e=>{e.preventDefault();d.classList.add('hov')};d.ondragleave=()=>d.classList.remove('hov');d.ondrop=e=>{e.preventDefault();readFile(e.dataTransfer.files[0],u=>{S.upload=u;render()})}}
  const o=$('#own');if(o)o.onchange=e=>readFile(e.target.files[0],u=>{S.own=u;BG.custom=`url(${u}) center/cover`;S.pick=S.mode==='model'||S.mode==='cad'&&S.cadOut==='model'?{id:'own',bg:'custom',name:'Your model'}:{id:'ownset',bg:'custom',name:'Your inspiration'};render();toast(S.mode==='model'?'Your model is selected':'Your inspiration is selected')});
+ document.querySelectorAll('[data-mixf]').forEach(i=>i.onchange=e=>readFile(e.target.files[0],u=>{S.mixUp[i.dataset.mixf]=u;mixSync();render()}));
  document.querySelectorAll('[data-view]').forEach(i=>i.onchange=e=>readFile(e.target.files[0],u=>{S.designId=null;S.cadViews[i.dataset.view]=u;if(i.dataset.view==='Front')S.upload=u;render()}));
  const cr=$('#cmpr');if(cr)cr.oninput=()=>{S.cmp=+cr.value;$('.cmp .l').style.clipPath=`inset(0 ${100-S.cmp}% 0 0)`;$('.cmp .hd').style.left=S.cmp+'%'};
  const ph=$('#ph');if(ph)ph.oninput=()=>ph.value=ph.value.replace(/\D/g,'');
@@ -1437,9 +1492,9 @@ document.addEventListener('click',async e=>{
  if(t.id==='cont'){toast('Welcome to Prototype v1');return goRep('dashboard')}
  if(d.effs){S.effort=d.effs;document.querySelectorAll('[data-effs]').forEach(b=>b.classList.toggle('on',b===t));return}
  if(t.id==='effok'){closeSheet();if(location.hash==='#profile')render();return toast('Effort set to '+S.effort)}
- if(d.mode){S.mode=d.mode;S.cat=null;S.designId=null;if(d.mode==='cad'){S.step=1;S.ref=null;S.refUse={};S.brief='';S.cadViews={};S.metal='Yellow gold';S.stone='Diamond';S.finish='High polish';S.cadOut='product';S.upload=null;S.pick=null;S.lib='library';S.filter='All';return go('studio')}return go('categories')}
- if(d.cat){S.cat=CATS[+d.cat];S.step=1;S.ref=null;S.refUse={};S.brief='';S.cadViews={};S.metal='Yellow gold';S.stone='Diamond';S.finish='High polish';S.cadOut='product';S.upload=null;S.pick=null;S.lib='library';S.filter='All';if(S.pendingBM){if(S.pendingBM.kind==='set'&&S.mode==='product'){bsPick(S.pendingBM);S.lib='mine'}else if(S.pendingBM.kind!=='set'&&S.mode==='model'){bmPick(S.pendingBM);S.lib='mine'}}S.pendingBM=null;return go('studio')}
- if(d.seg){const wasRes=S.step===4;S.ref=null;S.refUse={};S.brief='';S.mode=d.seg;S.pick=null;S.filter='All';if(wasRes)return setStep(1);return render()}
+ if(d.mode){S.mode=d.mode;S.cat=null;S.mix=null;S.designId=null;if(d.mode==='cad'){S.step=1;S.ref=null;S.refUse={};S.brief='';S.cadViews={};S.metal='Yellow gold';S.stone='Diamond';S.finish='High polish';S.cadOut='product';S.upload=null;S.pick=null;S.lib='library';S.filter='All';return go('studio')}return go('categories')}
+ if(d.cat){S.cat=CATS[+d.cat];S.mix=null;S.mixUp={};S.step=1;S.ref=null;S.refUse={};S.brief='';S.cadViews={};S.metal='Yellow gold';S.stone='Diamond';S.finish='High polish';S.cadOut='product';S.upload=null;S.pick=null;S.lib='library';S.filter='All';if(S.pendingBM){if(S.pendingBM.kind==='set'&&S.mode==='product'){bsPick(S.pendingBM);S.lib='mine'}else if(S.pendingBM.kind!=='set'&&S.mode==='model'){bmPick(S.pendingBM);S.lib='mine'}}S.pendingBM=null;return go('studio')}
+ if(d.seg){const wasRes=S.step===4;if(d.seg!=='model'&&S.mix){S.cat=CATS[S.mix[0]];S.upload=S.mixUp[S.mix[0]]||null;S.mix=null;toast('Product shots take one piece, so we kept your '+S.cat[0].replace(/s$/,'').toLowerCase())}S.ref=null;S.refUse={};S.brief='';S.mode=d.seg;S.pick=null;S.filter='All';if(wasRes)return setStep(1);return render()}
  if(d.eff){S.effort=d.eff;return render()}
  if(t.id==='guide')return guide(0);
  if(d.gd)return guide(+d.gd);
@@ -1456,7 +1511,12 @@ document.addEventListener('click',async e=>{
  if(d.cout){S.cadOut=d.cout;S.pick=null;S.filter='All';return render()}
  if(d.remetal){if(d.remetal===S.result.metal)return;S.metal=d.remetal;return generate()}
  if(t.id==='cadnew'){S.cadViews={};S.upload=null;S.pick=null;S.result=null;return setStep(1)}
- if(t.id==='sample'){S.upload=await sampleImg();return render()}
+ if(t.id==='sample'){if(isMix()){S.mix.forEach(i=>{if(!S.mixUp[i])S.mixUp[i]='img/'+(SAMPLE[CATS[i][1]]||'u_ring')+'.jpg'});mixSync();return render()}S.upload=await sampleImg();return render()}
+ if(t.id==='mixcat'){S.mixSel=(S.mix||[]).slice();return mixSheet()}
+ if(d.mixpre!==undefined){S.mixSel=MIXPRE[+d.mixpre][1].slice();return mixSheet()}
+ if(d.mixt!==undefined){const i=+d.mixt,l=S.mixSel||[];if(l.includes(i))S.mixSel=l.filter(x=>x!==i);else if(l.length>=4)return toast('Up to 4 pieces on one model');else S.mixSel=[...l,i];return mixSheet()}
+ if(t.id==='mixgo'){const l=S.mixSel||[];if(l.length<2)return;closeSheet();const keep={};l.forEach(i=>{if(S.mixUp&&S.mixUp[i])keep[i]=S.mixUp[i]});const same=S.cat===MIXCAT&&location.hash==='#studio';S.cat=MIXCAT;S.mix=l;S.mixUp=keep;S.mixSel=null;S.pose='auto';S.frame=l.some(i=>['ring','bracelet','bangle','watch'].includes(CATS[i][1]))?'half':'portrait';mixSync();if(same)return render();S.step=1;S.ref=null;S.refUse={};S.brief='';S.pick=null;S.lib='library';S.filter='All';if(S.pendingBM&&S.pendingBM.kind!=='set'){bmPick(S.pendingBM);S.lib='mine'}S.pendingBM=null;return go('studio')}
+ if(d.mixrm!==undefined){e.preventDefault();delete S.mixUp[d.mixrm];mixSync();return render()}
  if(t.id==='mbnew'){mbNew();S.mbFrom=null;return go('modelbuilder')}
  if(t.id==='mbcreate'){mbNew();S.mbFrom='studio';return go('modelbuilder')}
  if(d.dsrc){if(d.dsgo||!S.ds)dsNew(d.dsrc);else{S.ds.source=d.dsrc;S.ds.input=null;S.ds.hist=[]}if(d.dsgo)return go('design');return render()}
@@ -1493,7 +1553,7 @@ document.addEventListener('click',async e=>{
  if(t.id==='next')return setStep(2);
  if(t.id==='next2')return setStep(3);
  if(d.ru){S.refUse[d.ru]=S.refUse[d.ru]?0:1;return render()}
- if(d.bs){S.brief=(S.brief?S.brief.replace(/[ ,.]+$/,'')+'. ':'')+d.bs;return render()}
+ if(d.bsug){S.brief=(S.brief?S.brief.replace(/[ ,.]+$/,'')+'. ':'')+d.bsug;return render()}
  if(t.id==='refrm'){S.ref=null;S.refUse={};return render()}
  if(d.enh!==undefined){S.enh=!S.enh;return render()}
  if(d.ebg){S.enhBg=d.ebg;return render()}
@@ -1509,7 +1569,8 @@ document.addEventListener('click',async e=>{
  if(d.buse){S.brandUse=d.buse;return render()}
  if(d.light){S.light=d.light;return render()}
  if(d.grade){S.grade=d.grade;return render()}
- if(d.s3){S.s3=d.s3;return render()}if(d.frame){S.frame=d.frame;return render()}
+ if(d.s3){S.s3=d.s3;return render()}if(d.frame){S.frame=d.frame;return render()}if(d.pose){S.pose=d.pose;return render()}
+ if(d.mbtab){S.mbTab=d.mbtab;return render()}
  if(d.own){S.ownMode=d.own;return render()}
  if(t.id==='back')return goBack();
  if(d.lib){S.lib=d.lib;return render()}
@@ -1552,7 +1613,7 @@ document.addEventListener('click',async e=>{
 document.addEventListener('change',e=>{if(e.target.id==='gok'){const b=$('#gdone');if(b)b.disabled=!e.target.checked}});
 addEventListener('hashchange',render);
 addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
-window.PV1APP={S,render,go,goRep,toast,openSheet,closeSheet,setStep,getPack,catName,autoScene,cost,inr,MPH,mbSaved,topbar,MB,STACK:typeof STACK!=='undefined'?STACK:[]};
+window.PV1APP={S,render,go,goRep,toast,openSheet,closeSheet,setStep,getPack,catName,isMix,mixList,CATS,autoScene,cost,inr,MPH,mbSaved,topbar,MB,STACK:typeof STACK!=='undefined'?STACK:[]};
 window.PV1&&PV1.boot?PV1.boot():render();
 }
 

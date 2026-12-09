@@ -5,7 +5,7 @@ import crypto from "crypto";
 import { requireUser } from "@/lib/auth";
 import { store } from "@/lib/store";
 import { jobCost } from "@/lib/pricing";
-import { buildPrompt, palette, GenOptions } from "@/lib/prompt";
+import { buildPrompt, palette, pieceList, POSES, GenOptions } from "@/lib/prompt";
 import { runJob, jobView } from "@/lib/jobs";
 import { config } from "@/lib/config";
 import { ok, fail, unauthorized, parseDataUrl } from "@/lib/http";
@@ -39,8 +39,11 @@ export async function POST(req: NextRequest) {
 
   // Inputs, in the order the prompt refers to them: jewellery, model or set photo, style reference.
   let piece, second, ref;
+  const extra: { mime: string; data: Buffer }[] = [];
   try {
     piece = await loadImage(body.images?.piece);
+    // Mix and match: up to 3 more pieces worn on the same model, right after the first piece.
+    if (mode === "model" && Array.isArray(body.images?.extra)) for (const x of body.images.extra.slice(0, 3)) { const im = await loadImage(x); if (im) extra.push(im); }
     second = await loadImage(body.images?.second);
     ref = await loadImage(body.images?.ref);
   } catch (e) {
@@ -72,6 +75,8 @@ export async function POST(req: NextRequest) {
     ownMode: brandModel ? "place" : o.ownMode, modelLook: brandModel?.look,
     setName: brandSet?.name ?? o.setName, setLook: brandSet?.look, scene: o.scene ? { name: String(o.scene.name || ""), d: String(o.scene.d || "") } : null,
     light: o.light, grade: o.grade, frame: o.frame, ratio, res,
+    pose: typeof o.pose === "string" && POSES[o.pose] ? o.pose : undefined,
+    pieces: extra.length ? pieceList(o.pieces).slice(0, extra.length + 1) : undefined,
     brand: typeof o.brand === "string" && /^#[0-9A-F]{6}$/i.test(o.brand) ? o.brand.toUpperCase() : null,
     brands: palette(o.brands, o.brand), brandUse: o.brandUse, brief: typeof o.brief === "string" ? o.brief.slice(0, 500) : "",
     refUse: o.refUse, cadOut: o.cadOut, enh: !!o.enh && enh,
@@ -93,7 +98,7 @@ export async function POST(req: NextRequest) {
 
   try {
     const inputs: string[] = [];
-    for (const [n, img] of [["piece", piece], ["second", second], ["ref", ref]] as const) {
+    for (const [n, img] of [["piece", piece], ...extra.map((x, i) => [`extra${i + 1}`, x] as const), ["second", second], ["ref", ref]] as const) {
       if (!img) continue;
       const ext = img.mime === "image/png" ? "png" : img.mime === "image/webp" ? "webp" : "jpg";
       const key = `${me.user.id}/${id}/${n}.${ext}`;
