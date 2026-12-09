@@ -534,86 +534,218 @@
   "detail": ""
  },
  {
-  "group": "Library set",
-  "option": "Maroon velvet",
+  "group": "Set library",
+  "option": "app list = server list",
   "pass": true,
   "detail": ""
  },
  {
-  "group": "Library set",
-  "option": "Window shadow",
+  "group": "Set library",
+  "option": "ls01 Royal maroon bust",
   "pass": true,
   "detail": ""
  },
  {
-  "group": "Library set",
-  "option": "Noir silk",
+  "group": "Set library",
+  "option": "ls02 Ivory bridal bust",
   "pass": true,
   "detail": ""
  },
  {
-  "group": "Library set",
-  "option": "Cocoa studio",
+  "group": "Set library",
+  "option": "ls03 Noir velvet bust",
   "pass": true,
   "detail": ""
  },
  {
-  "group": "Library set",
-  "option": "Sunlit beige",
+  "group": "Set library",
+  "option": "ls04 Emerald festive bust",
   "pass": true,
   "detail": ""
  },
  {
-  "group": "Library set",
-  "option": "Teal haze",
+  "group": "Set library",
+  "option": "ls05 Linen everyday bust",
   "pass": true,
   "detail": ""
  },
  {
-  "group": "Library set",
-  "option": "Mint fade",
+  "group": "Set library",
+  "option": "ls06 Champagne earring stand",
   "pass": true,
   "detail": ""
  },
  {
-  "group": "Library set",
-  "option": "Cream seamless",
+  "group": "Set library",
+  "option": "ls07 Marble earring bar",
   "pass": true,
   "detail": ""
  },
  {
-  "group": "Library set",
-  "option": "Soft grey",
+  "group": "Set library",
+  "option": "ls08 Maroon earring stand",
   "pass": true,
   "detail": ""
  },
  {
-  "group": "Library set",
-  "option": "Ivory floor",
+  "group": "Set library",
+  "option": "ls09 Black mirror earring stand",
   "pass": true,
   "detail": ""
  },
  {
-  "group": "Library set",
-  "option": "Sage tabletop",
+  "group": "Set library",
+  "option": "ls10 Velvet ring cone",
   "pass": true,
   "detail": ""
  },
  {
-  "group": "Library set",
-  "option": "Emerald marble",
+  "group": "Set library",
+  "option": "ls11 Blush petals ring holder",
   "pass": true,
   "detail": ""
  },
  {
-  "group": "Library set",
-  "option": "Cocoa shadow",
+  "group": "Set library",
+  "option": "ls12 Raw stone ring slot",
   "pass": true,
   "detail": ""
  },
  {
-  "group": "Library set",
-  "option": "app sends the set photo",
+  "group": "Set library",
+  "option": "ls13 Black mirror ring stand",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Set library",
+  "option": "ls14 Royal blue bangle stand",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Set library",
+  "option": "ls15 Ivory bridal bangle stand",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Set library",
+  "option": "ls16 Travertine pedestal",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Set library",
+  "option": "ls17 Navy leather watch pillow",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Set library",
+  "option": "ls18 Walnut watch pillow",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Set library",
+  "option": "ls19 Maroon bridal box",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Set library",
+  "option": "ls20 Festive brass thaal",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Set library",
+  "option": "ls21 Ivory linen flat lay",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Set library",
+  "option": "ls22 Sand and shells flat lay",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Set library",
+  "option": "ls23 White marble slab",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Set library",
+  "option": "ls24 Blush terrazzo pedestal",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Set library",
+  "option": "ls25 Gift box and ribbon",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Set library",
+  "option": "necklace: at least 6 proper sets",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Set library",
+  "option": "earring: at least 6 proper sets",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Set library",
+  "option": "ring: at least 6 proper sets",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Set library",
+  "option": "bracelet: at least 6 proper sets",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Set library",
+  "option": "bangle: at least 6 proper sets",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Set library",
+  "option": "pendant: at least 6 proper sets",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Set library",
+  "option": "watch: at least 6 proper sets",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Set library",
+  "option": "dummy photos are labelled",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Set library",
+  "option": "real set photo is used once it exists",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Set library",
+  "option": "a set photo is used as the backdrop",
   "pass": true,
   "detail": ""
  },
@@ -1166,6 +1298,12 @@
  {
   "group": "Wiring",
   "option": "pieces",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Wiring",
+  "option": "setId",
   "pass": true,
   "detail": ""
  },
@@ -2576,6 +2714,18 @@
  {
   "group": "Set builder",
   "option": "display: Ring holder",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Set builder",
+  "option": "display: Bangle stand",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "group": "Set builder",
+  "option": "display: Watch pillow",
   "pass": true,
   "detail": ""
  },

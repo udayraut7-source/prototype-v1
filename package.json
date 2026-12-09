@@ -11,7 +11,8 @@
     "test:options": "tsx scripts/test-options.ts",
     "test:live": "tsx --env-file-if-exists=.env.local scripts/test-options-live.ts",
     "cad:shoot": "tsx --env-file-if-exists=.env.local scripts/cad-shoot.ts",
-    "cad:model": "tsx --env-file-if-exists=.env.local scripts/cad-on-model.ts"
+    "cad:model": "tsx --env-file-if-exists=.env.local scripts/cad-on-model.ts",
+    "sets:generate": "tsx --env-file-if-exists=.env.local scripts/gen-sets.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

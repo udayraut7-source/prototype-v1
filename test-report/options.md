@@ -1,6 +1,6 @@
 # Option audit
 
-**501 of 501 options pass** (100.0%). Run: 2026-12-09T03:38:41.251Z
+**526 of 526 options pass** (100.0%). Run: 2026-12-09T03:57:42.068Z
 
 | Group | Options | Pass | Fail |
 |---|---|---|---|
@@ -15,7 +15,7 @@
 | Camera framing | 3 | 3 |  |
 | Brand colour use | 3 | 3 |  |
 | Library model | 10 | 10 |  |
-| Library set | 14 | 14 |  |
+| Set library | 36 | 36 |  |
 | Own model photo | 2 | 2 |  |
 | Brand model in shoot | 2 | 2 |  |
 | Brand set in shoot | 1 | 1 |  |
@@ -31,14 +31,14 @@
 | Enhance background (product) | 5 | 5 |  |
 | Brief | 1 | 1 |  |
 | Brand colour | 3 | 3 |  |
-| Wiring | 21 | 21 |  |
+| Wiring | 22 | 22 |  |
 | Pose | 46 | 46 |  |
 | Mix and match | 9 | 9 |  |
 | Model builder lists | 15 | 15 |  |
 | Model builder (man) | 15 | 15 |  |
 | Model builder presets | 6 | 6 |  |
 | Model builder | 90 | 90 |  |
-| Set builder | 50 | 50 |  |
+| Set builder | 52 | 52 |  |
 | Model builder safety | 4 | 4 |  |
 | Set builder lists | 7 | 7 |  |
 | Set builder presets | 6 | 6 |  |
@@ -165,21 +165,43 @@ None.
 - ✅ Sana (Studio)
 - ✅ app sends the model photo
 
-### Library set
-- ✅ Maroon velvet
-- ✅ Window shadow
-- ✅ Noir silk
-- ✅ Cocoa studio
-- ✅ Sunlit beige
-- ✅ Teal haze
-- ✅ Mint fade
-- ✅ Cream seamless
-- ✅ Soft grey
-- ✅ Ivory floor
-- ✅ Sage tabletop
-- ✅ Emerald marble
-- ✅ Cocoa shadow
-- ✅ app sends the set photo
+### Set library
+- ✅ app list = server list
+- ✅ ls01 Royal maroon bust
+- ✅ ls02 Ivory bridal bust
+- ✅ ls03 Noir velvet bust
+- ✅ ls04 Emerald festive bust
+- ✅ ls05 Linen everyday bust
+- ✅ ls06 Champagne earring stand
+- ✅ ls07 Marble earring bar
+- ✅ ls08 Maroon earring stand
+- ✅ ls09 Black mirror earring stand
+- ✅ ls10 Velvet ring cone
+- ✅ ls11 Blush petals ring holder
+- ✅ ls12 Raw stone ring slot
+- ✅ ls13 Black mirror ring stand
+- ✅ ls14 Royal blue bangle stand
+- ✅ ls15 Ivory bridal bangle stand
+- ✅ ls16 Travertine pedestal
+- ✅ ls17 Navy leather watch pillow
+- ✅ ls18 Walnut watch pillow
+- ✅ ls19 Maroon bridal box
+- ✅ ls20 Festive brass thaal
+- ✅ ls21 Ivory linen flat lay
+- ✅ ls22 Sand and shells flat lay
+- ✅ ls23 White marble slab
+- ✅ ls24 Blush terrazzo pedestal
+- ✅ ls25 Gift box and ribbon
+- ✅ necklace: at least 6 proper sets
+- ✅ earring: at least 6 proper sets
+- ✅ ring: at least 6 proper sets
+- ✅ bracelet: at least 6 proper sets
+- ✅ bangle: at least 6 proper sets
+- ✅ pendant: at least 6 proper sets
+- ✅ watch: at least 6 proper sets
+- ✅ dummy photos are labelled
+- ✅ real set photo is used once it exists
+- ✅ a set photo is used as the backdrop
 
 ### Own model photo
 - ✅ Keep their setting
@@ -304,6 +326,7 @@ None.
 - ✅ frame
 - ✅ pose
 - ✅ pieces
+- ✅ setId
 - ✅ brand
 - ✅ brands
 - ✅ brandUse
@@ -536,6 +559,8 @@ None.
 - ✅ display: Neck bust
 - ✅ display: Earring stand
 - ✅ display: Ring holder
+- ✅ display: Bangle stand
+- ✅ display: Watch pillow
 - ✅ display: Stone pedestal
 - ✅ display: Jewellery box
 - ✅ display: Tray

@@ -20,6 +20,7 @@ import sharp from "sharp";
 import { loadAppOptions } from "./lib/app-options";
 import { ask } from "./lib/vision";
 import { produce } from "../lib/pipeline";
+import { SET_LIBRARY, libSetLook } from "../lib/sets";
 import { buildPrompt, GenOptions, ENHANCE, singular } from "../lib/prompt";
 import { getProvider } from "../lib/providers";
 import { config } from "../lib/config";
@@ -79,7 +80,7 @@ const USE: Record<string, string> = { accent: "in accents or props (ribbons, flo
 for (const k of Object.keys(A.BUSE)) cases.push({ group: "brand-colour", option: (A.BUSE[k] as string[])[0], kind: "product", category: "Rings", gen: g({ mode: "product", category: "Rings", brand: "#7A1F2B", brandUse: k }), question: `Is a deep maroon colour (#7A1F2B) used ${USE[k]}, while the jewellery keeps its own colours?` });
 /* Library models and sets: same person / same set as the library photo */
 for (const m of A.MODELS) { const f = lib((m as unknown as { id: string }).id.replace("m", "m")); cases.push({ group: "models", option: `${m.name} (${m.tag})`, kind: "model", category: "Necklaces", gen: g({ hasModelPhoto: true, modelTag: m.tag, ownMode: "place" }), second: f, compare: f, question: "Is the person in the AI photo the same person (same face) as in the model photo?" }); }
-for (const s of A.INSP) { const f = lib(s.ph); cases.push({ group: "sets", option: s.name, kind: "product", category: "Rings", gen: g({ mode: "product", category: "Rings", hasSetPhoto: true, setName: s.name }), second: f, compare: f, question: "Does the AI photo use the same set (surface, colours and backdrop) as the set photo? Ignore the jewellery." }); }
+for (const s of SET_LIBRARY) { const cat = s.suits.includes("ring") ? "Rings" : s.suits.includes("earring") ? "Earrings" : s.suits.includes("necklace") ? "Necklaces" : "Bangles"; cases.push({ group: "sets", option: s.name, kind: "product", category: cat, gen: g({ mode: "product", category: cat, setName: s.name, setLook: libSetLook(s) }), question: `Is the piece shown on a ${s.display.toLowerCase()} on a ${s.surfaceColour.toLowerCase()} ${s.surface.toLowerCase()} surface, with ${s.props.toLowerCase()} and ${s.light.toLowerCase()}?` }); }
 /* Own model: keep their setting vs place in a new scene */
 cases.push({ group: "own-model", option: "Keep their setting", kind: "model", category: "Necklaces", gen: g({ hasModelPhoto: true, ownMode: "keep" }), second: libModel, compare: libModel, question: "Is the background the same as in the model photo?" });
 cases.push({ group: "own-model", option: "Place in a new scene", kind: "model", category: "Necklaces", gen: g({ hasModelPhoto: true, ownMode: "place", scene: { name: "Royal haveli", d: "carved arches, warm stone" } }), second: libModel, question: "Is the person shown in a royal haveli with carved arches and warm stone, not the original background?" });

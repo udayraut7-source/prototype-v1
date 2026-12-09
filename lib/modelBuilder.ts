@@ -45,7 +45,7 @@ export const OUTFIT_COLOURS = COLOURS;
 export const SET_CHOICES = {
   surface: ["Velvet", "Marble", "Silk", "Raw stone", "Polished wood", "Sand", "Linen", "Leather", "Acrylic mirror", "Terrazzo"],
   surfaceColour: ["Brand colour", "Ivory", "Black", "Deep maroon", "Emerald", "Royal blue", "Blush", "Champagne gold", "Navy", "Beige", "Grey"],
-  display: ["Flat lay", "Neck bust", "Earring stand", "Ring holder", "Stone pedestal", "Jewellery box", "Tray"],
+  display: ["Flat lay", "Neck bust", "Earring stand", "Ring holder", "Bangle stand", "Watch pillow", "Stone pedestal", "Jewellery box", "Tray"],
   props: ["No props", "Fresh flowers", "Dried flowers and leaves", "Fabric drape", "Pearls and shells", "Stones and pebbles", "Gift box and ribbon", "Diyas and marigold"],
   backdrop: ["Seamless", "Textured plaster wall", "Arch", "Soft gradient", "Window light with shadows"],
   light: ["Soft daylight", "Studio softbox", "Dramatic spotlight", "Golden hour", "Window shadow"],

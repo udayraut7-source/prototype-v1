@@ -5,6 +5,7 @@
 import { mkdirSync, writeFileSync, readFileSync } from "fs";
 import path from "path";
 import { loadAppOptions, inlineLists } from "./lib/app-options";
+import { SET_LIBRARY, libSetLook } from "../lib/sets";
 import { buildPrompt, GenOptions, singular, POSES, pieceList } from "../lib/prompt";
 import { COST, HIGH_EFFORT, MODEL_BUILD_COST, EXTRAS, FREE_CREDITS, jobCost } from "../lib/pricing";
 import { CHOICES, SET_CHOICES, OUTFIT_COLOURS, STYLES, DESIGN_CHOICES, NATURE_TAKE, parseAnySpec, modelPrompt, setPrompt, designPrompt, ModelSpec, SetSpec, DesignSpec } from "../lib/modelBuilder";
@@ -97,11 +98,23 @@ for (const m of A.MODELS) {
   check("Library model", `${m.name} (${m.tag})`, has(p, "model photo", m.tag.toLowerCase(), "face and identity"), "model photo instruction missing");
 }
 check("Library model", "app sends the model photo", /second = "img\/" \+ a\.MPH/.test(bridge), "bridge does not send library model photo");
-for (const s of A.INSP) {
-  const p = buildPrompt(base({ mode: "product", hasSetPhoto: true, setName: s.name }));
-  check("Library set", s.name, has(p, "set photo", "hero product"), "set photo instruction missing");
+{
+  const LIB = (A as Record<string, unknown>).SETLIB as Record<string, unknown>[];
+  const strip = (x: Record<string, unknown>) => JSON.stringify(["id", "name", "style", "suits", "surface", "surfaceColour", "display", "props", "backdrop", "light", "angle"].map((k) => x[k]));
+  check("Set library", "app list = server list", !!LIB && LIB.length === SET_LIBRARY.length && LIB.every((x, i) => strip(x) === strip(SET_LIBRARY[i] as unknown as Record<string, unknown>)), "app SETLIB and lib/sets.ts differ");
+  const FIT: Record<string, string[]> = { "Neck bust": ["necklace", "pendant"], "Earring stand": ["earring"], "Ring holder": ["ring"], "Bangle stand": ["bangle", "bracelet"], "Watch pillow": ["watch", "bracelet"] };
+  for (const st of SET_LIBRARY) {
+    const bad = (Object.keys(SET_CHOICES) as (keyof typeof SET_CHOICES)[]).filter((k) => !(SET_CHOICES[k] as readonly string[]).includes(st[k]));
+    const fit = !FIT[st.display] || st.suits.every((c) => FIT[st.display].includes(c));
+    const p = buildPrompt(base({ mode: "product", category: "Rings", setName: st.name, setLook: libSetLook(st) }));
+    check("Set library", `${st.id} ${st.name}`, !bad.length && fit && has(p, "Build this product set", st.display.toLowerCase(), st.surface.toLowerCase()), bad.length ? `not a set-builder value: ${bad}` : !fit ? `${st.display} offered for ${st.suits}` : "set not described in the prompt");
+  }
+  for (const c of A.CATS.map((c) => c[1])) { const n = SET_LIBRARY.filter((x) => x.suits.includes(c)).length; check("Set library", `${c}: at least 6 proper sets`, n >= 6, `${n} sets`); }
+  check("Set library", "dummy photos are labelled", /Dummy photo/.test(html), "no dummy label");
+  check("Set library", "real set photo is used once it exists", /SETOK\[p\.id\] \? "img\/" \+ p\.id/.test(bridge), "bridge never sends a set photo");
+  const q = buildPrompt(base({ mode: "product", hasSetPhoto: true, setName: "x" }));
+  check("Set library", "a set photo is used as the backdrop", has(q, "set photo", "hero product"), "set photo instruction missing");
 }
-check("Library set", "app sends the set photo", /second = "img\/" \+ p\.ph/.test(bridge), "bridge does not send library set photo");
 for (const mode of ["keep", "place"] as const) {
   const p = buildPrompt(base({ hasModelPhoto: true, modelName: "own", ownMode: mode, scene: { name: "Royal haveli", d: "x" } }));
   check("Own model photo", mode === "keep" ? "Keep their setting" : "Place in a new scene", mode === "keep" ? has(p, "keeping their background") && !has(p, "Scene: Royal haveli") : has(p, "Scene: Royal haveli"), "keep/place not honoured");
@@ -159,7 +172,7 @@ for (const [mode, list] of Object.entries(A.BGSTYLE)) for (const v of list) {
 }
 
 /* 10. Every value the app sends is wired through the bridge and the server. */
-for (const k of ["category", "modelName", "modelTag", "ownMode", "scene", "light", "grade", "frame", "pose", "pieces", "brand", "brands", "brandUse", "brief", "refUse", "cadOut", "metal", "stone", "finish", "enh", "eo"]) {
+for (const k of ["category", "modelName", "modelTag", "ownMode", "scene", "light", "grade", "frame", "pose", "pieces", "setId", "brand", "brands", "brandUse", "brief", "refUse", "cadOut", "metal", "stone", "finish", "enh", "eo"]) {
   check("Wiring", k, new RegExp(`\\b${k}:`).test(bridge.slice(bridge.indexOf("function payload"))) && new RegExp(`o\\.${k}\\b`).test(route), `${!new RegExp(`\\b${k}:`).test(bridge) ? "app does not send it" : "server does not read it"}`);
 }
 

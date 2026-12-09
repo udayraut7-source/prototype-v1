@@ -575,12 +575,12 @@ body.enter .hero h1 i{background-size:200% 100%;animation:sheen 3.2s var(--ease)
 .mixq i{position:relative;overflow:hidden}
 .mixcat::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,61,53,.15),rgba(10,32,28,.78));z-index:1}
 .mixcat>span:last-of-type{z-index:2}.mixcat::after{z-index:2}
-.mixb{position:absolute;top:12px;left:12px;z-index:2;font:700 10.5px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:#2A2112;background:linear-gradient(135deg,#E6C98E,#C9A35C);padding:6px 9px;border-radius:99px}
+.mixb{position:absolute;top:12px;left:12px;z-index:2;font:700 10.5px/1 Manrope,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#2A2112;background:linear-gradient(135deg,#E6C98E,#C9A35C);padding:6px 9px;border-radius:99px}
 .mixpick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .mixc{position:relative;aspect-ratio:1/1.1;border-radius:14px;overflow:hidden;border:2px solid transparent;box-shadow:var(--lift)}
 .mixc::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(0,0,0,.6))}
 .mixc span{position:absolute;left:7px;bottom:6px;z-index:1;color:#fff;font-size:12px;font-weight:600}
-.mixc em{position:absolute;top:6px;right:6px;z-index:1;width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,#E6C98E,#C9A35C);color:#2A2112;font:700 12px/22px var(--sans);font-style:normal;text-align:center}
+.mixc em{position:absolute;top:6px;right:6px;z-index:1;width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,#E6C98E,#C9A35C);color:#2A2112;font:700 12px/22px Manrope,system-ui,sans-serif;font-style:normal;text-align:center}
 .mixc.on{border-color:var(--gold)}
 .mixup{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 .mslot{position:relative;aspect-ratio:1;border:1.5px dashed var(--line);border-radius:16px;overflow:hidden;display:grid;place-items:center;align-content:center;gap:6px;text-align:center;background:var(--soft);cursor:pointer;padding:10px}
@@ -591,6 +591,14 @@ body.enter .hero h1 i{background-size:200% 100%;animation:sheen 3.2s var(--ease)
 .aisum{display:flex;flex-wrap:wrap;gap:6px}
 .aisum span{font-size:13px;padding:6px 11px;border-radius:99px;background:var(--soft);border:1px solid var(--hair,var(--line))}
 @media(min-width:900px){.mixup{grid-template-columns:repeat(4,1fr)}}
+.sart{position:absolute;inset:0;display:block;overflow:hidden}
+.sart svg{position:absolute;left:12%;right:12%;bottom:6%;width:76%;height:76%}
+.sart .pr{position:absolute;width:9%;aspect-ratio:1;border-radius:50%;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.sart .spc{position:absolute;left:30%;top:24%;width:40%;aspect-ratio:1;object-fit:cover;border-radius:12px;border:2px solid #fff;box-shadow:0 8px 20px rgba(0,0,0,.35)}
+.sart .sreal{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.sart.real .spc{z-index:1}
+.sart .dmy{position:absolute;right:6px;top:6px;z-index:2;font:700 9px/1 Manrope,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;font-style:normal;color:#fff;background:rgba(0,0,0,.5);padding:4px 6px;border-radius:99px}
+.sart.real .dmy{display:none}
 </style>
 </head>
 <body>
@@ -917,7 +925,7 @@ V.studio=()=>{
   <p class="label">Effort</p><div class="effrow">${[['Low','Standard','Fast · included'],['High','High effort','Best detail · +'+HI+' credits']].map(([k,a,b])=>`<button class="opt ${S.effort===k?'on':''}" data-eff="${k}" style="margin:0"><span><b style="display:block">${a}</b><span class="mut sm">${b}</span></span></button>`).join('')}</div>
   <p class="sm mut">${S.res} uses ${COST[S.res]} credits${S.effort==='High'?' + '+HI+' for high effort':''}. Scene, light and filters are included · total ${cost()} credits (${inr(cost()*RATE)})</p>`;
  if(S.step===2){
-  const isM=S.mode==='model',list=isM?MODELS:INSP,tags=['All',...new Set(list.map(x=>x.tag))];
+  const isM=S.mode==='model',list=isM?MODELS:setsFor(),tags=['All',...new Set(list.map(x=>x.tag))];
   const shown=list.filter(x=>S.filter==='All'||x.tag===S.filter),own=S.pick&&S.pick.id==='own';
   return `<section class="pad stack">${head}
   <div><p class="label">Step 2</p><h2>${isM?'Who wears it?':'Choose a set'}</h2><p class="mut sm" style="margin-top:4px">${isM?'Pick a model from our library, or bring your own model photo.':'Pick a real studio set, or upload your own inspiration.'}</p></div>
@@ -930,13 +938,13 @@ V.studio=()=>{
   <div class="grid3">${readySets().map(m=>`<button class="pick ${S.pick&&S.pick.bs===m.id?'on':''}" data-bs="${m.id}"><img src="${m.portrait}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"><small>${esc(m.name)}</small></button>`).join('')}<button class="pick" id="sbcreate" style="background:var(--soft);display:grid;place-items:center;border:2px dashed var(--line)"><span style="text-align:center;padding:8px"><b style="font-size:26px;color:var(--gold);display:block">+</b><b class="sm">Create a set</b><span class="sm mut" style="display:block">${MB} credits</span></span></button></div>`}
   ${isM&&own&&!S.pick.bm?`<p class="label">Where should we shoot?</p><div class="effrow">${[['keep','Keep their setting','Use the background in your photo'],['place','Place in a new scene','Pick a scene and lighting next']].map(([k,a,b])=>`<button class="opt ${S.ownMode===k?'on':''}" data-own="${k}" style="margin:0"><span><b style="display:block">${a}</b><span class="mut sm">${b}</span></span></button>`).join('')}</div>`:''}`
   :`<div class="chips">${tags.map(t=>`<button class="${S.filter===t?'on':''}" data-f="${t}">${t}</button>`).join('')}</div>
-  <div class="grid3">${shown.map(x=>`<button class="pick ${S.pick&&S.pick.id===x.id?'on':''}" data-pick="${x.id}" style="background:${BG[x.bg]}">${isM?ph(MPH[+x.id.slice(1)],'center 30%'):ph(x.ph)}<small>${x.name}</small></button>`).join('')}</div>`}
+  <div class="grid3">${shown.map(x=>`<button class="pick ${S.pick&&S.pick.id===x.id?'on':''}" data-pick="${x.id}" style="background:${x.set?'none':BG[x.bg]}">${isM?ph(MPH[+x.id.slice(1)],'center 30%'):x.set?setArt(x):ph(x.ph)}<small>${x.name}</small></button>`).join('')}</div>`}
  </section>
  <div class="bar row"><button class="btn ghost" id="back">←</button><button class="btn pri full" id="next2" ${S.pick?'':'disabled'}>Next: ${isM?'scene and light':'light and look'} →</button></div>`;}
  if(S.step===3){
   const isM=S.mode==='model',keep=isM&&S.pick&&S.pick.id==='own'&&S.ownMode==='keep';
   const stags=['All',...new Set(SCENES.map(x=>x.tag))],sc=SCENES.filter(x=>(S.sfilter||'All')==='All'||x.tag===S.sfilter);
-  const base=isM?(S.pick.id==='own'?S.own:`img/${MPH[+S.pick.id.slice(1)]}.jpg`):(S.pick.bg==='custom'?S.own:`img/${S.pick.ph}.jpg`);
+  const base=isM?(S.pick.id==='own'?S.own:`img/${MPH[+S.pick.id.slice(1)]}.jpg`):(S.pick.bg==='custom'?S.own:S.pick.set?(SETOK[S.pick.id]?`img/${S.pick.id}.jpg`:S.upload):`img/${S.pick.ph}.jpg`);
   return `<section class="pad stack">${head}
   <div><p class="label">Step 3</p><h2>${isM?'Scene, light and look':'Light and look'}</h2><p class="mut sm" style="margin-top:4px">${isM?'Direct the shoot like a film set. Everything here is included in the price.':'Set the mood of your catalogue shot. Included in the price.'}</p></div>
   <div class="stage cine" style="aspect-ratio:${S.ratio.replace(':','/')}">${preview()}</div>
@@ -999,14 +1007,14 @@ function cadStudio(){
  </section>
  <div class="bar row"><button class="btn ghost" id="cadback">←</button><button class="btn pri full" id="cadnext2">Next: choose scene →</button></div>`;
  if(S.step===3){
-  const list=isM?MODELS:INSP,tags=['All',...new Set(list.map(x=>x.tag))],shown=list.filter(x=>S.filter==='All'||x.tag===S.filter);
+  const list=isM?MODELS:setsFor(),tags=['All',...new Set(list.map(x=>x.tag))],shown=list.filter(x=>S.filter==='All'||x.tag===S.filter);
   return `<section class="pad stack">${head}
   <div><p class="label">Step 3</p><h2>Choose a scene</h2></div>
   <div class="seg">${[['product','On a set'],['model','On a model']].map(([k,t])=>`<button class="${out===k?'on':''}" data-cout="${k}">${t}</button>`).join('')}</div>
   <div class="stage" style="aspect-ratio:${S.ratio.replace(':','/')}">${preview()}</div>
   <p class="label">${isM?'Choose a model':'Choose a set'}</p>
   <div class="chips">${tags.map(t=>`<button class="${S.filter===t?'on':''}" data-f="${t}">${t}</button>`).join('')}</div>
-  <div class="grid3">${shown.map(x=>`<button class="pick ${S.pick&&S.pick.id===x.id?'on':''}" data-pick="${x.id}" style="background:${BG[x.bg]}">${isM?ph(MPH[+x.id.slice(1)],'center 30%'):ph(x.ph)}<small>${x.name}</small></button>`).join('')}</div>
+  <div class="grid3">${shown.map(x=>`<button class="pick ${S.pick&&S.pick.id===x.id?'on':''}" data-pick="${x.id}" style="background:${x.set?'none':BG[x.bg]}">${isM?ph(MPH[+x.id.slice(1)],'center 30%'):x.set?setArt(x):ph(x.ph)}<small>${x.name}</small></button>`).join('')}</div>
   ${s3tabs(isM)}
   ${s3()==='manual'?`
   ${isM?posePanel():''}
@@ -1061,6 +1069,7 @@ function preview(r){
   }else if(step===3&&!keep&&o.scene){src=pimg(o.scene.ph);zoom=FRAMES[o.frame||'portrait'][1];extra=inset(mphoto,'left:8px;top:8px',1)+inset(o.upload,'right:8px;bottom:8px')+`<span class="pill" style="position:absolute;left:8px;bottom:8px;background:rgba(0,0,0,.55);color:#fff">${o.scene.name} · ${LIGHTS[o.light][0]}</span>`}
   else{src=mphoto;if(step===3)zoom=FRAMES[o.frame||'portrait'][1];extra=inset(o.upload,'right:8px;bottom:8px')+(step===3&&!keep?`<span class="pill" style="position:absolute;left:8px;bottom:8px;background:rgba(0,0,0,.6);color:#fff">✦ Auto scene${o.enh&&o.enhBg!=='Auto'?' · '+o.enhBg:''}</span>`:'')}
  }else{
+  if(!own&&o.pick.set)return `<div style="position:absolute;inset:0">${setArt(o.pick,o.upload)}</div>`+(step===3?`<span class="pill" style="position:absolute;left:8px;top:8px;background:rgba(0,0,0,.55);color:#fff">${esc(o.pick.name)} · ${o.pick.display}</span>`:'');
   src=own?o.own:pimg(o.pick.ph);pos='center';
   if(step!==4)extra=inset(o.upload,'right:8px;bottom:8px');
  }
@@ -1076,6 +1085,7 @@ function previewCad(r){const bo=(r?r.brand:(S.step>=3&&S.brand))?brandOv(r||{bra
 function previewCad0(r){
  const o0=r||{mode:S.mode,pick:S.pick,upload:S.upload,out:S.cadOut,metal:S.metal};const o=o0.mode==='cad'?{...o0,mode:o0.out||'product'}:o0;const mf=o0.mode==='cad'?';filter:'+mfilter(o0.metal)+' drop-shadow(0 14px 18px rgba(0,0,0,.35))':'';
  if(!o.pick)return `<div style="position:absolute;inset:0;background:var(--soft);display:grid;place-items:center;text-align:center;padding:20px" class="mut sm">Select a ${o.mode==='model'?'model':'set'} to preview</div>`;
+ if(o.mode!=='model'&&o.pick.set)return `<div style="position:absolute;inset:0">${setArt(o.pick)}</div>`+(o.upload?`<img class="piece" src="${o.upload}" alt="" style="left:30%;top:26%;width:40%;height:40%${mf}">`:'');
  const bg=BG[o.pick.bg]||BG.marble;
  const piece=o.upload?`<img class="piece" src="${o.upload}" alt="" style="${o.mode==='model'?'left:34%;top:54%;width:32%;height:24%;mix-blend-mode:multiply':'left:18%;top:18%;width:64%;height:64%'}${mf}">`:'';
  if(o.mode==='model'){if(o.pick.bg==='custom')return `<div style="position:absolute;inset:0;background:${bg}"></div>${piece}`;
@@ -1130,6 +1140,16 @@ const MBSTYLE={
  minimal:['Modern minimal','Clean, understated, quietly luxurious',[2,5,4,8]],
  everyday:['Everyday fine','Natural, relatable, daily-wear pieces',[5,4,2,8]],
  editorial:['Editorial','Bold, sculptural, magazine attitude',[1,7,2,5]]};
+// Product-shot set library (same list as lib/sets.ts). Dummy art until real set photos are added as img/<id>.jpg.
+const SETLIB=[['ls01', 'Royal maroon bust', 'heritage', ['necklace', 'pendant'], 'Velvet', 'Deep maroon', 'Neck bust', 'Fabric drape', 'Arch', 'Golden hour', 'Front, eye level'], ['ls02', 'Ivory bridal bust', 'bridal', ['necklace', 'pendant'], 'Silk', 'Ivory', 'Neck bust', 'Fresh flowers', 'Soft gradient', 'Soft daylight', 'Front, eye level'], ['ls03', 'Noir velvet bust', 'editorial', ['necklace', 'pendant'], 'Velvet', 'Black', 'Neck bust', 'No props', 'Seamless', 'Dramatic spotlight', 'Front, eye level'], ['ls04', 'Emerald festive bust', 'festive', ['necklace', 'pendant'], 'Velvet', 'Emerald', 'Neck bust', 'Diyas and marigold', 'Textured plaster wall', 'Golden hour', 'Front, eye level'], ['ls05', 'Linen everyday bust', 'everyday', ['necklace', 'pendant'], 'Linen', 'Beige', 'Neck bust', 'Dried flowers and leaves', 'Window light with shadows', 'Soft daylight', 'Front, eye level'], ['ls06', 'Champagne earring stand', 'bridal', ['earring'], 'Silk', 'Champagne gold', 'Earring stand', 'Pearls and shells', 'Soft gradient', 'Soft daylight', 'Front, eye level'], ['ls07', 'Marble earring bar', 'minimal', ['earring'], 'Marble', 'Ivory', 'Earring stand', 'No props', 'Seamless', 'Studio softbox', 'Front, eye level'], ['ls08', 'Maroon earring stand', 'heritage', ['earring'], 'Velvet', 'Deep maroon', 'Earring stand', 'Fabric drape', 'Arch', 'Golden hour', 'Front, eye level'], ['ls09', 'Black mirror earring stand', 'editorial', ['earring'], 'Acrylic mirror', 'Black', 'Earring stand', 'No props', 'Soft gradient', 'Dramatic spotlight', 'Front, eye level'], ['ls10', 'Velvet ring cone', 'heritage', ['ring'], 'Velvet', 'Deep maroon', 'Ring holder', 'Fabric drape', 'Soft gradient', 'Golden hour', '45 degrees from above'], ['ls11', 'Blush petals ring holder', 'bridal', ['ring'], 'Silk', 'Blush', 'Ring holder', 'Fresh flowers', 'Soft gradient', 'Soft daylight', '45 degrees from above'], ['ls12', 'Raw stone ring slot', 'minimal', ['ring'], 'Raw stone', 'Grey', 'Ring holder', 'Stones and pebbles', 'Window light with shadows', 'Window shadow', 'Front, eye level'], ['ls13', 'Black mirror ring stand', 'editorial', ['ring'], 'Acrylic mirror', 'Black', 'Ring holder', 'No props', 'Seamless', 'Dramatic spotlight', 'Front, eye level'], ['ls14', 'Royal blue bangle stand', 'festive', ['bangle', 'bracelet'], 'Velvet', 'Royal blue', 'Bangle stand', 'Diyas and marigold', 'Textured plaster wall', 'Golden hour', 'Front, eye level'], ['ls15', 'Ivory bridal bangle stand', 'bridal', ['bangle', 'bracelet'], 'Silk', 'Ivory', 'Bangle stand', 'Fresh flowers', 'Soft gradient', 'Soft daylight', 'Front, eye level'], ['ls16', 'Travertine pedestal', 'minimal', ['bracelet', 'bangle', 'watch', 'ring', 'pendant'], 'Raw stone', 'Beige', 'Stone pedestal', 'No props', 'Window light with shadows', 'Window shadow', 'Front, eye level'], ['ls17', 'Navy leather watch pillow', 'editorial', ['watch', 'bracelet'], 'Leather', 'Navy', 'Watch pillow', 'No props', 'Seamless', 'Studio softbox', '45 degrees from above'], ['ls18', 'Walnut watch pillow', 'everyday', ['watch', 'bracelet'], 'Polished wood', 'Beige', 'Watch pillow', 'Dried flowers and leaves', 'Window light with shadows', 'Soft daylight', '45 degrees from above'], ['ls19', 'Maroon bridal box', 'bridal', ['necklace', 'earring', 'ring', 'pendant', 'bangle'], 'Velvet', 'Deep maroon', 'Jewellery box', 'Fresh flowers', 'Soft gradient', 'Golden hour', '45 degrees from above'], ['ls20', 'Festive brass thaal', 'festive', ['necklace', 'earring', 'ring', 'pendant', 'bangle', 'bracelet'], 'Polished wood', 'Champagne gold', 'Tray', 'Diyas and marigold', 'Textured plaster wall', 'Golden hour', 'Top down'], ['ls21', 'Ivory linen flat lay', 'everyday', ['necklace', 'earring', 'ring', 'bracelet', 'bangle', 'pendant', 'watch'], 'Linen', 'Ivory', 'Flat lay', 'Dried flowers and leaves', 'Seamless', 'Soft daylight', 'Top down'], ['ls22', 'Sand and shells flat lay', 'everyday', ['necklace', 'earring', 'ring', 'bracelet', 'bangle', 'pendant', 'watch'], 'Sand', 'Beige', 'Flat lay', 'Pearls and shells', 'Seamless', 'Golden hour', 'Top down'], ['ls23', 'White marble slab', 'minimal', ['necklace', 'earring', 'ring', 'bracelet', 'bangle', 'pendant', 'watch'], 'Marble', 'Ivory', 'Flat lay', 'No props', 'Seamless', 'Studio softbox', 'Top down'], ['ls24', 'Blush terrazzo pedestal', 'editorial', ['necklace', 'earring', 'ring', 'bracelet', 'bangle', 'pendant', 'watch'], 'Terrazzo', 'Blush', 'Stone pedestal', 'No props', 'Soft gradient', 'Studio softbox', 'Front, eye level'], ['ls25', 'Gift box and ribbon', 'everyday', ['ring', 'earring', 'pendant', 'bracelet', 'watch'], 'Silk', 'Blush', 'Jewellery box', 'Gift box and ribbon', 'Soft gradient', 'Soft daylight', '45 degrees from above']].map(([id,name,style,suits,...v])=>({id,name,style,suits,tag:MBSTYLE[style][0],set:1,...Object.fromEntries(['surface','surfaceColour','display','props','backdrop','light','angle'].map((k,i)=>[k,v[i]]))}));
+const SETOK={};
+const setsFor=()=>{const k=isMix()?null:S.cat&&S.cat[1];const l=SETLIB.filter(x=>!k||x.suits.includes(k));return l.length?l:SETLIB};
+const hexMix=(h,t,a)=>{const p=x=>parseInt(x,16),c=[1,3,5].map(i=>p(h.slice(i,i+2))),d=[1,3,5].map(i=>p(t.slice(i,i+2)));return '#'+c.map((v,i)=>Math.round(v+(d[i]-v)*a).toString(16).padStart(2,'0')).join('')};
+const setBg=x=>{const c=OCOL2[x.surfaceColour]||'#E8E1D6';return `radial-gradient(120% 85% at 50% 18%,${hexMix(c,'#ffffff',.28)} 0,${c} 55%,${hexMix(c,'#000000',.3)} 100%)`};
+const SETSVG={'Neck bust':'<path d="M40 16Q50 10 60 16L61 44Q79 50 86 68V96H14V68Q21 50 39 44Z"/>','Earring stand':'<path d="M47 30h6v56h-6zM26 28h48v5H26zM36 86h28v5H36z"/><circle cx="34" cy="40" r="2.5"/><circle cx="66" cy="40" r="2.5"/>','Ring holder':'<path d="M45 40Q50 26 55 40L61 82H39Z"/><ellipse cx="50" cy="84" rx="20" ry="5"/>','Bangle stand':'<path d="M26 46h48v9H26zM46 55h8v30h-8zM34 85h32v5H34z"/>','Watch pillow':'<path d="M28 52Q28 42 38 42H62Q72 42 72 52V64Q72 74 62 74H38Q28 74 28 64Z"/>','Stone pedestal':'<path d="M30 58h40v34H30z"/><ellipse cx="50" cy="58" rx="20" ry="5"/>','Jewellery box':'<path d="M20 58h60v30H20zM22 58l6-26h44l6 26z"/>','Tray':'<ellipse cx="50" cy="72" rx="38" ry="13"/>','Flat lay':'<rect x="16" y="22" width="68" height="62" rx="4" fill="none"/>'};
+const PROPC={'Fresh flowers':'#E58FA3','Dried flowers and leaves':'#B9935A','Fabric drape':'#C9A35C','Pearls and shells':'#FFFDF6','Stones and pebbles':'#9A958C','Gift box and ribbon':'#C93B4E','Diyas and marigold':'#F0A030'};
+function setArt(x,piece){const c=OCOL2[x.surfaceColour]||'#E8E1D6',dk=parseInt(c.slice(1,3),16)*.3+parseInt(c.slice(3,5),16)*.59+parseInt(c.slice(5,7),16)*.11<140,ink=dk?'rgba(255,255,255,.2)':'rgba(40,30,20,.13)',line=dk?'rgba(255,255,255,.45)':'rgba(40,30,20,.3)',pc=PROPC[x.props];
+ return `<span class="sart" style="background:${setBg(x)}"><svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMax meet" fill="${ink}" stroke="${line}" stroke-width=".8">${SETSVG[x.display]||''}</svg>${pc?`<i class="pr" style="background:${pc};left:9%;bottom:12%"></i><i class="pr" style="background:${pc};right:11%;bottom:16%;width:7%"></i><i class="pr" style="background:${pc};right:20%;bottom:9%;width:5%"></i>`:''}${piece?`<img class="spc" src="${piece}" alt="Your piece">`:''}<img class="sreal" src="img/${x.id}.jpg" alt="" onload="SETOK['${x.id}']=1;this.parentNode.classList.add('real')" onerror="this.remove()"><em class="dmy">Dummy photo</em></span>`}
 const MBOPT={
  gender:['Woman','Man'],ethnicity:['North Indian','South Indian','East Indian','Northeast Indian','West Indian','Middle Eastern','East Asian','Southeast Asian','African','European','Latin American','Mixed heritage'],age:['18–24','25–34','35–44','45+'],
  skin:['Fair','Light wheatish','Wheatish','Medium brown','Dusky','Deep brown'],
@@ -1219,7 +1239,7 @@ V.modelbuilder=()=>{if(!S.mb)mbNew();const m=S.mb;if(m.kind==='set'&&m.phase==='
 const SBOPT={
  surface:['Velvet','Marble','Silk','Raw stone','Polished wood','Sand','Linen','Leather','Acrylic mirror','Terrazzo'],
  surfaceColour:['Brand colour','Ivory','Black','Deep maroon','Emerald','Royal blue','Blush','Champagne gold','Navy','Beige','Grey'],
- display:['Flat lay','Neck bust','Earring stand','Ring holder','Stone pedestal','Jewellery box','Tray'],
+ display:['Flat lay','Neck bust','Earring stand','Ring holder','Bangle stand','Watch pillow','Stone pedestal','Jewellery box','Tray'],
  props:['No props','Fresh flowers','Dried flowers and leaves','Fabric drape','Pearls and shells','Stones and pebbles','Gift box and ribbon','Diyas and marigold'],
  backdrop:['Seamless','Textured plaster wall','Arch','Soft gradient','Window light with shadows'],
  light:['Soft daylight','Studio softbox','Dramatic spotlight','Golden hour','Window shadow'],
@@ -1241,7 +1261,7 @@ function sbTips(m){const t=[],c=m.surfaceColour;
  else if(['Black','Navy','Grey'].includes(c))t.push('Diamonds, white gold and silver pop on '+c.toLowerCase()+'.');
  else if(c==='Brand colour')t.push('The surface uses your brand colour'+(m.brandColour?' '+m.brandColour:'')+((m.brandColours||[]).length>1?', with '+m.brandColours.slice(1).join(', ')+' in the props':'')+', so your catalogue looks like one family.');
  else t.push('Soft '+c.toLowerCase()+' suits rose gold, pearls and pastel stones.');
- t.push({'Neck bust':'A neck bust is best for necklaces, chokers and long haar sets.','Earring stand':'An earring stand hangs earrings by their hook, the way a showroom does.','Ring holder':'A ring holder keeps rings upright so the top stone faces the camera.','Flat lay':'Flat lay works for every category and suits Instagram grids.','Stone pedestal':'A pedestal lifts the piece and makes it feel like a hero product.','Jewellery box':'An open box feels premium for gifting and bridal sets.','Tray':'A tray suits sets and matching pairs shot together.'}[m.display]);
+ t.push({'Neck bust':'A neck bust is best for necklaces, chokers and long haar sets.','Earring stand':'An earring stand hangs earrings by their hook, the way a showroom does.','Ring holder':'A ring holder keeps rings upright so the top stone faces the camera.','Bangle stand':'A bangle stand shows bangles and bracelets round and upright, the way a showroom does.','Watch pillow':'A watch pillow keeps the strap closed and the dial facing the camera.','Flat lay':'Flat lay works for every category and suits Instagram grids.','Stone pedestal':'A pedestal lifts the piece and makes it feel like a hero product.','Jewellery box':'An open box feels premium for gifting and bridal sets.','Tray':'A tray suits sets and matching pairs shot together.'}[m.display]);
  if(['Velvet','Linen','Leather','Sand','Silk'].includes(m.surface))t.push(m.surface+' is matte, so we never add mirror reflections on it. Only soft contact shadows.');
  else if(m.surface==='Acrylic mirror')t.push('Acrylic mirror gives a clean reflection under the piece, great for editorial shots.');
  if(m.props!=='No props')t.push('Props stay small and to the sides so the jewellery is always the hero.');
@@ -1579,7 +1599,7 @@ document.addEventListener('click',async e=>{
  if(t.id==='back')return goBack();
  if(d.lib){S.lib=d.lib;return render()}
  if(d.f){S.filter=d.f;return render()}
- if(d.pick){const l=(S.mode==='model'||S.mode==='cad'&&S.cadOut==='model')?MODELS:INSP;S.pick=l.find(x=>x.id===d.pick);return render()}
+ if(d.pick){const l=(S.mode==='model'||S.mode==='cad'&&S.cadOut==='model')?MODELS:SETLIB;S.pick=l.find(x=>x.id===d.pick);return render()}
  if(t.id==='gen'||t.id==='var')return generate();
  if(t.id==='keep'){S.cat=null;return go('dashboard')}
  if(t.id==='new'){S.upload=null;S.pick=null;S.result=null;return setStep(1)}
@@ -1617,7 +1637,7 @@ document.addEventListener('click',async e=>{
 document.addEventListener('change',e=>{if(e.target.id==='gok'){const b=$('#gdone');if(b)b.disabled=!e.target.checked}});
 addEventListener('hashchange',render);
 addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
-window.PV1APP={S,render,go,goRep,toast,openSheet,closeSheet,setStep,getPack,catName,isMix,mixList,CATS,poseNow,autoScene,cost,inr,MPH,mbSaved,topbar,MB,STACK:typeof STACK!=='undefined'?STACK:[]};
+window.PV1APP={SETOK,S,render,go,goRep,toast,openSheet,closeSheet,setStep,getPack,catName,isMix,mixList,CATS,poseNow,autoScene,cost,inr,MPH,mbSaved,topbar,MB,STACK:typeof STACK!=='undefined'?STACK:[]};
 window.PV1&&PV1.boot?PV1.boot():render();
 }
 

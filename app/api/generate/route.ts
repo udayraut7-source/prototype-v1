@@ -5,6 +5,7 @@ import crypto from "crypto";
 import { requireUser } from "@/lib/auth";
 import { store } from "@/lib/store";
 import { jobCost } from "@/lib/pricing";
+import { libSet, libSetLook } from "@/lib/sets";
 import { buildPrompt, palette, pieceList, POSES, GenOptions } from "@/lib/prompt";
 import { runJob, jobView } from "@/lib/jobs";
 import { config } from "@/lib/config";
@@ -69,11 +70,13 @@ export async function POST(req: NextRequest) {
 
   if (!piece) return fail("missing_jewellery_photo");
 
-  const o = (body.options || {}) as GenOptions;
+  const o = (body.options || {}) as GenOptions & { setId?: string };
+  // A set from the set library. With no set photo yet, the set is described in words.
+  const ls = !brandSet && (mode === "product" || (mode === "cad" && o.cadOut !== "model")) ? libSet(o.setId) : null;
   const opts: GenOptions = {
     mode, category: o.category, modelName: brandModel?.name ?? o.modelName, modelTag: o.modelTag,
     ownMode: brandModel ? "place" : o.ownMode, modelLook: brandModel?.look,
-    setName: brandSet?.name ?? o.setName, setLook: brandSet?.look, scene: o.scene ? { name: String(o.scene.name || ""), d: String(o.scene.d || "") } : null,
+    setName: brandSet?.name ?? ls?.name ?? o.setName, setLook: brandSet?.look ?? (ls ? libSetLook(ls) : undefined), scene: o.scene ? { name: String(o.scene.name || ""), d: String(o.scene.d || "") } : null,
     light: o.light, grade: o.grade, frame: o.frame, ratio, res,
     pose: typeof o.pose === "string" && POSES[o.pose] ? o.pose : undefined,
     pieces: extra.length ? pieceList(o.pieces).slice(0, extra.length + 1) : undefined,
