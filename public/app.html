@@ -288,7 +288,7 @@ input[type=range]{width:100%;accent-color:var(--gold)}
  .grid2{grid-template-columns:repeat(4,minmax(0,1fr))}
  body[data-r^=studio] .grid2,body[data-r=login] .grid2,body[data-r=onboarding] .grid2,.sheet .grid2{grid-template-columns:repeat(2,minmax(0,1fr))}
  .plans{grid-template-columns:repeat(3,minmax(0,1fr))}
- .hscroll{overflow:visible;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ .hscroll{overflow:visible;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
  .hscroll>*{flex:none}
  .hero{display:grid;grid-template-columns:1.05fr 1fr;column-gap:64px;align-content:center;min-height:calc(100vh - 66px);padding:64px max(40px,calc((100% - 1180px)/2))}
  .hero>*{grid-column:1}
@@ -607,6 +607,7 @@ body.enter .hero h1 i{background-size:200% 100%;animation:sheen 3.2s var(--ease)
 .lockt.on{background:linear-gradient(180deg,#17493F,#0F3D35);color:#F1DDAE;border-color:transparent}
 .kref{position:relative;width:84px;aspect-ratio:3/4;border-radius:12px;overflow:hidden;flex:none;background:var(--soft)}
 .lookrow{padding:10px 0;border-top:1px solid var(--line)}.lookrow:first-of-type{border-top:0}
+.bap{margin:0}.bap figcaption{margin-top:8px;text-align:center}.bap .grid2{grid-template-columns:1fr 1fr!important}
 </style>
 </head>
 <body>
@@ -792,8 +793,8 @@ V.home=()=>`
  <h1 style="margin-top:8px">Your jewellery, <i>photographed</i> like a campaign.</h1>
  <p>Upload one phone photo. Get model shots and catalogue images in 4K, with every stone and setting kept exactly as it is.</p>
  <div class="heroart">
-  <div style="position:absolute;left:6%;top:4%;width:52%;aspect-ratio:3/4;border-radius:22px;overflow:hidden;transform:rotate(-5deg);box-shadow:0 20px 40px rgba(0,0,0,.4);background:${BG.silk}">${ph('necklace1','center 30%')}</div>
-  <div style="position:absolute;right:6%;top:16%;width:46%;aspect-ratio:1;border-radius:22px;overflow:hidden;transform:rotate(4deg);box-shadow:0 20px 40px rgba(0,0,0,.4)">${ph('earring1')}</div>
+  <div style="position:absolute;left:6%;top:4%;width:52%;aspect-ratio:3/4;border-radius:22px;overflow:hidden;transform:rotate(-5deg);box-shadow:0 20px 40px rgba(0,0,0,.4);background:${BG.silk}">${ph('h_hero1','center 30%')}</div>
+  <div style="position:absolute;right:6%;top:16%;width:46%;aspect-ratio:1;border-radius:22px;overflow:hidden;transform:rotate(4deg);box-shadow:0 20px 40px rgba(0,0,0,.4)">${ph('h_hero2')}</div>
   <span class="pill" style="position:absolute;right:10%;bottom:6%;background:var(--gold);color:#2A2112">4K · 3840 × 5120</span>
  </div>
  <div class="row" style="margin-top:6px"><button class="btn gld full" data-go="login">Start free, 10 credits on us</button></div>
@@ -812,9 +813,9 @@ V.home=()=>`
  <p class="eyebrow dk">The transformation</p>
  <h2 style="margin-top:6px">From phone photo to catalogue</h2>
  <div class="hscroll">
-  ${[['p_velvet_b','p_velvet'],['p_shadow_b','p_shadow'],['p_noir_b','p_noir']].map(([a,b])=>`<div class="grid2" style="gap:8px"><div class="ba">${ph(a)}<span class="tag" style="left:8px">Before</span></div><div class="ba">${ph(b)}<span class="tag" style="left:8px;background:var(--gold);color:#2A2112">After</span></div></div>`).join('')}
+  ${[['h_b1','h_a1','Before','Choker on a model'],['h_b2','h_a2','Before','Polki earring on a model'],['h_b3','h_a3','Before','Ring, product shot'],['h_b4','h_a4','CAD','CAD to real photo']].map(([a,b,t,c])=>`<figure class="bap"><div class="grid2" style="gap:8px"><div class="ba">${ph(a)}<span class="tag" style="left:8px">${t}</span></div><div class="ba">${ph(b)}<span class="tag" style="left:8px;background:var(--gold);color:#2A2112">After</span></div></div><figcaption class="sm mut">${c}</figcaption></figure>`).join('')}
  </div>
- <p class="note">Real phone photos in, studio shots out.</p>
+ <p class="note">Real results from our engine: phone photos and a CAD file in, studio shots out.</p>
 </section>
 <section class="pad stack">
  <p class="eyebrow dk">The atelier</p>
