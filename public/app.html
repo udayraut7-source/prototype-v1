@@ -608,7 +608,7 @@ body.enter .hero h1 i{background-size:200% 100%;animation:sheen 3.2s var(--ease)
 .kref{position:relative;width:84px;aspect-ratio:3/4;border-radius:12px;overflow:hidden;flex:none;background:var(--soft)}
 .lookrow{padding:10px 0;border-top:1px solid var(--line)}.lookrow:first-of-type{border-top:0}
 .bap{margin:0}.bap figcaption{margin-top:8px;text-align:center}.bap .grid2{grid-template-columns:1fr 1fr!important}
-.cadl,.cadr{position:absolute;z-index:1;font:700 10px/1 Manrope,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;padding:6px 9px;border-radius:99px}.cadl{left:14px;top:50px;background:rgba(0,0,0,.6);color:#fff}.cadr{right:14px;bottom:14px;background:linear-gradient(135deg,#E6C98E,#C9A35C);color:#2A2112}
+.cadl,.cadr{position:absolute;z-index:1;font:700 10px/1 Manrope,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;padding:6px 9px;border-radius:99px}.cadl{left:14px;bottom:14px;background:rgba(0,0,0,.6);color:#fff}.cadr{right:14px;bottom:14px;background:linear-gradient(135deg,#E6C98E,#C9A35C);color:#2A2112}
 </style>
 </head>
 <body>
@@ -885,7 +885,7 @@ V.dashboard=()=>`
 </section>
 <section class="pad stack" style="padding-top:0">
  <h3 class="sec">Photography</h3>
- <div class="tiles">${[['model','Model shot','Your jewellery worn by a model.','silk',null,1],['product','Product shot','Clean catalogue images for listings.','marble','ring'],['cad','Product shot from CAD','Turn CAD renders into real photos.','blush','pendant']].map(([k,t,d,b,j,m])=>`<button class="tile" data-mode="${k}"><div class="art">${k==='product'?ph('t_p_tile','center 40%'):k==='cad'?ph('t_cad_split')+'<span class="cadl">CAD</span><span class="cadr">Photo</span>':j?art(b,j,'12%'):`<div style="position:absolute;inset:0;background:${BG[b]}"></div>${ph('t_m_necklace','center 30%')}`}${k==='cad'?'<span class="badge">New</span>':''}</div><div class="body"><h3>${t}</h3><p class="mut sm">${d}</p><span class="go">Start →</span></div></button>`).join('')}</div>
+ <div class="tiles">${[['model','Model shot','Your jewellery worn by a model.','silk',null,1],['product','Product shot','Clean catalogue images for listings.','marble','ring'],['cad','Product shot from CAD','Turn CAD renders into real photos.','blush','pendant']].map(([k,t,d,b,j,m])=>`<button class="tile" data-mode="${k}"><div class="art">${k==='product'?ph('t_p_tile','center 50%'):k==='cad'?ph('t_cad_split')+'<span class="cadl">CAD</span><span class="cadr">Photo</span>':j?art(b,j,'12%'):`<div style="position:absolute;inset:0;background:${BG[b]}"></div>${ph('t_m_necklace','center 30%')}`}${k==='cad'?'<span class="badge">New</span>':''}</div><div class="body"><h3>${t}</h3><p class="mut sm">${d}</p><span class="go">Start →</span></div></button>`).join('')}</div>
  <h3 class="sec" style="margin-top:22px">Design new jewellery${DESIGN_SOON?' <span class="soonb">Coming soon</span>':''}</h3>
  <p class="mut sm" style="margin-top:4px;margin-bottom:12px">Turn any idea into a CAD design, then photograph it before it's made.</p>
  <div class="dhome ${DESIGN_SOON?'soon':''}">${Object.entries(DSRC).map(([k,[t,s]])=>`<button class="dscard" ${DESIGN_SOON?`data-t="${t} design is coming soon"`:`data-dsrc="${k}" data-dsgo="1"`}><span class="dsi">${dsIcon(k)}</span><b>${t}</b><span class="sm mut">${s}</span></button>`).join('')}</div>
